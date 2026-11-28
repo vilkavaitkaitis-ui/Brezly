@@ -2,6 +2,23 @@
  "_aprasas": "Brėžly versijų naujienos, naujausia viršuje. Iš čia: langas „Kas naujo“ programoje, AutoCAD priedo versija (irankiai/generuoti.py) ir GitHub Release aprašas, kai paleidžiant surinkimą laukelis „Kas naujo“ paliktas tuščias. Prieš išleidžiant naują versiją - įrašyk ją čia.",
  "versijos": [
   {
+   "versija": "1.5.3",
+   "pavadinimas": "Anglų kalbos pataisa",
+   "aprasas": "Pataisyta 1.5.1 klaida: pasirinkus English, pamokos ir patikros pastabos būdavo lietuviškai.",
+   "punktai": [
+    "Anglų kalba vėl veikia visur: pamokos, patikros pastabos, praktika ir iššūkiai.",
+    "Daugiau nieko nepasikeitė."
+   ],
+   "en": {
+    "pavadinimas": "English language fix",
+    "aprasas": "Fixed a 1.5.1 bug: with English selected, lessons and check messages appeared in Lithuanian.",
+    "punktai": [
+     "English works everywhere again: lessons, check messages, practice and challenges.",
+     "Nothing else has changed."
+    ]
+   }
+  },
+  {
    "versija": "1.5.2",
    "pavadinimas": "Atnaujinimų pataisa",
    "aprasas": "Pataisyta 1.5.1 klaida: automatinis atnaujinimas būtų atmetęs tikrą Brėžly atnaujinimą.",

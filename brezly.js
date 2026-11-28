@@ -2212,7 +2212,7 @@ r();<\/script></body></html>`;
   // užsklanda: pirmą kartą per dieną - visa animacija, vėliau - trumpai; spragtelėjimas ar klavišas praleidžia
   const siandien=new Date().toISOString().slice(0,10), pirmasKartas=sg("uzsklanda_diena")!==siandien; sg("uzsklanda_diena",siandien);
   u.onclick=baigti; addEventListener("keydown",baigti,{once:true}); setTimeout(baigti,pirmasKartas?2200:700);
-  INFO=await api("/api/info?kalba="+encodeURIComponent(sg("kalba")||"lt")); PRAKTIKA=INFO.praktika||[]; $("#ver").textContent=INFO.versija;
+  INFO=await api("/api/info",{kalba:sg("kalba")||"lt"}); PRAKTIKA=INFO.praktika||[]; $("#ver").textContent=INFO.versija;
   $("#verZyme").textContent=String(INFO.versija).split(" ")[0];
   inicializuotiDaiktus(); piestiZaideja(); setTimeout(tikrintiAtlygius,3200); Egzaminas.ciklas();
   rodytiPatarima(); setInterval(rodytiPatarima,20000); Robotas.pradeti();

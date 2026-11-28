@@ -443,6 +443,9 @@ class Tvarkykle(BaseHTTPRequestHandler):
             duom = json.loads(self.rfile.read(ilgis) or b"{}")
         except Exception:
             duom = {}
+        q = {k: v[0] for k, v in parse_qs(u.query).items() if k != "r"}
+        if q and isinstance(duom, dict):          # adreso parametrai (pvz. ?kalba=en) - kaip anksčiau per GET
+            duom = {**q, **duom}
         self._atsakyti(u.path, duom)
 
     def nelaukti(self, kelias, duom):
