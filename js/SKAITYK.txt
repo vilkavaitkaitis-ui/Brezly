@@ -1,0 +1,12 @@
+Brėžly JS – ryšio su AutoCAD bandymas (ne programa, tik patikra)
+
+1. Atidaryk AutoCAD su bet kuriuo brėžiniu.
+2. Šiame aplanke du kartus spustelėk PALEISTI.bat.
+3. Bandymas pats prisijungs prie AutoCAD ir perskaitys tavo brėžinį (nieko jame nekeis).
+   Tada atidarys NAUJĄ brėžinį ir nubrėš jame liniją bei apskritimą.
+4. Kai lange pasirodys „Dabar AutoCAD'e … įvesk LINE“ – naujame brėžinyje įvesk LINE,
+   nubrėžk liniją ir spausk Esc.
+5. Lange atsiras [GERAI] arba [NEPAVYKO] prie 4 punktų. Ataskaita įrašoma į ataskaita.txt –
+   Claude ją perskaitys pats, nieko siųsti nereikia.
+
+Bandomąjį brėžinį gali uždaryti neišsaugojęs.

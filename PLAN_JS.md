@@ -1,6 +1,6 @@
 # Brėžly – planas: visa programa JavaScript (Node.js)
 
-> Būsena: **juodraštis, laukia Viliaus patvirtinimo.** Milestones žymimi ☐ / ☑.
+> Būsena: **patvirtinta 2026-11-28.** Milestones žymimi ☐ / ☑.
 
 ## Tikslas
 Visa Brėžly Windows programa parašyta JavaScript. Ekranai (`brezly.js`, `brezly.html`, `brezly.css`) jau yra JS.
@@ -47,7 +47,7 @@ Studentas pokyčio nepastebi: tos pačios funkcijos, tas pats langas, progresas 
 ## Milestones
 Kiekvienas – atskira šaka ir commit, patikrinamas atskirai.
 
-0. ☐ **Planas** – šis failas. *Patikra:* Vilius patvirtina.
+0. ☑ **Planas** – šis failas. *Patikra:* Vilius patvirtina.
 1. ☐ **Ryšio su AutoCAD prototipas** – mažas Node + `winax` scenarijus: prisijungti prie AutoCAD, perskaityti brėžinio objektus, nubrėžti liniją, pagauti komandos pradžią ir pabaigą. Surenkamas GitHub Actions'e, ZIP – į Atsisiuntimus.
    *Patikra:* Viliaus kompiuteryje pavyksta visi 4 veiksmai; išmatuotas diegimo failo dydis. Jei įvykiai neveikia – bandomas atsarginis variantas.
 2. ☐ **Serveris JS** – HTTP, saugumas, maršrutai, progresas, nustatymai, kalba, naujienos, atnaujinimai; AutoCAD – imitacija.

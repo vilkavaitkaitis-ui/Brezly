@@ -1,0 +1,89 @@
+name: Brėžly JS prototipas
+
+# PLAN_JS.md, 1 etapas: Node + winax ryšio su AutoCAD bandymas.
+# Surenka aplanką su node.exe, winax ir js/prototipas.js; išmatuoja, kiek užimtų diegimo faile.
+on:
+  push:
+    branches: [js-perkelimas]
+    paths:
+      - "js/**"
+      - ".github/workflows/js-prototipas.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  prototipas:
+    runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        node: ["24", "26"]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+
+      - name: winax (surenkamas iš šaltinio)
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force rinkinys | Out-Null
+          Set-Location rinkinys
+          npm init -y | Out-Null
+          npm install winax --no-audit --no-fund
+          if ($LASTEXITCODE -ne 0) { throw "winax neįsidiegė" }
+          node -p "'winax ' + require('winax/package.json').version"
+
+      - name: winax veikia (COM objektas, Variant masyvas)
+        shell: pwsh
+        working-directory: rinkinys
+        run: |
+          node -e "const w=require('winax'); const d=new w.Object('Scripting.Dictionary'); d.Add('a',1); if(d.Count!==1) throw new Error('Count '+d.Count); const v=new w.Variant([1,2,3],'double'); console.log('Dictionary gerai, Variant', typeof v, 'peekAndDispatchMessages', typeof w.peekAndDispatchMessages);"
+          if ($LASTEXITCODE -ne 0) { throw "winax neveikia" }
+
+      - name: Aplankas Viliui
+        shell: pwsh
+        run: |
+          $a = "Brezly_JS_bandymas"
+          New-Item -ItemType Directory -Force $a | Out-Null
+          Copy-Item (Get-Command node).Source "$a\node.exe"
+          Copy-Item -Recurse rinkinys\node_modules "$a\node_modules"
+          Copy-Item js\prototipas.js $a\
+          Copy-Item js\PALEISTI.bat $a\
+          Copy-Item js\SKAITYK.txt $a\
+          # be šaltinių ir tarpinių failų - tik tai, ko reikia paleisti
+          Get-ChildItem -Recurse "$a\node_modules" -Include *.obj,*.pdb,*.iobj,*.ipdb,*.tlog,*.lib,*.exp -File | Remove-Item -Force
+          Get-ChildItem -Recurse -Directory "$a\node_modules" | Where-Object { $_.Name -in @("obj","test","examples","src") } | Remove-Item -Recurse -Force -ErrorAction SilentlyContinue
+
+      - name: Imitacija Windows'e (be AutoCAD)
+        shell: pwsh
+        working-directory: Brezly_JS_bandymas
+        run: |
+          .\node.exe prototipas.js --imitacija
+          if ($LASTEXITCODE -ne 0) { throw "imitacija nepavyko" }
+          .\node.exe -e "require('winax'); console.log('winax iš aplanko gerai')"
+          if ($LASTEXITCODE -ne 0) { throw "winax iš aplanko neįsikrauna" }
+          Remove-Item ataskaita.txt
+
+      - name: Dydis
+        shell: pwsh
+        run: |
+          $a = "Brezly_JS_bandymas"
+          $viso = (Get-ChildItem -Recurse $a -File | Measure-Object Length -Sum).Sum
+          $node = (Get-Item "$a\node.exe").Length
+          7z a -t7z -mx9 -m0=lzma2 dydis.7z ".\$a\*" | Out-Null
+          Compress-Archive -Path $a -DestinationPath "$a.zip"
+          $s7 = (Get-Item dydis.7z).Length; $zip = (Get-Item "$a.zip").Length
+          $mb = { param($b) "{0:N1} MB" -f ($b / 1MB) }
+          $t = "### Node ${{ matrix.node }}`n- aplankas: $(& $mb $viso) (node.exe $(& $mb $node))`n- suspausta kaip diegimo faile (LZMA2): $(& $mb $s7)`n- ZIP: $(& $mb $zip)"
+          $t | Out-File -Append -Encoding utf8 $env:GITHUB_STEP_SUMMARY
+          $t
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Brezly_JS_bandymas_node${{ matrix.node }}
+          path: Brezly_JS_bandymas.zip
+          retention-days: 14
