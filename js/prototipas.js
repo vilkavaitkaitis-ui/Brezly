@@ -78,9 +78,14 @@ async function prisijungti(winax, progid, ats) {
   const klaidos = [];
   for (const vardas of ["AutoCAD.Application"].concat(progid.filter(v => v !== "AutoCAD.Application"))) {
     try {
+      const t0 = Date.now();
       const acad = new winax.Object(vardas, { activate: true });
       const ver = await kartoti(() => String(acad.Version));
-      return { acad, vardas, ver };
+      // naujai paleistas per COM AutoCAD būna nematomas - taip sužinome, ar prisijungėme prie jau atidaryto
+      let matomas = null, brez = null;
+      try { matomas = !!acad.Visible; } catch { /* nieko */ }
+      try { brez = Number(acad.Documents.Count); } catch { /* nieko */ }
+      return { acad, vardas, ver, ms: Date.now() - t0, matomas, brez };
     } catch (e) { klaidos.push(`${vardas}: ${e.message || e}`); }
   }
   ats.rasyti("  Klaidos: " + klaidos.join(" | "));
@@ -109,34 +114,26 @@ async function skaityti(ms) {
   return { n, perskaityta, tipai, pavyzdziai, ms: Date.now() - t0 };
 }
 
-/* ---------- 4. įvykiai: sink'as pagauna bet kokį metodo vardą ---------- */
-function sukurtiSinka(irasyti) {
-  const zinomi = {};
-  for (const v of ["BeginCommand", "EndCommand", "SysVarChanged", "CommandWillStart"]) {
-    for (const vardas of [v, "On" + v, "on" + v, v.toLowerCase(), "on" + v.toLowerCase()]) {
-      zinomi[vardas] = (...a) => irasyti(v, a);
-    }
-  }
-  return new Proxy(zinomi, {
-    get(t, k) {
-      if (typeof k !== "string") return undefined;
-      if (k in t) return t[k];
-      if (/^(then|toJSON|valueOf|toString|constructor|inspect)$/.test(k)) return undefined;
-      return (...a) => irasyti(k, a);
-    },
-    has() { return true; },
-  });
+/* ---------- 4. įvykiai: winax.getConnectionPoints(obj) -> [{getMethods, advise, unadvise}] ---------- */
+function sukurtiSinka(metodai, irasyti) {
+  const sinkas = {};
+  for (const m of metodai) sinkas[m] = (...a) => irasyti(m, a);
+  return sinkas;
 }
 
-function prisegtiIvykius(winax, obj, sinkas, ats, kas) {
+function prisegtiIvykius(winax, obj, irasyti, ats, kas) {
   const slapukai = [];
   let tasku;
-  try { tasku = masyvas(obj.__ConnectionPoints); }
-  catch (e) { ats.rasyti(`  ${kas}: __ConnectionPoints klaida: ${e.message || e}`); return slapukai; }
+  try { tasku = masyvas(winax.getConnectionPoints(obj)); }
+  catch (e) { ats.rasyti(`  ${kas}: getConnectionPoints klaida: ${e.message || e}`); return slapukai; }
   ats.rasyti(`  ${kas}: įvykių taškų ${tasku.length}`);
   tasku.forEach((cp, i) => {
-    try { slapukai.push([cp, cp.Advise(sinkas)]); ats.rasyti(`  ${kas}: prisegta prie ${i}`); }
-    catch (e) { ats.rasyti(`  ${kas}: taškas ${i} - ${e.message || e}`); }
+    try {
+      const metodai = masyvas(cp.getMethods()).map(String);
+      const svarbus = metodai.filter(m => /Command|SysVar/i.test(m));
+      ats.rasyti(`  ${kas}[${i}]: ${metodai.length} įvykiai, tarp jų ${svarbus.join(", ") || "-"}`);
+      slapukai.push([cp, cp.advise(sukurtiSinka(metodai, irasyti))]);
+    } catch (e) { ats.rasyti(`  ${kas}[${i}]: ${e.message || e}`); }
   });
   return slapukai;
 }
@@ -167,7 +164,10 @@ async function vykdyti({ winax, reg, spausdinti = console.log, lauktiKomandosS =
   const progid = (() => { try { return autocadProgId(reg); } catch { return []; } })();
   ats.rasyti(`Registre rastos AutoCAD versijos: ${progid.join(", ") || "nerasta"}`);
   const ry = await prisijungti(winax, progid, ats);
-  ats.zingsnis(1, "Prisijungti prie AutoCAD", !!ry, ry ? `${ry.vardas}, versija ${ry.ver}` : "atidaryk AutoCAD ir paleisk iš naujo");
+  ats.zingsnis(1, "Prisijungti prie AutoCAD", !!ry && ry.matomas !== false,
+    ry ? `${ry.vardas}, versija ${ry.ver}, per ${ry.ms} ms, atidarytų brėžinių ${ry.brez}` +
+      (ry.matomas === false ? " - PALEISTAS NAUJAS (nematomas) AutoCAD, o ne prisijungta prie atidaryto" : "")
+      : "atidaryk AutoCAD ir paleisk iš naujo");
   if (!ry) return ats;
   const { acad } = ry;
   try { acad.Visible = true; } catch { /* nieko */ }
@@ -205,8 +205,7 @@ async function vykdyti({ winax, reg, spausdinti = console.log, lauktiKomandosS =
   // 4. komandos įvykiai
   const ivykiai = [], apklausa = [];
   const irasyti = (vardas, a) => ivykiai.push(`${vardas}(${a.map(x => String(x)).join(", ")})`);
-  const sinkas = sukurtiSinka(irasyti);
-  const slapukai = [...prisegtiIvykius(winax, doc, sinkas, ats, "Brėžinys"), ...prisegtiIvykius(winax, acad, sinkas, ats, "AutoCAD")];
+  const slapukai = [...prisegtiIvykius(winax, doc, irasyti, ats, "Brėžinys"), ...prisegtiIvykius(winax, acad, irasyti, ats, "AutoCAD")];
   ats.rasyti("");
   ats.rasyti(`>>> Dabar AutoCAD'e (brėžinyje ${doc ? String(doc.Name) : "?"}) įvesk LINE, nubrėžk liniją ir spausk Esc. Laukiu ${lauktiKomandosS} s...`);
   let pries = "";
@@ -220,7 +219,7 @@ async function vykdyti({ winax, reg, spausdinti = console.log, lauktiKomandosS =
     const evPradzia = ivykiai.some(e => /^Begin/i.test(e) && yraLine(e)), evPabaiga = ivykiai.some(e => /^End/i.test(e) && yraLine(e));
     return evPradzia && evPabaiga;
   });
-  for (const [cp, sl] of slapukai) { try { cp.Unadvise(sl); } catch { /* nieko */ } }
+  for (const [cp, sl] of slapukai) { try { cp.unadvise(sl); } catch { /* nieko */ } }
   const apklausaLine = apklausa.some(s => /LINE/i.test(s));
   ats.zingsnis(4, "Pagauti komandos pradžią ir pabaigą", pagauta || apklausaLine,
     pagauta ? "įvykiais (kaip Python versijoje)" : apklausaLine ? "tik apklausa CMDNAMES (atsarginis būdas veikia)" : "nepagauta nei įvykiais, nei apklausa");
@@ -246,15 +245,18 @@ function imitacija() {
     };
     return {
       Name: vardas, ModelSpace: ms, Activate() {}, GetVariable: () => "",
-      __ConnectionPoints: [{ Advise: s => { sinkai.push(s); setTimeout(() => { s.BeginCommand("LINE"); s.EndCommand("LINE"); }, 100); return sinkai.length; }, Unadvise() {} }],
+      taskai: [{ getMethods: () => ["BeginCommand", "EndCommand", "SysVarChanged"],
+        advise: sk => { sinkai.push(sk); setTimeout(() => { sk.BeginCommand("LINE"); sk.EndCommand("LINE"); }, 100); return sinkai.length; }, unadvise() {} }],
     };
   };
   const docs = [brezinys("Drawing1.dwg")];
-  const acad = { Version: "25.1s (imitacija)", Visible: false, ZoomExtents() {}, get ActiveDocument() { return docs[docs.length - 1]; },
-    Documents: { Add: () => { const d = brezinys(`Drawing${docs.length + 1}.dwg`); docs.push(d); return d; } }, __ConnectionPoints: [] };
+  const acad = { Version: "25.1s (imitacija)", Visible: true, ZoomExtents() {}, get ActiveDocument() { return docs[docs.length - 1]; },
+    Documents: { get Count() { return docs.length; }, Add: () => { const d = brezinys(`Drawing${docs.length + 1}.dwg`); docs.push(d); return d; } }, taskai: [] };
   const winax = {
     Object: function (vardas) { if (!/^AutoCAD\.Application/.test(vardas)) throw new Error("Invalid class string"); return acad; },
     Variant: function (v) { this.valueOf = () => v; },
+    getConnectionPoints: o => o.taskai,
+    peekAndDispatchMessages() {},
   };
   const reg = args => {
     if (/SOFTWARE\\Autodesk\\AutoCAD$/.test(args[1]) && args[1].startsWith("HKLM")) return "HKEY_LOCAL_MACHINE\\SOFTWARE\\Autodesk\\AutoCAD\\R25.1\n";

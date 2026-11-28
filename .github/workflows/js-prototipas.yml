@@ -41,7 +41,7 @@ jobs:
         shell: pwsh
         working-directory: rinkinys
         run: |
-          node -e "const w=require('winax'); const d=new w.Object('Scripting.Dictionary'); d.Add('a',1); if(d.Count!==1) throw new Error('Count '+d.Count); const v=new w.Variant([1,2,3],'double'); console.log('Dictionary gerai, Variant', typeof v, 'peekAndDispatchMessages', typeof w.peekAndDispatchMessages);"
+          node -e "const w=require('winax'); const d=new w.Object('Scripting.Dictionary'); d.Add('a',1); if(d.Count!==1) throw new Error('Count '+d.Count); const v=new w.Variant([1,2,3],'double'); console.log('Dictionary gerai, Variant', typeof v, 'peekAndDispatchMessages', typeof w.peekAndDispatchMessages, 'getConnectionPoints', typeof w.getConnectionPoints); if (typeof w.getConnectionPoints!=='function') throw new Error('nera getConnectionPoints');"
           if ($LASTEXITCODE -ne 0) { throw "winax neveikia" }
 
       - name: Aplankas Viliui

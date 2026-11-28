@@ -27,10 +27,10 @@ test("AutoCAD versijos iš registro - naujausios pirma", () => {
   assert.deepStrictEqual(P.autocadProgId(reg), ["AutoCAD.Application.25.1", "AutoCAD.Application.25", "AutoCAD.Application.24"]);
 });
 
-test("įvykių sink'as pagauna bet kokį vardą", () => {
+test("įvykių sink'as - po funkciją kiekvienam įvykiui", () => {
   const g = [];
-  const s = P.sukurtiSinka((v, a) => g.push(v + ":" + a.join()));
-  s.OnBeginCommand("LINE"); s.endcommand("LINE"); s.KitasIvykis(1);
-  assert.deepStrictEqual(g, ["BeginCommand:LINE", "EndCommand:LINE", "KitasIvykis:1"]);
-  assert.strictEqual(s.then, undefined);
+  const s = P.sukurtiSinka(["BeginCommand", "EndCommand"], (v, a) => g.push(v + ":" + a.join()));
+  s.BeginCommand("LINE"); s.EndCommand("LINE");
+  assert.deepStrictEqual(Object.keys(s), ["BeginCommand", "EndCommand"]);
+  assert.deepStrictEqual(g, ["BeginCommand:LINE", "EndCommand:LINE"]);
 });
