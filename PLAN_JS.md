@@ -33,7 +33,7 @@ Studentas pokyčio nepastebi: tos pačios funkcijos, tas pats langas, progresas 
 
 ## Ką reikia žinoti
 - **Atsisiuntimo perspėjimų perkėlimas nepanaikina.** Juos panaikina Microsoft Store arba pasirašymas (atskiras darbas).
-- **Diegimo failas padidės** iš 13 MB iki maždaug 30 MB (dėl `node.exe`). Tikslų dydį išmatuosiu 1 etape.
+- **Diegimo failas padidės** iš 13 MB iki ~21 MB su Node 24 arba ~24 MB su Node 26 (išmatuota 1 etape, LZMA2 suspaudimas kaip Inno Setup).
 - **AutoCAD čia neturiu.** Kiekvieną etapą su ryšiu Vilius išbando savo kompiuteryje (gauna ZIP į Atsisiuntimus).
 - Kol vyksta perkėlimas, Python 1.x lieka išleidžiama versija – joje taisomos tik klaidos.
 
@@ -50,6 +50,7 @@ Kiekvienas – atskira šaka ir commit, patikrinamas atskirai.
 0. ☑ **Planas** – šis failas. *Patikra:* Vilius patvirtina.
 1. ☐ **Ryšio su AutoCAD prototipas** – mažas Node + `winax` scenarijus: prisijungti prie AutoCAD, perskaityti brėžinio objektus, nubrėžti liniją, pagauti komandos pradžią ir pabaigą. Surenkamas GitHub Actions'e, ZIP – į Atsisiuntimus.
    *Patikra:* Viliaus kompiuteryje pavyksta visi 4 veiksmai; išmatuotas diegimo failo dydis. Jei įvykiai neveikia – bandomas atsarginis variantas.
+   *Eiga:* `winax` 3.6.10 susirenka su Node 24 ir 26, imitacija Windows'e praeina, dydis išmatuotas; laukiama Viliaus bandymo su AutoCAD (`Brezly_JS_bandymas.zip`).
 2. ☐ **Serveris JS** – HTTP, saugumas, maršrutai, progresas, nustatymai, kalba, naujienos, atnaujinimai; AutoCAD – imitacija.
    *Patikra:* perrašyti saugumo ir serverio testai; 112 ekrano nuotraukų (LT/EN × šviesi/tamsi × 1280/480) sutampa su Python versija.
 3. ☐ **Pamokos ir tikrinimas** – 15 pamokų, žingsniai, patikros pastabos, praktika, kartojimas, testas.
