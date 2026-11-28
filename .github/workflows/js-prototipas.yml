@@ -87,3 +87,36 @@ jobs:
           name: Brezly_JS_bandymas_node${{ matrix.node }}
           path: Brezly_JS_bandymas.zip
           retention-days: 14
+
+  # Artefaktų iš Claude aplinkos parsisiųsti negalima (blob saugykla užblokuota), todėl - į juodraštinį
+  # (nematomą vartotojams) Release. Atnaujinimai ir svetainė naudoja tik paskelbtus Release.
+  juodrastis:
+    needs: prototipas
+    if: always()
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: Brezly_JS_bandymas_node*
+      - name: Juodraštinis Release js-prototipas
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -e
+          for d in Brezly_JS_bandymas_node*; do mv "$d/Brezly_JS_bandymas.zip" "$d.zip"; done
+          ls -la *.zip
+          id=$(gh api "repos/$GH_REPO/releases?per_page=30" --jq '.[] | select(.draft and .name=="js-prototipas") | .id' | head -1)
+          if [ -z "$id" ]; then
+            id=$(gh api -X POST "repos/$GH_REPO/releases" -f tag_name=js-prototipas -f name=js-prototipas \
+                 -F draft=true -F prerelease=true -f target_commitish="$GITHUB_SHA" \
+                 -f body="Bandomasis Node + winax rinkinys (PLAN_JS.md 1 etapas). Ne vartotojams." --jq .id)
+          fi
+          for f in *.zip; do
+            old=$(gh api "repos/$GH_REPO/releases/$id/assets" --jq ".[] | select(.name==\"$f\") | .id")
+            [ -n "$old" ] && gh api -X DELETE "repos/$GH_REPO/releases/assets/$old"
+            gh api -X POST -H "Content-Type: application/zip" --input "$f" \
+              "https://uploads.github.com/repos/$GH_REPO/releases/$id/assets?name=$f" --jq '.name+" "+(.size|tostring)'
+          done
