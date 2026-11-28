@@ -2130,10 +2130,35 @@ async function atnaujinti(){
   await api("/api/progresas",{S,nustatymai:NUST}).catch(()=>{});
   let r; try{ r=await api("/api/atnaujinti",{}); }catch(e){ r={ok:false,klaida:"Ryšio klaida"}; }
   if(!r.ok){ b.disabled=false; b.textContent="Bandyti dar kartą"; pranesti(r.klaida); return; }
-  if(r.budas==="setup"){ rodytiLangeli(`<h2>Diegiama nauja versija...</h2><p>Brėžly užsidarys ir netrukus atsidarys iš naujo.</p>`,false); return; }
+  if(r.budas==="setup"){ rodytiLangeli(`<h2>Diegiama nauja versija...</h2><p>Brėžly užsidarys ir netrukus atsidarys iš naujo.</p>`,false); lauktiNaujosVersijos(); return; }
   rodytiLangeli(`<h2>Perkraunama...</h2><p>Palauk kelias sekundes.</p>`,false);
   api("/api/perkrauti",{}).catch(()=>{});
   setTimeout(()=>location.reload(),5000);
+}
+
+// Diegimo programa paleidžia naują Brėžly su savo langu. Šis (senas) langas laukia, kol atsiras naujas serveris
+// (kitas sesijos raktas), ir užsidaro - kad neliktų dviejų langų. Seno lango į naują serverį neperkrauname:
+// tada būtų du veikiantys langai, rašantys tą patį progresą.
+function lauktiNaujosVersijos(){
+  const pradzia=Date.now();
+  const uzdarytiMygtukas=`<div class="eil"><button class="btn pagr" onclick="window.close()">Uždaryti šį langą</button></div>`;
+  const tikrinti=async()=>{
+    try{
+      const h=await (await fetch("/",{cache:"no-store"})).text();
+      const m=h.match(/name="brezly-raktas" content="([^"]+)"/);
+      if(m&&m[1]!==RAKTAS){
+        window.close();          // pavyksta, jei langas atidarytas kaip programa (--app)
+        setTimeout(()=>rodytiLangeli(`<h2>Nauja versija atidaryta</h2><p>Brėžly veikia naujame lange - šį gali uždaryti.</p>${uzdarytiMygtukas}`,false),800);
+        return;
+      }
+    }catch(e){ /* kol diegiama, serverio nėra */ }
+    if(Date.now()-pradzia>180000){
+      rodytiLangeli(`<h2>Diegimas užtrunka</h2><p>Jei Brėžly jau atsidarė kitame lange - šį langą uždaryk. Jei ne - atidaryk Brėžly iš naujo.</p>${uzdarytiMygtukas}`,false);
+      return;
+    }
+    setTimeout(tikrinti,1500);
+  };
+  setTimeout(tikrinti,3000);
 }
 
 /* =================== KARTOJIMAS BE AUTOCAD =================== */

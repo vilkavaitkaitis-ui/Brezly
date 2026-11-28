@@ -531,6 +531,13 @@
   "← Visi iššūkiai": "← All challenges",
   "{} · tikslas #:# · +# XP": "{} · target #:# · +# XP",
   "{} · tikslas #:# · rekordas #:#": "{} · target #:# · record #:#",
-  "Dar ne viskas:": "Not quite yet:"
+  "Dar ne viskas:": "Not quite yet:",
+  "Diegiama nauja versija...": "Installing the new version...",
+  "Brėžly užsidarys ir netrukus atsidarys iš naujo.": "Brėžly will close and reopen in a moment.",
+  "Uždaryti šį langą": "Close this window",
+  "Nauja versija atidaryta": "New version is open",
+  "Brėžly veikia naujame lange - šį gali uždaryti.": "Brėžly is running in a new window - you can close this one.",
+  "Diegimas užtrunka": "Installation is taking a while",
+  "Jei Brėžly jau atsidarė kitame lange - šį langą uždaryk. Jei ne - atidaryk Brėžly iš naujo.": "If Brėžly has already opened in another window, close this one. If not, open Brėžly again."
  }
 }
