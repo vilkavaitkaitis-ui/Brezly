@@ -76,6 +76,15 @@ class Uzkarda(unittest.TestCase):
         st, _, d = self.u("POST", "/api/ping?r=" + P.RAKTAS, "{}", {"Content-Type": "text/plain;charset=UTF-8"})
         self.assertEqual(st, 200)
 
+    def test_kalba_perduodama(self):
+        """1.5.1 klaida: POST pamesdavo ?kalba=en - anglų režime serveris atsakydavo lietuviškai."""
+        r = {"X-Brezly-Raktas": P.RAKTAS}
+        for kelias, kunas in (("/api/info?kalba=en", {}), ("/api/info", {"kalba": "en"})):
+            st, _, d = self.post(kelias, kunas, **r)
+            self.assertEqual(json.loads(d)["kalba"], "en", kelias)
+        st, _, d = self.post("/api/info", {}, **r)
+        self.assertEqual(json.loads(d)["kalba"], "lt")
+
     def test_per_didele_uzklausa(self):
         c = http.client.HTTPConnection("127.0.0.1", self.p, timeout=10)
         c.putrequest("POST", "/api/ping")
