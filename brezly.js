@@ -447,8 +447,8 @@ function testSerija(){ if(!testasAtrakintas)return; S.dienos=S.dienos||[]; const
 
 /* =================== RODINIAI: SPINTA, LYGIAI, PROFILIS =================== */
 let rodinys="pradzia", spintosSkirtukas="personazas";
-function nustatytiRodini(v){ rodinys=v; document.body.classList.remove("meniu"); if(v!=="pamoka") auto.reset(); document.querySelectorAll("#nav button").forEach(b=>b.classList.toggle("akt",b.dataset.v===v||((v==="pamoka"||v==="testas")&&b.dataset.v==="pradzia"))); Gidas.slepti(); clearTimeout(Gidas.nuobodu); $("main").scrollTop=0; if(miniIjungtas()) setTimeout(miniPiesti,0); setTimeout(piestiApacia,0); }
-function atnaujintiRodini(){ const f={kurejas:rodytiKureja,praktika:()=>prDabar?rodytiUzduoti(prDabar):rodytiPraktika(),spinta:rodytiSpinta,lygiai:rodytiLygius,profilis:rodytiProfili,nustatymai:rodytiNustatymus,zinynas:rodytiZinyna}[rodinys]; if(f) f(); }
+function nustatytiRodini(v){ rodinys=v; document.body.classList.remove("meniu"); if(v!=="pamoka") auto.reset(); document.querySelectorAll("#nav button").forEach(b=>b.classList.toggle("akt",b.dataset.v===v||((v==="pamoka"||v==="testas"||v==="kontrolinis")&&b.dataset.v==="pradzia"))); Gidas.slepti(); clearTimeout(Gidas.nuobodu); $("main").scrollTop=0; if(miniIjungtas()) setTimeout(miniPiesti,0); setTimeout(piestiApacia,0); }
+function atnaujintiRodini(){ const f={kurejas:rodytiKureja,praktika:()=>prDabar?rodytiUzduoti(prDabar):rodytiPraktika(),spinta:rodytiSpinta,lygiai:rodytiLygius,profilis:rodytiProfili,nustatymai:rodytiNustatymus,zinynas:rodytiZinyna,kontrolinis:()=>Kontrolinis.perpiesti()}[rodinys]; if(f) f(); }
 function kitasAtlygis(){
   const b=busenaAtrakinimui(), i=lygis(S.xp), kitas=LYGIAI[i+1];
   if(!kitas) return null;
@@ -598,7 +598,7 @@ function piestiSonine(){
   if(el) el.innerHTML=INFO.pamokos.map((p,i)=>{
     const atl=(S.atlikta[p.id]||[]).length, viso=p.zingsniai.length, baigta=atl>=viso;
     return `<button class="pam ${PAM&&PAM.id===p.id?"akt":""} ${baigta?"baigta":""}" onclick="rodytiPradzia('${p.id}')">
-      <span class="nr">${baigta?BH_VARNELE:dvi(i+1)}</span><b>${esc(p.pavadinimas)}</b><small>${atl}/${viso} žingsnių</small></button>`;
+      <span class="nr">${baigta?BH_VARNELE:dvi(i+1)}</span><b>${esc(p.pavadinimas)}</b>${Kontrolinis.zyme(p.id,true)}<small>${atl}/${viso} žingsnių</small></button>`;
   }).join("")+INFO.ateityje.map(p=>`<div class="pam uzr" title="Bus kitoje versijoje"><span class="nr">·</span><b>${esc(p.pavadinimas)}</b><small>Netrukus</small></div>`).join("");
   piestiZaideja();
 }
@@ -631,7 +631,10 @@ addEventListener("resize",()=>{clearTimeout(window._dydLaik);window._dydLaik=set
 
 /* ---------- pradžios ekranas ---------- */
 function pamokaPagalId(id){ return INFO.pamokos.find(p=>p.id===id); }
-function pirmaNebaigta(){ return INFO.pamokos.find(p=>(S.atlikta[p.id]||[]).length<p.zingsniai.length)||INFO.pamokos[0]; }
+function pamokaBaigta(p){ return (S.atlikta[p.id]||[]).length>=p.zingsniai.length; }
+// kontrolinio testo „moki“ pamokos praleidžiamos (bet lieka atidarytos)
+function pirmaNebaigta(){ const rez=Kontrolinis.rez(); return INFO.pamokos.find(p=>!pamokaBaigta(p)&&rez[p.id]!=="moki")||INFO.pamokos.find(p=>!pamokaBaigta(p))||INFO.pamokos[0]; }
+function kitaPamoka(po){ const rez=Kontrolinis.rez(), i=INFO.pamokos.indexOf(po), lik=INFO.pamokos.slice(i+1); return lik.find(p=>rez[p.id]!=="moki"&&!pamokaBaigta(p))||lik[0]||null; }
 function rodytiPradzia(pid){
   nustatytiRodini("pradzia");
   PAM=(pid&&pamokaPagalId(pid))||PAM||pamokaPagalId(S.pamoka)||pirmaNebaigta(); S.pamoka=PAM.id; saugoti(); $("#vPam").textContent=`${INFO.pamokos.indexOf(PAM)+1}. ${PAM.pavadinimas}`; if(!Gidas.turas) Gidas.slepti(); clearTimeout(Gidas.nuobodu);
@@ -659,7 +662,7 @@ function rodytiPradzia(pid){
     ${kart?`<div class="kart-juosta"><div><b>Dienos kartojimas</b><small>${kart} kom. · ~2 min · iki +${kart*2+5} XP</small></div><button class="btn" onclick="kartTab='diena';kartSesija=null;rodytiKartojima()">Pradėti</button></div>`:""}
     ${zingsniuLangeliai(PAM,-1,atl,"pradeti")}
   </div></div>
-  <section class="bh-visos" aria-label="Visos pamokos"><h2 class="bh-ant">Visos pamokos</h2><div id="pamokuSarasas" class="bh-pamokos"></div></section>`;
+  <section class="bh-visos" aria-label="Visos pamokos"><h2 class="bh-ant">Visos pamokos</h2>${Kontrolinis.kvietimas()}<div id="pamokuSarasas" class="bh-pamokos"></div></section>`;
   piestiSonine(); rodytiPatarima();
 }
 async function naujasBrezinys(){const r=await api("/api/naujas",{});pranesti(r.ok?"Atidarytas naujas brėžinys iš acadiso.dwt":"Nepavyko: "+r.klaida);}
@@ -774,14 +777,14 @@ function piestiApacia(){
   if(kb2) kb2.textContent=langoRez()==="kompaktiskas"?"Didelis langas":"Šalia AutoCAD";
   let kom="", kita=null, veiks=null;
   if(PAM){
-    const pnr=INFO.pamokos.indexOf(PAM), kitaPam=INFO.pamokos[pnr+1];
+    const pnr=INFO.pamokos.indexOf(PAM), kitaPam=kitaPamoka(PAM);
     if(rodinys==="pamoka"){
       const nr=S.dabartinis[PAM.id]||0, z=PAM.zingsniai[nr], c=(z.komandos||[]).find(([pr])=>/^Command/i.test(pr));
       if(c) kom=komandosTekstas(c[0],c[1]);
       if(nr<PAM.zingsniai.length-1){ kita=`Kita: ${nr+2} · ${trumpasPav(PAM.zingsniai[nr+1])}`; veiks=()=>rodytiZingsni(nr+1); }
       else { kita="Kita: testas"; veiks=()=>rodytiTesta(); }
     } else if(rodinys==="pradzia"||rodinys==="testas"){
-      if(kitaPam){ kita=`Kita: ${dvi(pnr+2)} ${kitaPam.pavadinimas}`; veiks=()=>rodytiPradzia(kitaPam.id); }
+      if(kitaPam){ kita=`Kita: ${dvi(INFO.pamokos.indexOf(kitaPam)+1)} ${kitaPam.pavadinimas}`; veiks=()=>rodytiPradzia(kitaPam.id); }
     } else { kita=`Tęsti: ${dvi(pnr+1)} ${PAM.pavadinimas}`; veiks=()=>rodytiPradzia(PAM.id); }
   }
   k.hidden=!kom; k.textContent=kom?`Komanda: ${kom}`:"";
@@ -934,7 +937,7 @@ function atsakyti(i,j,el){
 function pabaiga(){
   const teis=testoAts.filter((a,i)=>a===PAM.testas[i].t).length, atl=(S.atlikta[PAM.id]||[]).length;
   if(atl>=PAM.zingsniai.length && PAM.id==="pirmoji-3d") duotiZenkleli("detale");
-  const kita=INFO.pamokos[INFO.pamokos.indexOf(PAM)+1];
+  const kita=kitaPamoka(PAM);
   if(teis===PAM.testas.length) duotiZenkleli("testas");
   { const siandien=dienaStr(new Date()); S.testai=S.testai||{}; S.baigta=S.baigta||{};          // ataskaitai dėstytojui
     const sen=S.testai[PAM.id]; if(!sen||teis>=sen.t) S.testai[PAM.id]={t:teis,n:PAM.testas.length,d:siandien};
@@ -1566,6 +1569,7 @@ const Vedlys={
       <div class="rinktis">
         <button aria-pressed="${p("patirtis","naujas")}" onclick="Vedlys.d.patirtis='naujas';Vedlys.piesti()"><b>Pirmą kartą</b><small>Pradėsim nuo pradžių: failas, kampinis įrašas, 2D brėžinys...</small></button>
         <button aria-pressed="${p("patirtis","pagrindai")}" onclick="Vedlys.d.patirtis='pagrindai';Vedlys.piesti()"><b>Moku pagrindus</b><small>Pradėsim nuo pamokos „2D brėžinys“. Prie pirmųjų dviejų galėsi grįžti bet kada.</small></button>
+        <button aria-pressed="${p("patirtis","testas")}" onclick="Vedlys.d.patirtis='testas';Vedlys.piesti()"><b>Jau moku - pasitikrinti</b><small>Kontrolinis testas (~5 min) parodys, ką jau moki. Pradėsi nuo spragų, o ne nuo nulio.</small></button>
       </div>`;
     if(this.nr===3) h=`${this.taskai()}<h2>Kaip tau patogiau?</h2><p>Visa tai galėsi pakeisti „Nustatymuose“.</p>
       <div class="nust-eil"><div><b>Tema</b></div><div class="pasir">${[["autocad","◐ Kaip AutoCAD"],["dark","☾ Tamsi"],["light","☀ Šviesi"]].map(([v,t])=>`<button aria-pressed="${p("tema",v)}" onclick="Vedlys.d.tema='${v}';sg('tema','${v}');taikytiTema();Vedlys.piesti()">${t}</button>`).join("")}</div></div>
@@ -1588,9 +1592,103 @@ const Vedlys={
     S.eq.personazas=d.personazas||"robotas"; S.vardas=(d.pvardas||personazas(S.eq.personazas).vardas).trim()||personazas(S.eq.personazas).vardas;
     piestiZaideja();
     S.savininkas=(d.vardas||"").trim(); sg("vedlys","1"); saugoti(); uzdarytiLangeli();
-    if(d.patirtis==="pagrindai"){ PAM=null; rodytiPradzia((INFO.pamokos.find(p=>p.id==="2d")||INFO.pamokos[0]).id); } else rodytiPradzia();
     pranesti(S.savininkas?`Malonu susipažinti, ${S.savininkas}! 👋`:"Pradedam! 👋");
+    if(d.patirtis==="testas"){ Kontrolinis.poVedlio=true; Kontrolinis.rodyti(); return; }   // gido turas - po testo
+    if(d.patirtis==="pagrindai"){ PAM=null; rodytiPradzia((INFO.pamokos.find(p=>p.id==="2d")||INFO.pamokos[0]).id); } else rodytiPradzia();
     if(!sg("cadet_turas")) setTimeout(()=>Gidas.pradetiTura(Gidas.PRADZIOS_TURAS,"cadet_turas"),900);
+  }
+};
+
+/* =================== KONTROLINIS TESTAS (1.6) ===================
+   Po 2 klausimus iš kiekvienos pamokos (pamokų testų klausimai). Abu teisingi - „moki“, vienas - „pakartok“,
+   nė vieno - „mokysiesi“. 3 pamokos iš eilės „mokysiesi“ - testas baigiasi. „Moki“ pamokos lieka atidarytos, be XP. */
+const KT_ZYMES={moki:"Moki",pakartok:"Pakartok",mokysiesi:"Mokysiesi"};
+const Kontrolinis={
+  b:null, ekranas:"ivadas", poVedlio:false,
+  rez(){ return (S.kontrolinis&&S.kontrolinis.rez)||{}; },
+  zyme(pid,tikMoka){ const z=this.rez()[pid]; if(!z||(tikMoka&&z==="mokysiesi")) return ""; return `<span class="kt-zyme kt-${z}">${KT_ZYMES[z]}</span>`; },
+  kiekMoka(){ return Object.values(this.rez()).filter(z=>z==="moki").length; },
+  kvietimas(){
+    const k=S.kontrolinis;
+    return `<div class="kt-kvietimas"><div><b>Kontrolinis testas</b><small>${k?`Moki ${this.kiekMoka()} iš ${INFO.pamokos.length} pamokų · ${k.d}`:"Jau moki AutoCAD? Pasitikrink (~5 min) ir pradėk nuo spragų."}</small></div>
+      <button class="btn" onclick="Kontrolinis.${k?"rezultatas()":"rodyti()"}">${k?"Rezultatas":"Pasitikrinti"}</button></div>`;
+  },
+  perpiesti(){ if(this.ekranas==="klausimas"&&this.b) this.klausimas(); else if(this.ekranas==="rezultatas"&&S.kontrolinis) this.rezultatas(); else this.rodyti(); },
+  rodyti(){
+    nustatytiRodini("kontrolinis"); this.b=null; this.ekranas="ivadas";
+    $("#vidus").innerHTML=`<div class="kt">
+      <span class="bh-zyme">Kontrolinis testas</span>
+      <h1 class="bh-h1">Ką jau moki?</h1>
+      <p class="kt-ivadas">Atsakyk į klausimus iš kiekvienos pamokos. Brėžly nustatys, ką jau moki, ir pradėsi nuo spragų, o ne nuo nulio.</p>
+      <ul class="kt-taisykles">
+        <li>Po 2 klausimus iš ${INFO.pamokos.length} pamokų, apie 5 minutes.</li>
+        <li>Nežinai - spausk „Nežinau“. Spėjimas tik sugadintų rezultatą.</li>
+        <li>Jei 3 pamokos iš eilės bus naujos, testas baigsis pats.</li>
+        <li>Pamokos, kurias moki, liks atidarytos - prie jų galėsi grįžti bet kada.</li>
+      </ul>
+      <div class="eil"><button class="btn pagr didelis" onclick="Kontrolinis.pradeti()">Pradėti testą →</button>
+        ${S.kontrolinis?`<button class="btn" onclick="Kontrolinis.rezultatas()">Paskutinis rezultatas</button>`:`<button class="btn" onclick="Kontrolinis.eiti(INFO.pamokos[0].id)">Pradėti nuo pirmos pamokos</button>`}</div></div>`;
+  },
+  pradeti(){
+    this.b={eile:INFO.pamokos.map(p=>({pid:p.id,kl:mesk(p.testas.map((_,i)=>i)).slice(0,2)})), i:0, j:0, ats:{}, isEiles:0, pas:null};
+    this.klausimas();
+  },
+  klausimas(){
+    nustatytiRodini("kontrolinis"); this.ekranas="klausimas";
+    const b=this.b, e=b.eile[b.i], p=pamokaPagalId(e.pid), q=p.testas[e.kl[b.j]], a=b.pas, n=b.eile.length;
+    $("#vidus").innerHTML=`<div class="kt">
+      <div class="progresas"><button class="btn" onclick="Kontrolinis.rodyti()">← Nutraukti</button>
+        <div class="taskai">${b.eile.map((_,k)=>`<i class="${k<b.i?"atl":k===b.i?"dab":""}"></i>`).join("")}</div><small>Pamoka ${b.i+1} iš ${n}</small></div>
+      <div class="kart-diena kt-klaus">
+        <div class="eil"><small class="kt-pam">${dvi(b.i+1)} · ${esc(p.pavadinimas)}</small><span class="tarpas"></span><small class="kt-pam">Klausimas ${b.j+1} iš 2</small></div>
+        <h3>${esc(q.k)}</h3>
+        <div class="variantai kart-var">${q.v.map((v,k)=>{const kl=a===null?"":k===q.t?"teis":k===a?"neteis":"";return `<button class="${kl}" ${a!==null?"disabled":""} onclick="Kontrolinis.atsakyti(${k})">${esc(v)}</button>`;}).join("")}
+          <button class="kt-nezinau ${a===-1?"neteis":""}" ${a!==null?"disabled":""} onclick="Kontrolinis.atsakyti(-1)">Nežinau</button></div>
+        ${a!==null&&a!==q.t?`<div class="paaisk">${esc(q.p)}</div><div class="eil" style="margin-top:12px"><button class="btn pagr" id="ktToliau" onclick="Kontrolinis.toliau()">Toliau →</button></div>`:""}
+      </div></div>`;
+    const t=$("#ktToliau"); if(t) t.focus();
+  },
+  atsakyti(k){
+    const b=this.b; if(!b||b.pas!==null) return;
+    const e=b.eile[b.i], q=pamokaPagalId(e.pid).testas[e.kl[b.j]];
+    b.pas=k; (b.ats[e.pid]=b.ats[e.pid]||[])[b.j]=k===q.t;
+    this.klausimas();
+    if(k===q.t) setTimeout(()=>{ if(this.b===b&&b.pas===k) this.toliau(); },600);
+  },
+  toliau(){
+    const b=this.b; if(!b) return;
+    b.pas=null;
+    if(b.j===0){ b.j=1; return this.klausimas(); }
+    const e=b.eile[b.i];
+    b.isEiles=b.ats[e.pid].some(Boolean)?0:b.isEiles+1;
+    b.i++; b.j=0;
+    if(b.i>=b.eile.length||b.isEiles>=3) return this.baigti();
+    this.klausimas();
+  },
+  baigti(){
+    const b=this.b, rez={};
+    for(const e of b.eile){ const n=(b.ats[e.pid]||[]).filter(Boolean).length; rez[e.pid]=n===2?"moki":n===1?"pakartok":"mokysiesi"; }
+    S.kontrolinis={d:dienaStr(new Date()), rez, sustojo:b.i<b.eile.length};
+    saugoti(); this.b=null; this.rezultatas();
+  },
+  pirma(){ return pirmaNebaigta(); },
+  rezultatas(){
+    nustatytiRodini("kontrolinis"); this.ekranas="rezultatas";
+    const k=S.kontrolinis, rez=k.rez, n=INFO.pamokos.length, moka=this.kiekMoka(), pr=this.pirma(), visos=moka===n;
+    $("#vidus").innerHTML=`<div class="kt">
+      <span class="bh-zyme">Kontrolinis testas · ${esc(k.d)}</span>
+      <h1 class="bh-h1">Moki ${moka} iš ${n}</h1>
+      <p class="kt-ivadas">${visos?"Moki visas pamokas! Gali jas pereiti savo tempu arba imtis praktikos užduočių.":`Pradėk nuo pamokos „${esc(pr.pavadinimas)}“ - ten prasideda tavo spragos.`}</p>
+      ${k.sustojo?`<p class="kt-pastaba">Testas baigėsi anksčiau: kelios pamokos iš eilės buvo naujos. Nieko tokio - pradėsim nuo jų.</p>`:""}
+      <div class="kt-legenda">${Object.entries(KT_ZYMES).map(([z,t])=>`<span class="kt-zyme kt-${z}">${t}</span>`).join("")}</div>
+      <div class="bh-pamokos kt-zemelapis">${INFO.pamokos.map((p,i)=>`<button class="pam ${p===pr&&!visos?"akt":""}" onclick="Kontrolinis.eiti('${p.id}')">
+        <span class="nr">${pamokaBaigta(p)?BH_VARNELE:dvi(i+1)}</span><b>${esc(p.pavadinimas)}</b>${this.zyme(p.id)||`<span class="kt-zyme kt-mokysiesi">${KT_ZYMES.mokysiesi}</span>`}</button>`).join("")}</div>
+      <div class="eil kt-veiksmai"><button class="btn pagr didelis" onclick="Kontrolinis.eiti('${pr.id}')">Pradėti nuo ${dvi(INFO.pamokos.indexOf(pr)+1)} →</button>
+        <button class="btn" onclick="Kontrolinis.pradeti()">Kartoti testą</button></div></div>`;
+  },
+  eiti(pid){
+    PAM=null; rodytiPradzia(pid);
+    if(this.poVedlio){ this.poVedlio=false; if(!sg("cadet_turas")) setTimeout(()=>Gidas.pradetiTura(Gidas.PRADZIOS_TURAS,"cadet_turas"),900); }
   }
 };
 

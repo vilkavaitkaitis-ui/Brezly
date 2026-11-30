@@ -1097,3 +1097,29 @@ body.mini-rez #mini{background:var(--bg);gap:10px}
 .iss-pat li::marker{font:700 13px var(--mono);color:var(--accent)}
 .iss-pat li.p-svaru::marker{color:var(--melyna)}
 @media (max-width:760px){.iss-perz-du{grid-template-columns:1fr}}
+
+/* ---- 1.6: kontrolinis testas ---- */
+.kt{max-width:900px;margin:0 auto;padding:30px 36px 50px}
+.kt .bh-h1{margin:8px 0 12px}
+.kt .bh-zyme{color:var(--muted)}
+.kt-ivadas{font-size:16px;line-height:1.5;max-width:640px;margin:0 0 10px}
+.kt-taisykles{margin:14px 0 24px;padding-left:20px;display:flex;flex-direction:column;gap:6px;color:var(--muted);max-width:640px}
+.kt-taisykles li::marker{font:700 13px var(--mono);color:var(--accent)}
+.kt-pastaba{color:var(--muted);font-size:14px;max-width:640px}
+.kt .eil{gap:10px;flex-wrap:wrap}
+.kt-klaus{margin-top:0;max-width:none}
+.kt-pam{font:11.5px var(--mono);color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.variantai .kt-nezinau{border-style:dashed;color:var(--muted)}
+.variantai .kt-nezinau.neteis{color:var(--text)}
+.kt-zyme{display:inline-block;align-self:flex-start;padding:2px 7px;font:700 10.5px/1.4 var(--mono);letter-spacing:.06em;text-transform:uppercase;border:2px solid currentColor;color:var(--err);background:transparent}
+.kt-zyme.kt-moki{background:var(--melyna);border-color:var(--melyna);color:var(--balta)}
+.kt-zyme.kt-pakartok{background:var(--geltona);border-color:var(--juoda);color:var(--juoda)}
+.kt-legenda{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0 14px}
+.kt-zemelapis .pam{min-height:112px}
+.kt-zemelapis .pam .kt-zyme{margin-top:auto}
+.kt-veiksmai{margin-top:22px}
+.kt-kvietimas{display:flex;align-items:center;gap:16px;padding:14px 16px;margin-bottom:14px;border:var(--s) solid var(--line);background:var(--card)}
+.kt-kvietimas div{flex:1;min-width:0}
+.kt-kvietimas b{display:block;font:800 14.5px/1.3 var(--font);text-transform:uppercase}
+.kt-kvietimas small{color:var(--muted);font-size:13px}
+@media (max-width:560px){.kt{padding:20px 16px 40px}.kt-kvietimas{flex-wrap:wrap}}

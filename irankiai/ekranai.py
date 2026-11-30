@@ -43,6 +43,9 @@ RODINIAI = [
     ("12_nustatymai", "rodytiNustatymus()"),
     ("13_naujienos", "rodytiPradzia();kasNaujo()"),
     ("14_atlygis", "rodytiPradzia();atlygioEile=['ausines'];rodytiAtlygi()"),
+    ("15_kontrolinis", "S.kontrolinis=null;Kontrolinis.rodyti()"),
+    ("16_kontrolinis_klausimas", "Kontrolinis.pradeti();Kontrolinis.b.eile.forEach(e=>e.kl=[0,1]);Kontrolinis.atsakyti(-1)"),
+    ("17_kontrolinis_rezultatas", "S.kontrolinis={d:'2026-11-28',sustojo:true,rez:Object.fromEntries(INFO.pamokos.map((p,i)=>[p.id,i<4?'moki':i<6?'pakartok':'mokysiesi']))};Kontrolinis.rezultatas()"),
 ]
 PRIES_KADRA = """(()=>{ try{ if(!$('#langelis').classList.contains('hidden')) uzdarytiLangeli(); }catch(e){}
   try{ $('#atlygis').classList.add('hidden'); }catch(e){} try{ Gidas.slepti(); }catch(e){} })()"""
