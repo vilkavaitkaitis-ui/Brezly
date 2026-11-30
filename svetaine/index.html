@@ -6,6 +6,16 @@
 <title>Brėžly - nemokama AutoCAD mokymosi programa</title>
 <meta name="description" content="Brėžly - nemokama AutoCAD mokymosi programa inžinerijos studentams. Veda žingsnis po žingsnio ir pati tikrina tavo brėžinį.">
 <meta name="theme-color" content="#111111">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://brezly.pages.dev/">
+<meta property="og:title" content="Brėžly – braižai tu, Brėžly tikrina">
+<meta property="og:description" content="Nemokama AutoCAD mokymosi programa studentams: veda žingsnis po žingsnio ir pati tikrina tavo brėžinį. Tapk testuotoju.">
+<meta property="og:image" content="https://brezly.pages.dev/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="lt_LT">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://brezly.pages.dev/">
 <link rel="icon" href="icon-192.png">
 <link rel="stylesheet" href="sriftai/sriftai.css">
 <style>
@@ -22,11 +32,14 @@ body{margin:0;background:var(--popierius);color:var(--juoda);font:16px/1.55 var(
 h1,h2,h3,p{margin:0}
 a{color:var(--melyna)}a:hover{color:var(--juoda)}
 :focus-visible{outline:3px solid var(--melyna);outline-offset:2px}
+.praleisti{position:absolute;left:12px;top:-80px;z-index:20;min-height:44px;display:flex;align-items:center;background:var(--geltona);color:var(--juoda);border:var(--l);padding:10px 16px;font:800 15px var(--font)}
+.praleisti:focus{top:12px}
 code{font:14px var(--mono);background:var(--juoda);color:var(--geltona);padding:2px 7px}
 .plotis{max-width:1280px;margin:0 auto}
 .mono{font-family:var(--mono)}
 .zyme{font:700 13px var(--mono);letter-spacing:.04em;text-transform:uppercase}
-h2{font:900 clamp(34px,5vw,56px)/.95 var(--font);letter-spacing:-.04em;text-transform:uppercase}
+h2{font:900 clamp(30px,3.6vw,44px)/1 var(--font);letter-spacing:-.03em}
+.garsi{font-size:clamp(38px,5.5vw,64px);line-height:.92;text-transform:uppercase;letter-spacing:-.04em}
 section{border-bottom:var(--l);scroll-margin-top:64px}
 
 /* mygtukai */
@@ -45,7 +58,8 @@ section{border-bottom:var(--l);scroll-margin-top:64px}
 .virsus nav a{display:flex;align-items:center;padding:0 16px;min-height:64px;border-right:var(--l);color:var(--juoda);text-decoration:none;font:700 14px var(--font);text-transform:uppercase;letter-spacing:.02em}
 .virsus nav a:hover{background:var(--geltona)}
 @media (max-width:1420px){.virsus nav a[href="#praktika"],.virsus nav a[href="#personazai"]{display:none}}
-@media (max-width:1120px){.virsus nav a[href="#atsiliepimai"],.virsus nav a[href="programele/"]{display:none}}
+@media (max-width:1560px){.virsus nav a[href="#atsiliepimai"]{display:none}}
+@media (max-width:1120px){.virsus nav a[href="#duk"],.virsus nav a[href="programele/"]{display:none}}
 .tarpas{flex:1}
 .virsus .desine{display:flex;align-items:center;gap:14px;padding:0 0 0 18px;border-left:var(--l)}
 .virsus .desine .mono{font-size:13px}
@@ -84,7 +98,6 @@ h1 span{display:inline-block;background:var(--geltona);padding:0 .08em;margin-le
 .antraste{display:flex;flex-wrap:wrap;align-items:flex-end;gap:18px 40px;padding:56px 40px 36px}
 .antraste .kaire{display:flex;flex-direction:column;gap:12px;flex:1 1 420px}
 .antraste p{max-width:460px;font-size:17px}
-.nr-zyme{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:50%;background:var(--juoda);color:var(--popierius);font:900 18px var(--font)}
 
 /* mini pamoka */
 .pamoka{display:flex;flex-wrap:wrap;border-top:var(--l)}
@@ -125,7 +138,7 @@ h1 span{display:inline-block;background:var(--geltona);padding:0 .08em;margin-le
 .pers:nth-last-child(-n+4){border-bottom:0}
 .pers .vaizdas{aspect-ratio:1.25/1;display:flex;align-items:center;justify-content:center;border-bottom:var(--l);position:relative}
 .pers .vaizdas svg{width:62%;height:auto}
-.pers .vaizdas i{position:absolute;left:14px;top:10px;font:700 13px var(--mono);font-style:normal}
+.pers .vaizdas i{position:absolute;left:12px;top:10px;font:700 13px var(--mono);font-style:normal;background:var(--juoda);color:var(--popierius)!important;padding:2px 7px}
 .pers .apie{padding:14px 18px 18px;display:flex;flex-direction:column;gap:3px}
 .pers .apie b{font:900 24px var(--font);text-transform:uppercase;letter-spacing:-.02em}
 .pers .apie span{font:700 12px var(--mono);text-transform:uppercase}
@@ -194,7 +207,8 @@ h1 span{display:inline-block;background:var(--geltona);padding:0 .08em;margin-le
 .greita{flex:1 1 400px;padding:48px 40px;background:var(--popierius);display:flex;flex-direction:column;gap:16px;justify-content:center}
 .greita label{display:flex;flex-direction:column;gap:6px;font:700 13px var(--mono);text-transform:uppercase}
 .greita input{font:17px var(--font);min-height:52px;padding:0 14px;border:var(--l);background:var(--balta);color:var(--juoda)}
-.greita input:focus{outline:none;background:#fffbe6}
+.greita input:focus{background:#fffbe6}
+.greita input:focus-visible{outline:3px solid var(--melyna);outline-offset:2px}
 .greita small{font-size:13.5px;color:var(--pilka)}
 
 /* iššūkis */
@@ -215,13 +229,13 @@ h1 span{display:inline-block;background:var(--geltona);padding:0 .08em;margin-le
 /* atsiliepimai */
 .atsil{display:flex;flex-wrap:wrap}
 .atsil-kaire{flex:1 1 420px;padding:56px 40px;display:flex;flex-direction:column;gap:20px;border-right:var(--l);background:var(--melyna);color:#fff}
-.atsil-kaire .nr-zyme{background:var(--geltona);color:var(--juoda)}
 .atsil-kaire p{font-size:17px;max-width:460px}
 .atsil-forma{flex:1.2 1 460px;padding:44px 40px;display:flex;flex-direction:column;gap:18px}
 .atsil-forma label{display:flex;flex-direction:column;gap:6px;font:700 13px var(--mono);text-transform:uppercase}
 .atsil-forma label i{font-style:normal;font-weight:400;text-transform:none;color:var(--pilka)}
 .atsil-forma textarea,.atsil-forma input:not([type=radio]){font:17px var(--font);padding:12px 14px;min-height:52px;border:var(--l);background:var(--balta);color:var(--juoda);resize:vertical}
-.atsil-forma textarea:focus,.atsil-forma input:focus{outline:none;background:#fffbe6}
+.atsil-forma textarea:focus,.atsil-forma input:focus{background:#fffbe6}
+.atsil-forma textarea:focus-visible,.atsil-forma input:focus-visible{outline:3px solid var(--melyna);outline-offset:2px}
 .dvieju{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 .ivertinimas{border:0;padding:0;margin:0;display:flex;flex-direction:column;gap:8px}
 .figuros{display:flex;gap:10px}
@@ -255,6 +269,37 @@ h1 span{display:inline-block;background:var(--geltona);padding:0 .08em;margin-le
 .tt-tekstas small{font-size:15px;color:#d6d2c8}
 .tt-mygt{pointer-events:none}
 
+/* tikros nuotraukos */
+.ekranai{display:grid;grid-template-columns:2fr 1fr;grid-template-rows:auto auto;border-top:var(--l)}
+.ekranas{margin:0;border-right:var(--l);border-bottom:var(--l);background:var(--balta);display:flex;flex-direction:column}
+.ekranas:last-child{border-bottom:0}
+.ekranas.didelis{grid-row:span 2;border-bottom:0}
+.ekranai .ekranas:not(.didelis){border-right:0}
+.ekranas img{display:block;width:100%;height:auto;flex:1;object-fit:cover;object-position:top left}
+.ekranas figcaption{padding:12px 18px;border-top:var(--l);font:700 15px var(--font);background:var(--popierius)}
+.kas-toliau{margin:0;padding:0;list-style:none;counter-reset:k;display:flex;flex-direction:column;gap:12px}
+.kas-toliau li{counter-increment:k;display:flex;gap:12px;align-items:flex-start;font-size:16px}
+.kas-toliau li::before{content:counter(k);flex-shrink:0;width:30px;height:30px;border-radius:50%;background:var(--juoda);color:var(--geltona);display:flex;align-items:center;justify-content:center;font:900 15px var(--font)}
+/* D.U.K. */
+.duk{display:grid;grid-template-columns:1fr 2fr;gap:24px 40px;padding:56px 40px}
+.klausimai{border-top:var(--l)}
+.klausimai details{border-bottom:2px solid var(--juoda)}
+.klausimai summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:16px;align-items:center;min-height:56px;padding:12px 0;font:800 18px var(--font)}
+.klausimai summary::-webkit-details-marker{display:none}
+.klausimai summary::after{content:"";flex-shrink:0;width:18px;height:18px;background:var(--juoda);clip-path:polygon(0 0,100% 0,50% 100%);transition:transform .15s}
+.klausimai details[open] summary::after{transform:rotate(180deg);background:var(--melyna)}
+.klausimai details p{margin:0 0 18px;max-width:640px}
+/* pamokų lentelė */
+.lentele.suskleista .eil:not(.galva):nth-child(n+8){display:none}
+.rodyti-visas{display:block;width:100%;min-height:56px;border:0;border-top:var(--l);background:var(--geltona);font:800 16px var(--font);cursor:pointer}
+.rodyti-visas:hover{background:#ffd23f}
+/* tikri atsiliepimai */
+.citatos{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
+.citata{margin:0;padding:32px 36px;border-right:var(--l);display:flex;flex-direction:column;gap:14px}
+.citata:last-child{border-right:0}
+.citata p{font:700 20px/1.4 var(--font)}
+.citata footer{font:13px var(--mono);background:none}
+
 /* apačia */
 footer{background:var(--popierius)}
 .irasas{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));border-bottom:var(--l)}
@@ -262,6 +307,7 @@ footer{background:var(--popierius)}
 .irasas div:last-child{border-right:0}
 .irasas small{font:700 11px var(--mono);text-transform:uppercase;color:var(--pilka)}
 .irasas span,.irasas a{font:700 15px var(--font)}
+.irasas a{display:inline-flex;align-items:center;min-height:44px}
 .teises{padding:18px 40px 32px;font-size:13px;color:var(--pilka)}
 
 @media (max-width:1000px){
@@ -295,6 +341,11 @@ footer{background:var(--popierius)}
   .issukis-tekstas,.atsil-kaire{border-right:0;border-bottom:var(--l);padding:40px 20px}
   .atsil-forma{padding:32px 20px}
   .dvieju{grid-template-columns:1fr}
+  .ekranai{grid-template-columns:1fr}
+  .ekranas{border-right:0!important;border-bottom:var(--l)!important}
+  .ekranas:last-child{border-bottom:0!important}
+  .duk{grid-template-columns:1fr;padding:40px 20px}
+  .citata{border-right:0;border-bottom:var(--l)}
   .drobes-remas{min-height:360px;order:-1;border-bottom:var(--l)}
   .testuot .kaire{border-right:0;border-bottom:var(--l);padding:40px 20px}
   .greita{padding:32px 20px}
@@ -302,14 +353,17 @@ footer{background:var(--popierius)}
   .teises{padding:18px 20px 28px}
 }
 @media (max-width:520px){
-  .personazai,.plyteles,.reikia{grid-template-columns:1fr}
-  .pers,.plytele,.reikia div{border-right:0!important;border-bottom:var(--l)!important}
-  .pers:last-child,.plytele:last-child,.reikia div:last-child{border-bottom:0!important}
+  .personazai{display:flex;overflow-x:auto;scroll-snap-type:x mandatory}
+  .personazai .pers{flex:0 0 78%;scroll-snap-align:start;border-right:var(--l)!important;border-bottom:0!important}
+  .plyteles,.reikia{grid-template-columns:1fr}
+  .plytele,.reikia div{border-right:0!important;border-bottom:var(--l)!important}
+  .plytele:last-child,.reikia div:last-child{border-bottom:0!important}
   .skaiciai div{border-right:0;border-bottom:var(--l)}
 }
 </style>
 </head>
 <body>
+<a class="praleisti" href="#turinys">Pereiti prie turinio</a>
 
 <header class="virsus">
   <a class="logo" href="./">
@@ -323,6 +377,7 @@ footer{background:var(--popierius)}
     <a href="#personazai">Personažai</a>
 <!--REGISTRACIJA-->
     <a href="#testuotojai">Testuotojams</a>
+    <a href="#duk">D.U.K.</a>
     <a href="#atsiliepimai">Atsiliepimai</a>
 <!--/REGISTRACIJA-->
 <!--PROGRAMELE-->
@@ -346,7 +401,7 @@ footer{background:var(--popierius)}
   </div>
 </header>
 
-<main>
+<main id="turinys">
   <section>
     <div class="plotis hero">
       <div class="hero-tekstas">
@@ -363,12 +418,12 @@ footer{background:var(--popierius)}
 <!--/ATIDARYTA-->
 <!--UZDARYTA-->
 <!--REGISTRACIJA-->
-          <a class="mygt" href="#testuotojai">Tapk testuotoju →</a>
+          <a class="mygt" href="#testuotojai">Tapk testuotoju</a>
 <!--/REGISTRACIJA-->
 <!--/UZDARYTA-->
           <a class="mygt baltas" href="#issukis">Nubrėžk apskritimą</a>
         </div>
-        <p class="failo-info">Windows 10/11 · pilnas AutoCAD · testuojama versija {{VERSIJA}} · nemokamai</p>
+        <p class="failo-info">Reikės Windows 10 ar 11 ir pilno AutoCAD. Testuojama versija {{VERSIJA}}, nemokamai.</p>
       </div>
 
       <div class="lapas">
@@ -415,8 +470,7 @@ footer{background:var(--popierius)}
   <section id="issukis">
     <div class="plotis issukis">
       <div class="issukis-tekstas">
-        <span class="nr-zyme" aria-hidden="true">◯</span>
-        <h2>Nubrėžk<br>apskritimą.<br><span>Ranka.</span></h2>
+        <h2 class="garsi">Nubrėžk<br>apskritimą.<br><span>Ranka.</span></h2>
         <p>Brėžly patikrins jį kaip AutoCAD: suras centrą, spindulį ir pasakys, kiek tavo apskritimas tikslus. Taip pat jis tikrina ir tavo tikrus brėžinius.</p>
         <div class="rezultatas" id="rezultatas" aria-live="polite">
           <span class="zyme">Tikslumas</span>
@@ -426,31 +480,74 @@ footer{background:var(--popierius)}
         </div>
         <div class="veiksmai">
           <button type="button" class="mygt baltas mazas" id="isValyti">Bandyti dar kartą</button>
+          <button type="button" class="mygt baltas mazas" id="pavyzdys">Parodyk pavyzdį</button>
 <!--REGISTRACIJA-->
-          <a class="mygt mazas" href="#testuotojai">Noriu daugiau →</a>
+          <a class="mygt mazas" href="#testuotojai">Registruotis testuoti</a>
 <!--/REGISTRACIJA-->
         </div>
       </div>
       <div class="drobes-remas">
-        <canvas id="drobe" width="900" height="640" aria-label="Brėžimo lapas: nubrėžk apskritimą pele arba pirštu"></canvas>
+        <canvas id="drobe" width="900" height="640" role="img" aria-label="Brėžimo lapas: nubrėžk apskritimą pele arba pirštu, arba spausk „Parodyk pavyzdį“"></canvas>
         <span class="antspaudas" id="antspaudas" hidden></span>
         <span class="pirmas-zingsnis" id="uzuomina">Spausk ir vesk ratu ↻</span>
       </div>
     </div>
   </section>
 
+  <section id="programa" aria-labelledby="programa-h">
+    <div class="plotis">
+      <div class="antraste">
+        <div class="kaire"><h2 id="programa-h">Taip atrodo Brėžly</h2></div>
+        <p>Tikros programos lango nuotraukos. AutoCAD atidarytas šalia, o Brėžly rodo, ką daryti, ir pats patikrina brėžinį.</p>
+      </div>
+      <div class="ekranai">
+        <figure class="ekranas didelis"><img src="vaizdai/pamoka.webp" width="1280" height="756" loading="lazy" alt="Brėžly pamoka „Failas ir formatai“: žingsnis patikrintas, +10 XP"><figcaption>Pamoka: žingsnis atliktas ir patikrintas</figcaption></figure>
+        <figure class="ekranas"><img src="vaizdai/praktika.webp" width="1280" height="756" loading="lazy" alt="Brėžly praktika: užduočių brėžiniai A4 ir A3 lapuose"><figcaption>Praktika: tikri brėžiniai su rėmeliu</figcaption></figure>
+        <figure class="ekranas"><img src="vaizdai/spinta.webp" width="1280" height="756" loading="lazy" alt="Brėžly spinta: personažų pasirinkimas"><figcaption>Spinta: personažai ir daiktai už pažangą</figcaption></figure>
+      </div>
+    </div>
+  </section>
+
+<!--REGISTRACIJA-->
+  <section id="testuotojai">
+    <div class="plotis testuot">
+      <div class="kaire">
+        <h2 class="garsi">Tapk<br>testuotoju</h2>
+        <p style="font-size:18px;max-width:480px">Išbandyk naujas Brėžly versijas anksčiau už kitus ir pasakyk, kas veikia, o kas ne. Tavo pastabos nulems, kas pateks į kitą versiją.</p>
+        <ol class="kas-toliau" aria-label="Kas bus po registracijos">
+          <li><span><b>Gauni laišką</b> su testine Brėžly versija ir trumpu sąrašu, ką išbandyti.</span></li>
+          <li><span><b>Išbandai</b> pamokas savo AutoCAD'e – kada ir kiek nori.</span></li>
+          <li><span><b>Parašai</b>, kas veikia, o kas ne: atsakydamas į laišką arba šiame puslapyje.</span></li>
+        </ol>
+        <ul class="nauda">
+          <li>Naujos pamokos ir funkcijos – pirmiausia tau</li>
+          <li>Tiesioginis ryšys su kūrėju</li>
+          <li>Nemokamai, be įsipareigojimų</li>
+        </ul>
+      </div>
+      <form class="greita" action="testavimas/" method="get">
+        <span class="zyme">Komanda: REGISTRUOTIS</span>
+        <label>Vardas<input name="vardas" autocomplete="given-name" maxlength="60" required></label>
+        <label>El. paštas<input name="pastas" type="email" autocomplete="email" maxlength="120" required></label>
+        <button type="submit" class="mygt">Tęsti registraciją</button>
+        <small>Kitame žingsnyje – keli klausimai ir sutikimas. Duomenis naudosime tik susisiekti dėl testavimo.</small>
+      </form>
+    </div>
+  </section>
+<!--/REGISTRACIJA-->
+
   <section class="tiktok" aria-label="Brėžly TikTok'e">
     <a class="plotis tt-juosta" href="https://www.tiktok.com/@brezly.tool" target="_blank" rel="noopener">
       <span class="tt-zenklas" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4 L20 12 L7 20 Z" fill="currentColor"/></svg></span>
       <span class="tt-tekstas"><span class="zyme">Sek Brėžly TikTok'e</span><b>@brezly.tool</b><small>Trumpi AutoCAD triukai, iššūkiai ir kas naujo programoje</small></span>
-      <span class="mygt geltonas tt-mygt">Sekti →</span>
+      <span class="mygt geltonas tt-mygt">Sekti</span>
     </a>
   </section>
 
   <section id="pamoka">
     <div class="plotis">
       <div class="antraste">
-        <div class="kaire"><span class="nr-zyme">1</span><h2>Išbandyk<br>pirmą pamoką</h2></div>
+        <div class="kaire"><h2>Išbandyk<br>pirmą pamoką</h2></div>
         <p>Programoje Brėžly pats pamato, kada žingsnis atliktas AutoCAD'e. Čia spausk mygtuką ir pajausi, kaip tai veikia.</p>
       </div>
       <div class="pamoka">
@@ -477,7 +574,7 @@ footer{background:var(--popierius)}
   <section id="personazai">
     <div class="plotis">
       <div class="antraste">
-        <div class="kaire"><span class="nr-zyme">2</span><h2>Pasirink savo<br>braižytoją</h2></div>
+        <div class="kaire"><h2>Pasirink savo<br>braižytoją</h2></div>
         <p>Kiekvienas personažas – iš paprastų figūrų, o vardas – iš AutoCAD. Už pamokas gauni daiktų jų spintai.</p>
       </div>
       <div class="personazai">
@@ -489,21 +586,22 @@ footer{background:var(--popierius)}
   <section id="pamokos">
     <div class="plotis">
       <div class="antraste">
-        <div class="kaire"><span class="nr-zyme">3</span><h2>{{PAMOKOS}} pamokų –<br>nuo failo iki 3D</h2></div>
+        <div class="kaire"><h2>{{PAMOKOS}} pamokų –<br>nuo failo iki 3D</h2></div>
         <p>Pamokų tvarka kaip inžinerinės grafikos kurse. Mokaisi braižydamas, ne skaitydamas.</p>
       </div>
-      <div class="lentele">
+      <div class="lentele" id="pamokuLentele">
         <div class="eil galva"><span class="nr">Nr.</span><span>Pamoka</span><span class="sk">Žingsniai</span></div>
 {{PAMOKU_SARASAS}}
 {{ATEITYJE_SARASAS}}
       </div>
+      <button type="button" class="rodyti-visas" id="rodytiPamokas" hidden aria-controls="pamokuLentele" aria-expanded="false">Rodyti visas pamokas ({{PAMOKOS}})</button>
     </div>
   </section>
 
   <section id="praktika">
     <div class="plotis">
       <div class="antraste">
-        <div class="kaire"><span class="nr-zyme">4</span><h2>{{UZDUOTYS}} brėžiniai,<br>kuriuos patikrina už tave</h2></div>
+        <div class="kaire"><h2>{{UZDUOTYS}} brėžiniai,<br>kuriuos patikrina už tave</h2></div>
         <p>Gauni užduotį ir ruošinį. Nubraižai, įvedi <code>TIKRINK</code> – Brėžly pasako, ar skylės, spinduliai ir tūris sutampa.</p>
       </div>
       <div class="plyteles">
@@ -515,7 +613,7 @@ footer{background:var(--popierius)}
   <section>
     <div class="plotis">
       <div class="antraste">
-        <div class="kaire"><span class="nr-zyme">5</span><h2>Ne vaizdo įrašas.<br>Ne vadovėlis.</h2></div>
+        <div class="kaire"><h2>Ne vaizdo įrašas.<br>Ne vadovėlis.</h2></div>
       </div>
       <div class="kaip">
         <div><svg class="fig" viewBox="0 0 56 56" aria-hidden="true"><rect width="56" height="56" fill="#1f4fd1"/></svg><b>Braižai AutoCAD'e</b><p>Savo tikrame AutoCAD, savo tempu. Tinka nemokama studento licencija.</p></div>
@@ -534,35 +632,28 @@ footer{background:var(--popierius)}
     </div>
   </section>
 
-<!--REGISTRACIJA-->
-  <section id="testuotojai">
-    <div class="plotis testuot">
-      <div class="kaire">
-        <span class="nr-zyme" style="background:#111;color:#ffc400">6</span>
-        <h2>Tapk<br>testuotoju</h2>
-        <p style="font-size:18px;max-width:480px">Išbandyk naujas Brėžly versijas anksčiau už kitus ir pasakyk, kas veikia, o kas ne. Tavo pastabos nulems, kas pateks į kitą versiją.</p>
-        <ul class="nauda">
-          <li>Naujos pamokos ir funkcijos – pirmiausia tau</li>
-          <li>Tiesioginis ryšys su kūrėju</li>
-          <li>Nemokamai, be įsipareigojimų</li>
-        </ul>
+
+
+  <section id="duk" aria-labelledby="duk-h">
+    <div class="plotis duk">
+      <h2 id="duk-h">Dažni klausimai</h2>
+      <div class="klausimai">
+        <details><summary>Ar reikia mokamos AutoCAD licencijos?</summary><p>Ne. Brėžly veikia su pilnu AutoCAD, o studentai jį gali gauti nemokamai su Autodesk švietimo licencija.</p></details>
+        <details><summary>Ar tinka AutoCAD LT?</summary><p>Ne. Brėžly tikrina brėžinį per pilno AutoCAD sąsają, kurios LT versijoje nėra. Reikia pilnos AutoCAD versijos.</p></details>
+        <details><summary>Ar veikia Mac'e ar telefone?</summary><p>Programa skirta Windows 10 ir 11. Pamokas ir testus be AutoCAD gali peržiūrėti <a href="programele/">programėlėje</a> – telefone ar naršyklėje.</p></details>
+        <details><summary>Ką turės daryti testuotojas?</summary><p>Gausi laišką su testine versija ir trumpu sąrašu, ką išbandyti. Pabandai pamokas savo AutoCAD'e, kada nori, ir parašai, kas veikia, o kas ne. Įsipareigojimų nėra – gali bet kada nustoti.</p></details>
+        <details><summary>Ar saugu diegti?</summary><p>Brėžly – atviro kodo: visą kodą gali peržiūrėti <a href="https://github.com/vilkavaitkaitis-ui/Brezly">GitHub'e</a>. Programa nerenka asmens duomenų – progresas laikomas tik tavo kompiuteryje. Plačiau – <a href="https://github.com/vilkavaitkaitis-ui/Brezly/blob/main/PRIVATUMAS.md">privatumo politikoje</a>.</p></details>
+        <details><summary>Kiek kainuoja?</summary><p>Nieko. Brėžly nemokama, be reklamų ir paskyrų.</p></details>
+        <details><summary>Kada bus galima atsisiųsti visiems?</summary><p>Kai kartu su testuotojais ištaisysime klaidas. Užsiregistravę testuoti sužinosite pirmi.</p></details>
       </div>
-      <form class="greita" action="testavimas/" method="get">
-        <span class="zyme">Komanda: REGISTRUOTIS</span>
-        <label>Vardas<input name="vardas" autocomplete="given-name" maxlength="60" required></label>
-        <label>El. paštas<input name="pastas" type="email" autocomplete="email" maxlength="120" required></label>
-        <button type="submit" class="mygt">Toliau →</button>
-        <small>Kitame žingsnyje – keli klausimai ir sutikimas. Duomenis naudosime tik susisiekti dėl testavimo.</small>
-      </form>
     </div>
   </section>
-<!--/REGISTRACIJA-->
 
 <!--REGISTRACIJA-->
+{{ATSILIEPIMU_CITATOS}}
   <section id="atsiliepimai">
     <div class="plotis atsil">
       <div class="atsil-kaire">
-        <span class="nr-zyme" aria-hidden="true">7</span>
         <h2>Palik<br>atsiliepimą</h2>
         <p>Išbandei iššūkį ar pamoką? Pasakyk, kas patiko, o kas ne. Kiekvieną atsiliepimą skaito Brėžly kūrėjas ir pagal juos tobulina programą.</p>
       </div>
@@ -633,6 +724,7 @@ footer{background:var(--popierius)}
 <!--/PROGRAMELE-->
       <div><small>TikTok</small><a href="https://www.tiktok.com/@brezly.tool" target="_blank" rel="noopener">@brezly.tool</a></div>
       <div><small>Šaltinis</small><a href="https://github.com/vilkavaitkaitis-ui/Brezly">GitHub</a></div>
+      <div><small>Privatumas</small><a href="https://github.com/vilkavaitkaitis-ui/Brezly/blob/main/PRIVATUMAS.md">Politika</a></div>
     </div>
     <p class="teises">Brėžly – nepriklausoma programa, nesusijusi su Autodesk, Inc. AutoCAD® yra Autodesk, Inc. prekės ženklas.</p>
   </div>
@@ -651,7 +743,7 @@ const PAMOKA = {{PIRMA_PAMOKA}};
     const li = document.createElement("li");
     li.className = "zingsnis";
     li.innerHTML = '<span class="nr"></span><div class="turinys"><div class="pav"><b></b><span></span></div><p></p>'
-      + '<button type="button" class="mygt mazas">Atlikau – tikrinti →</button></div>';
+      + '<button type="button" class="mygt mazas">Atlikau, tikrinti</button></div>';
     li.querySelector(".nr").textContent = i + 1;
     li.querySelector(".pav b").textContent = z.pavadinimas;
     li.querySelector(".pav span").textContent = "+" + z.xp + " XP";
@@ -681,6 +773,16 @@ const PAMOKA = {{PIRMA_PAMOKA}};
   document.getElementById("isNaujo").addEventListener("click", () => rodyti(0, true));
   rodyti(0, false);
 })();
+/* ===== Pamokų lentelė: rodomos 6, likusios - paspaudus ===== */
+(function () {
+  const l = document.getElementById("pamokuLentele"), b = document.getElementById("rodytiPamokas");
+  if (!l || !b || l.querySelectorAll(".eil:not(.galva)").length <= 7) return;
+  l.classList.add("suskleista"); b.hidden = false;
+  b.addEventListener("click", () => { const sk = l.classList.toggle("suskleista");
+    b.setAttribute("aria-expanded", String(!sk)); b.textContent = sk ? b.dataset.rodyti : "Rodyti mažiau"; });
+  b.dataset.rodyti = b.textContent;
+})();
+
 /* ===== Iššūkis: nubrėžk apskritimą ===== */
 (function () {
   const cv = document.getElementById("drobe"); if (!cv) return;
@@ -728,6 +830,16 @@ const PAMOKA = {{PIRMA_PAMOKA}};
   cv.addEventListener("pointerup", baigti); cv.addEventListener("pointercancel", baigti);
   document.getElementById("isValyti").addEventListener("click", () => { pt = []; ivert = null; st.hidden = true; uz.hidden = false;
     taskai.textContent = "–"; verd.textContent = "Brėžk pele arba pirštu ant lapo."; perpiesti(); });
+  document.getElementById("pavyzdys").addEventListener("click", () => {
+    const r = cv.getBoundingClientRect(), x = r.width / 2, y = r.height / 2, R = Math.min(r.width, r.height) * 0.32;
+    const n = 70, f1 = Math.random() * 6, f2 = Math.random() * 6, visas = [];
+    for (let i = 0; i <= n; i++) { const a = i / n * Math.PI * 2 * 1.02 - Math.PI / 2;
+      const kr = R * (1 + 0.035 * Math.sin(3 * a + f1) + 0.02 * Math.sin(5 * a + f2));
+      visas.push([x + kr * Math.cos(a), y + kr * Math.sin(a)]); }
+    pt = []; ivert = null; st.hidden = true; uz.hidden = true;
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) { pt = visas; ivertinti(); return; }
+    let i = 0; (function zingsnis() { pt.push(visas[i++]); perpiesti(); if (i < visas.length) requestAnimationFrame(zingsnis); else ivertinti(); })();
+  });
   window.addEventListener("resize", dydis); dydis();
 })();
 
