@@ -346,6 +346,50 @@ def tikrinti(uid, b, kartoti=None):
 NEDOMINA = {"", "REGEN", "REDRAW", "QSAVE", "SAVE", "SAVEAS", "NEW", "QNEW", "CLOSE", "OPEN", "GRIP_POPUP", "COMMANDLINE"}
 
 
+def _matmens_tipas(t):
+    if "Diametric" in t:
+        return "skersmuo"
+    if "Radial" in t:
+        return "spindulys"
+    if "Rotated" in t or "Aligned" in t:
+        return "linijinis"
+    return "kitas"
+
+
+def tikrinti_matmenis(b, reikia, kartoti=None):
+    """Kontrolinio testo užduotis: ar brėžinyje yra reikalingi matmenys. reikia - [(tipas, reikšmė)],
+    tipas - "linijinis" (DIMLINEAR / DIMALIGNED) arba "skersmuo" (DIMDIAMETER). Pastabų sąrašas."""
+    k = kartoti or (lambda f, **_: f())
+    yra = []
+    n = k(lambda: b.ms.Count)
+    for i in range(min(n, MAKS_OBJEKTU * 2)):
+        try:
+            o = k(lambda: b.ms.Item(i))
+            t = str(o.ObjectName)
+            if "Dimension" in t:
+                yra.append((_matmens_tipas(t), float(o.Measurement)))
+        except Exception:
+            continue
+    if not yra:
+        return [tr("Matmenų dar nėra. DIMLINEAR - ilgiui ir aukščiui, DIMDIAMETER - skylės skersmeniui.",
+                   "No dimensions yet. DIMLINEAR for the length and height, DIMDIAMETER for the hole diameter.")]
+    pastabos, laisvi = [], list(yra)
+    for tipas, v in reikia:
+        rasta = next((x for x in laisvi if x[0] == tipas and abs(x[1] - v) <= TOL), None)
+        if rasta:
+            laisvi.remove(rasta)
+        elif tipas == "skersmuo" and any(x[0] == "spindulys" and abs(x[1] - v / 2) <= TOL for x in yra):
+            pastabos.append(tr(f"Skylei uždėtas spindulys R{v / 2:g}, o reikia skersmens ⌀{v:g} - naudok DIMDIAMETER.",
+                               f"The hole has a radius R{v / 2:g}, but it needs the diameter ⌀{v:g} - use DIMDIAMETER."))
+        elif tipas == "skersmuo":
+            pastabos.append(tr(f"Trūksta skylės skersmens ⌀{v:g}: DIMDIAMETER → spustelėk skylę.",
+                               f"The hole diameter ⌀{v:g} is missing: DIMDIAMETER → click the hole."))
+        else:
+            pastabos.append(tr(f"Trūksta matmens {v:g}: DIMLINEAR → spustelėk du kraštinės galus.",
+                               f"Dimension {v:g} is missing: DIMLINEAR → click both ends of the edge."))
+    return pastabos
+
+
 def normalizuoti(vardas):
     v = str(vardas or "").strip().upper().lstrip("_-+'.")
     return v

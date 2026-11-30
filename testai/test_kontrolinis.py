@@ -96,6 +96,38 @@ class Kontrolinis(unittest.TestCase):
         self.assertIn("05", self.pg.locator("#apKita").inner_text(), "„Kita:“ praleidžia „moki“ pamokas")
         self.assertEqual(self.pg.locator("#pamokuSarasas .kt-zyme").count(), 14)
 
+    def test_uzduotys_autocad(self):
+        """2 dalis: siūlomos užduotys, neįveikta/praleista -> „pakartok“, įveikta -> „moki“ (AutoCAD - imitacija)."""
+        pg, K = self.pg, self.brezly.KUREJAS
+        k = self.atsakyti(lambda i, j: True if i < 4 or i > 5 else (j == 0 if i == 4 else None))
+        self.assertEqual(k["uzd"], {"plokstele": None, "matmenys": None, "uzapvalinta": None})
+        self.assertEqual(pg.locator(".kt-uzd").count(), 3)
+        self.assertTrue(pg.locator(".kt-uzd").nth(1).locator("button").is_disabled(), "matmenys - tik po plokštelės")
+        rez = lambda: pg.evaluate("Kontrolinis.rez()")
+        try:
+            K["imitacija"] = "blogai"
+            pg.locator(".kt-uzd").nth(0).locator("button").click()
+            pg.wait_for_selector("#ktTikr")
+            pg.click("#ktTikr")
+            pg.wait_for_selector("#ktAts .atsakas.blogai")
+            pg.click("text=Praleisti")
+            self.assertEqual((rez()["tikslumas"], rez()["2d"]), ("pakartok", "pakartok"))
+            self.assertEqual(pg.evaluate("pirmaNebaigta().id"), "tikslumas")
+            K["imitacija"] = "gerai"
+            for n in (0, 1, 2):
+                pg.locator(".kt-uzd").nth(n).locator("button").click()
+                pg.wait_for_selector("#ktTikr")
+                pg.click("#ktTikr")
+                pg.wait_for_selector("#ktAts .atsakas.gerai")
+                pg.click("#ktAts .btn.pagr")
+            r = rez()
+            self.assertEqual([r[p] for p in ("tikslumas", "2d", "redagavimas", "matmenys")], ["moki"] * 4)
+            self.assertEqual(r["masyvai"], "mokysiesi")
+            self.assertEqual(pg.evaluate("pirmaNebaigta().id"), "masyvai")
+            self.assertIn("atnaujintas", pg.locator(".kt-pastaba").last.inner_text())
+        finally:
+            K["imitacija"] = None
+
 
 if __name__ == "__main__":
     unittest.main()

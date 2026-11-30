@@ -1603,9 +1603,25 @@ const Vedlys={
    Po 2 klausimus iš kiekvienos pamokos (pamokų testų klausimai). Abu teisingi - „moki“, vienas - „pakartok“,
    nė vieno - „mokysiesi“. 3 pamokos iš eilės „mokysiesi“ - testas baigiasi. „Moki“ pamokos lieka atidarytos, be XP. */
 const KT_ZYMES={moki:"Moki",pakartok:"Pakartok",mokysiesi:"Mokysiesi"};
+// 2 dalis - užduotys AutoCAD'e (tikrina iššūkių variklis). Įveikta - susijusios pamokos „moki“; praleista ar
+// neįveikta - „moki“ tampa „pakartok“; dar nedaryta - lieka kaip pagal klausimus.
+const KT_UZD=[
+  {id:"plokstele",issukis:"plokstele",pam:["tikslumas","2d"],pav:"Plokštelė",ka:"Tikslus braižymas ir 2D brėžinys",
+   uzd:"Nubraižyk detalę pagal brėžinį - bet kurioje vietoje. Ašys ir matmenys netikrinami."},
+  {id:"matmenys",issukis:"plokstele",pam:["matmenys"],pav:"Plokštelės matmenys",ka:"Matmenys",reikia:"plokstele",
+   uzd:"Tame pačiame brėžinyje sudėk tris plokštelės matmenis: ilgį 80, aukštį 50 ir skylės skersmenį ⌀10."},
+  {id:"uzapvalinta",issukis:"uzapvalinta",pam:["redagavimas"],pav:"Užapvalinta plokštė",ka:"Redagavimas",
+   uzd:"Nubraižyk detalę pagal brėžinį - bet kurioje vietoje. Ašys ir matmenys netikrinami."}];
 const Kontrolinis={
   b:null, ekranas:"ivadas", poVedlio:false,
-  rez(){ return (S.kontrolinis&&S.kontrolinis.rez)||{}; },
+  rez(){
+    const k=S.kontrolinis; if(!k||!k.rez) return {};
+    const r={...k.rez};
+    for(const u of KT_UZD){ const v=(k.uzd||{})[u.id]; if(v!==true&&v!==false) continue;
+      for(const pid of u.pam) if(r[pid]&&r[pid]!=="mokysiesi") r[pid]=v?"moki":"pakartok"; }
+    return r;
+  },
+  siuloma(){ return KT_UZD.filter(u=>S.kontrolinis&&S.kontrolinis.uzd&&u.id in S.kontrolinis.uzd); },
   zyme(pid,tikMoka){ const z=this.rez()[pid]; if(!z||(tikMoka&&z==="mokysiesi")) return ""; return `<span class="kt-zyme kt-${z}">${KT_ZYMES[z]}</span>`; },
   kiekMoka(){ return Object.values(this.rez()).filter(z=>z==="moki").length; },
   kvietimas(){
@@ -1613,7 +1629,7 @@ const Kontrolinis={
     return `<div class="kt-kvietimas"><div><b>Kontrolinis testas</b><small>${k?`Moki ${this.kiekMoka()} iš ${INFO.pamokos.length} pamokų · ${k.d}`:"Jau moki AutoCAD? Pasitikrink (~5 min) ir pradėk nuo spragų."}</small></div>
       <button class="btn" onclick="Kontrolinis.${k?"rezultatas()":"rodyti()"}">${k?"Rezultatas":"Pasitikrinti"}</button></div>`;
   },
-  perpiesti(){ if(this.ekranas==="klausimas"&&this.b) this.klausimas(); else if(this.ekranas==="rezultatas"&&S.kontrolinis) this.rezultatas(); else this.rodyti(); },
+  perpiesti(){ if(this.ekranas==="klausimas"&&this.b) this.klausimas(); else if(this.ekranas==="uzduotis"&&this.uid) this.uzduotis(this.uid); else if(this.ekranas==="rezultatas"&&S.kontrolinis) this.rezultatas(); else this.rodyti(); },
   rodyti(){
     nustatytiRodini("kontrolinis"); this.b=null; this.ekranas="ivadas";
     $("#vidus").innerHTML=`<div class="kt">
@@ -1668,10 +1684,65 @@ const Kontrolinis={
   baigti(){
     const b=this.b, rez={};
     for(const e of b.eile){ const n=(b.ats[e.pid]||[]).filter(Boolean).length; rez[e.pid]=n===2?"moki":n===1?"pakartok":"mokysiesi"; }
-    S.kontrolinis={d:dienaStr(new Date()), rez, sustojo:b.i<b.eile.length};
+    const moka=ids=>ids.some(id=>rez[id]&&rez[id]!=="mokysiesi"), uzd={};
+    for(const u of KT_UZD) if(moka(u.pam)&&(!u.reikia||u.reikia in uzd)) uzd[u.id]=null;
+    S.kontrolinis={d:dienaStr(new Date()), rez, uzd, sustojo:b.i<b.eile.length};
     saugoti(); this.b=null; this.rezultatas();
   },
   pirma(){ return pirmaNebaigta(); },
+  uzdBusena(u){ const v=(S.kontrolinis.uzd||{})[u.id]; return v===true?"gerai":v===false?"ne":"laukia"; },
+  uzdSkiltis(){
+    const sar=this.siuloma(); if(!sar.length) return "";
+    const lauk=sar.filter(u=>this.uzdBusena(u)==="laukia").length, isss=issSarasas();
+    return `<h2 class="bh-ant kt-uzd-ant">2 dalis · Užduotys AutoCAD'e</h2>
+      <p class="kt-pastaba">${lauk?"Klausimai patikrina žinias, o užduotys - ar moki braižyti. Kol užduotys neatliktos, „moki“ žymės laikinos. Praleista ar neįveikta užduotis - pamoka bus „pakartok“.":"Užduotys atliktos - žemėlapis atnaujintas pagal jas."}</p>
+      <div class="kt-uzduotys">${sar.map((u,n)=>{ const i=isss.find(x=>x.id===u.issukis), b=this.uzdBusena(u), galima=!u.reikia||this.uzdBusena(KT_UZD.find(x=>x.id===u.reikia))==="gerai";
+        return `<div class="kt-uzd"><div class="kt-uzd-brez">${i?issukioSVG(i,true):""}</div>
+          <div class="kt-uzd-tekstas"><small class="kt-pam">Užduotis ${n+1} · ${esc(u.ka)}</small><b>${esc(u.pav)}</b>
+            ${b==="gerai"?`<span class="kt-zyme kt-moki">Įveikta</span>`:b==="ne"?`<span class="kt-zyme kt-pakartok">Neįveikta</span>`:""}</div>
+          <button class="btn ${b==="laukia"&&galima?"pagr":""}" ${galima?"":"disabled"} title="${galima?"":"Pirma - plokštelė"}" onclick="Kontrolinis.uzdPradeti('${u.id}')">${b==="laukia"?"Pradėti →":"Bandyti dar kartą →"}</button></div>`; }).join("")}</div>`;
+  },
+  async uzdPradeti(id){
+    if(!BUS.prisijungta&&!BUS.imitacija){ pranesti("Pirmiausia prisijunk prie AutoCAD (mygtukas apačioje kairėje)."); return; }
+    let r; try{ r=await api("/api/kt_uzduotis_pradeti",{id}); }catch(e){ r={ok:false}; }
+    if(!r.ok){ pranesti(r.klaida||"Nepavyko pradėti"); return; }
+    if(id!=="matmenys") pranesti("Atidariau tuščią brėžinį - braižyk!");
+    this.ats=null; this.uzduotis(id);
+  },
+  uzduotis(id){
+    nustatytiRodini("kontrolinis"); this.ekranas="uzduotis"; this.uid=id;
+    const u=KT_UZD.find(x=>x.id===id), i=issSarasas().find(x=>x.id===u.issukis), sar=this.siuloma(), n=sar.indexOf(u)+1, a=this.ats;
+    $("#vidus").innerHTML=`<div class="bh-du iss-du">
+      <section class="bh-lapas iss-lapas" aria-label="Brėžinys">
+        <span class="bh-zyme">Kontrolinis testas · užduotis ${n} iš ${sar.length}</span>
+        <h1 class="bh-h1">${esc(u.pav)}</h1>
+        <div class="iss-brez">${i?issukioSVG(i):""}</div>
+        <p class="iss-pastaba">Matmenys milimetrais.</p>
+      </section>
+      <div class="bh-skydas" role="complementary">
+        <div class="bh-geltona">
+          <span class="bh-poz">${esc(u.ka)}</span>
+          <h2>${id==="matmenys"?"Sudėk matmenis":"Nubraižyk pagal brėžinį"}</h2>
+          <p>${esc(u.uzd)}</p>
+          <div class="bh-veiksmai"><button class="bh-tikr" id="ktTikr" onclick="Kontrolinis.tikrintiUzd()">Tikrinti →</button>
+            <button class="bh-uz" onclick="Kontrolinis.praleistiUzd()">Praleisti</button></div>
+        </div>
+        <div id="ktAts">${a?(a.teisingai?`<div class="atsakas gerai"><b>✓ Teisingai!</b>Užduotis įveikta.</div><div class="eil" style="margin-top:12px"><button class="btn pagr" onclick="Kontrolinis.rezultatas()">Toliau →</button></div>`
+          :`<div class="atsakas blogai"><b>Dar ne visai</b><ul>${(a.pastabos||[a.klaida||"Nepavyko patikrinti"]).map(t=>`<li>${esc(t)}</li>`).join("")}</ul></div>`):""}</div>
+        <button class="btn iss-atgal" onclick="Kontrolinis.rezultatas()">← Rezultatas</button>
+      </div></div>`;
+  },
+  async tikrintiUzd(){
+    const id=this.uid, b=$("#ktTikr"); if(b){ b.disabled=true; b.textContent="Tikrinu..."; }
+    let r; try{ r=await api("/api/kt_uzduotis_tikrinti",{id}); }catch(e){ r={ok:false,klaida:"Ryšio klaida"}; }
+    this.ats=r.ok?r:{teisingai:false,pastabos:[r.klaida||"Nepavyko patikrinti"]};
+    if(r.ok&&r.teisingai){ S.kontrolinis.uzd={...S.kontrolinis.uzd,[id]:true}; saugoti(); Robotas.reaguoti("dziaug",1400); }
+    if(this.uid===id&&rodinys==="kontrolinis") this.uzduotis(id);
+  },
+  praleistiUzd(){
+    const id=this.uid; if(S.kontrolinis.uzd[id]!==true){ S.kontrolinis.uzd={...S.kontrolinis.uzd,[id]:false}; saugoti(); }
+    this.ats=null; this.rezultatas();
+  },
   rezultatas(){
     nustatytiRodini("kontrolinis"); this.ekranas="rezultatas";
     const k=S.kontrolinis, rez=k.rez, n=INFO.pamokos.length, moka=this.kiekMoka(), pr=this.pirma(), visos=moka===n;
@@ -1680,6 +1751,7 @@ const Kontrolinis={
       <h1 class="bh-h1">Moki ${moka} iš ${n}</h1>
       <p class="kt-ivadas">${visos?"Moki visas pamokas! Gali jas pereiti savo tempu arba imtis praktikos užduočių.":`Pradėk nuo pamokos „${esc(pr.pavadinimas)}“ - ten prasideda tavo spragos.`}</p>
       ${k.sustojo?`<p class="kt-pastaba">Testas baigėsi anksčiau: kelios pamokos iš eilės buvo naujos. Nieko tokio - pradėsim nuo jų.</p>`:""}
+      ${this.uzdSkiltis()}
       <div class="kt-legenda">${Object.entries(KT_ZYMES).map(([z,t])=>`<span class="kt-zyme kt-${z}">${t}</span>`).join("")}</div>
       <div class="bh-pamokos kt-zemelapis">${INFO.pamokos.map((p,i)=>`<button class="pam ${p===pr&&!visos?"akt":""}" onclick="Kontrolinis.eiti('${p.id}')">
         <span class="nr">${pamokaBaigta(p)?BH_VARNELE:dvi(i+1)}</span><b>${esc(p.pavadinimas)}</b>${this.zyme(p.id)||`<span class="kt-zyme kt-mokysiesi">${KT_ZYMES.mokysiesi}</span>`}</button>`).join("")}</div>

@@ -196,3 +196,49 @@ class Perziura(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class KontrolinioMatmenys(unittest.TestCase):
+    """1.6 kontrolinio testo 2 užduotis: plokštelės matmenys 80, 50, ⌀10."""
+    REIKIA = [("linijinis", 80), ("linijinis", 50), ("skersmuo", 10)]
+
+    def setUp(self):
+        vertimas.nustatyti("lt")
+        self.b = PV.Braizytojas()
+        braizyti(self.b, I.issukis("plokstele")["geom"], 20, 30)
+
+    def test_visi_matmenys(self):
+        ms = self.b.ms
+        ms.AddDimRotated((20, 30, 0), (100, 30, 0), (60, 15, 0), 0)
+        ms.AddDimAligned((100, 30, 0), (100, 80, 0), (115, 55, 0))
+        ms.AddDimDiametric((30, 55, 0), (40, 55, 0), 10)
+        self.assertEqual(I.tikrinti_matmenis(self.b, self.REIKIA), [])
+
+    def test_be_matmenu(self):
+        self.assertIn("Matmenų dar nėra", I.tikrinti_matmenis(self.b, self.REIKIA)[0])
+
+    def test_spindulys_vietoj_skersmens_ir_truksta_aukscio(self):
+        ms = self.b.ms
+        ms.AddDimRotated((20, 30, 0), (100, 30, 0), (60, 15, 0), 0)
+        ms.AddDimRadial((35, 55, 0), (40, 55, 0), 10)
+        p = I.tikrinti_matmenis(self.b, self.REIKIA)
+        self.assertEqual(len(p), 2)
+        self.assertIn("50", p[0])
+        self.assertIn("DIMDIAMETER", p[1])
+
+    def test_endpointas_reikalauja_plokstes(self):
+        import brezly
+        import serveris as P
+        senas = P.braizytojas
+        try:
+            P.braizytojas = lambda *a, **k: PV.Braizytojas()           # tuščias brėžinys
+            r = brezly.kt_uzduotis_tikrinti({"id": "matmenys"})
+            self.assertFalse(r["teisingai"])
+            self.assertIn("pirma atlik užduotį", r["pastabos"][0])
+            P.braizytojas = lambda *a, **k: self.b
+            r = brezly.kt_uzduotis_tikrinti({"id": "plokstele"})
+            self.assertTrue(r["teisingai"], r["pastabos"])
+            with self.assertRaises(ValueError):
+                brezly.kt_uzduotis_tikrinti({"id": "nera"})
+        finally:
+            P.braizytojas = senas

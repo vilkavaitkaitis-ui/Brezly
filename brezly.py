@@ -987,6 +987,49 @@ def issukis_baigti(_):
     return {"ok": True}
 
 
+# Kontrolinio testo užduotys AutoCAD'e (1.6). „matmenys“ - tame pačiame brėžinyje, kuriame nubraižyta plokštelė.
+KT_UZDUOTYS = {
+    "plokstele": {"issukis": "plokstele"},
+    "matmenys": {"issukis": "plokstele", "matmenys": [("linijinis", 80), ("linijinis", 50), ("skersmuo", 10)]},
+    "uzapvalinta": {"issukis": "uzapvalinta"},
+}
+
+
+def _kt_uzduotis(duom):
+    uid = duom.get("id")
+    if uid not in KT_UZDUOTYS:
+        raise ValueError(tr("Nežinoma užduotis", "Unknown task"))
+    return uid, KT_UZDUOTYS[uid]
+
+
+def kt_uzduotis_pradeti(duom):
+    uid, _ = _kt_uzduotis(duom)
+    if KUREJAS["imitacija"]:
+        return {"ok": True, "imitacija": True}
+    if uid != "matmenys":
+        naujas_brezinys({})
+    rasyti_zurnala(f"Kontrolinio testo užduotis: {uid}")
+    return {"ok": True}
+
+
+def kt_uzduotis_tikrinti(duom):
+    uid, u = _kt_uzduotis(duom)
+    if KUREJAS["imitacija"]:
+        return _imituotas_tikrinimas()
+    with contextlib.redirect_stdout(io.StringIO()):
+        b = P.braizytojas()
+    try:
+        pastabos, _ = issukiai.tikrinti(u["issukis"], b, P.A.kartoti)
+        if "matmenys" in u:
+            pastabos = ([tr("Šiame brėžinyje neradau plokštelės - pirma atlik užduotį „Plokštelė“ (matmenys dedami ant jos).",
+                            "No plate found in this drawing - do the „Plate“ task first (the dimensions go on it).")]
+                        if pastabos else issukiai.tikrinti_matmenis(b, u["matmenys"], P.A.kartoti))
+    except Exception as e:
+        pastabos = [tr(f"Nepavyko perskaityti brėžinio: {e}. Ar AutoCAD'e nevykdoma kita komanda? Spausk Esc.",
+                       f"Couldn't read the drawing: {e}. Is another command running in AutoCAD? Press Esc.")]
+    return {"ok": True, "teisingai": not pastabos, "pastabos": pastabos}
+
+
 # ================================================================== kūrėjo įrankiai (tik su slaptažodžiu)
 KUREJAS = {"imitacija": None}       # None | "gerai" | "blogai" - tikrinimas be AutoCAD
 FUNKCIJU_FAILAS = os.path.join(RASOMAS_APLANKAS, "funkcijos.json")
@@ -1205,6 +1248,7 @@ class BrezlyTvarkykle(P.Tvarkykle):
         "/api/praktika_aplankas": praktika_aplankas, "/api/praktika_tikrinti": praktika_tikrinti,
         "/api/testas_uzrakinti": testas_uzrakinti, "/api/issukis_pradeti": issukis_pradeti,
         "/api/issukis_tikrinti": issukis_tikrinti, "/api/issukis_baigti": issukis_baigti,
+        "/api/kt_uzduotis_pradeti": kt_uzduotis_pradeti, "/api/kt_uzduotis_tikrinti": kt_uzduotis_tikrinti,
         **{f"/api/k_{f.__name__[2:]}": _kurejui(f) for f in (k_busena, k_imitacija, k_funkcijos, k_zurnalas,
                                                            k_acad, k_slaptazodis, k_nuotrauka)},
     }.items()}

@@ -68,8 +68,8 @@ Darbas į 1.6, lygiagrečiai su JS perkėlimu (`PLAN_JS.md` – šios funkcijos 
   Jei 3 pamokos iš eilės – „mokysiesi“, testas baigiasi (likusios – „mokysiesi“).
 - Užduotys AutoCAD'e (tik jei klausimai rodo, kad tą sritį moki ar beveik moki):
   1) iššūkio „Plokštelė“ brėžinys – tikslus braižymas, 2D (pamokos „Tikslus braižymas“, „2D brėžinys“);
-  2) „Užapvalinta plokštė“ – redagavimas (FILLET, COPY/MIRROR; pamokos „Redagavimas“, „Masyvai“);
-  3) matmenys pirmajam brėžiniui (pamoka „Matmenys“).
+  2) matmenys pirmajam brėžiniui (pamoka „Matmenys“; tame pačiame brėžinyje);
+  3) „Užapvalinta plokštė“ – redagavimas (FILLET, COPY/MIRROR; pamoka „Redagavimas“). „Masyvai“ – tik klausimai.
   Užduotis įveikta – susijusios pamokos „moki“; neįveikta ar praleista – „moki“ tampa „pakartok“. Tikrina esamas iššūkių variklis (`issukiai.py`) + naujas matmenų palyginimas.
 - Rezultatas: 15 pamokų žemėlapis (moki / pakartok / mokysiesi), „Pradėti“ veda į pirmą ne „moki“ pamoką; „KITA:“ juostoje praleidžia „moki“. Išsaugoma `S.kontrolinis`.
 
@@ -80,5 +80,6 @@ Darbas į 1.6, lygiagrečiai su JS perkėlimu (`PLAN_JS.md` – šios funkcijos 
 - T2. ☑ **Kontrolinis testas: klausimai ir žemėlapis** – testo ekranas, ankstyvas sustojimas, rezultatų žemėlapis, „moki“ žymės pamokų sąraše, vedlio pasirinkimas.
   *Patikra:* Playwright scenarijai (pradedantysis – sustoja po 3 pamokų; patyręs – visi „moki“; mišrus), 1280/480, LT/EN, jokių JS klaidų; dizaino tikrintuvas – be naujų pažeidimų.
   *Rezultatas:* veikia; `testai/test_kontrolinis.py` (3 scenarijai), `ekranai.py` + 3 rodiniai (įžanga, klausimas, rezultatas), 136 nuotraukos be JS klaidų ir horizontalaus slinkimo; tikrintuvas – 345 (be naujų). Mygtukas „Nežinau“, „Kita:“ ir „Pradėti“ praleidžia „moki“ pamokas.
-- T3. ☐ **Kontrolinis testas: užduotys AutoCAD'e** – 3 užduotys, matmenų palyginimas, žemėlapio korekcija.
+- T3. ☑ **Kontrolinis testas: užduotys AutoCAD'e** – 3 užduotys, matmenų palyginimas, žemėlapio korekcija.
   *Patikra:* Python testai su imitaciniais brėžiniais (teisingas / su klaida / tuščias); Vilius išbando su AutoCAD.
+  *Rezultatas:* `issukiai.tikrinti_matmenis`, `/api/kt_uzduotis_pradeti` ir `/api/kt_uzduotis_tikrinti`; užduotys rezultatų ekrane („2 dalis“), galima atlikti ir vėliau. Testai: 4 Python (matmenys, plokštelė, nežinoma užduotis) + Playwright scenarijus (neįveikta → „pakartok“, įveikta → „moki“). Liko: Vilius išbando su tikru AutoCAD (1.6 beta).
