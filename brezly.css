@@ -288,7 +288,7 @@ ol.daryk li{margin:4px 0}
 .pasir button[aria-pressed="true"]{background:var(--accent);color:#1a1300}
 .kelias{font:12.5px var(--mono);background:var(--card-hi);border:1px solid var(--line);border-radius:8px;padding:6px 10px;word-break:break-all;display:block;margin-top:4px}
 #langelis{position:fixed;inset:0;z-index:96;background:rgba(3,6,14,.72);display:grid;place-items:center;padding:16px;animation:atsiranda .2s}
-#langelis .lang{width:520px;max-width:100%;max-height:calc(100vh - 32px);overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:26px 28px;animation:soka .4s both}
+#langelis .lang{width:520px;max-width:calc(100vw - 32px);max-height:calc(100vh - 32px);overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:26px 28px;animation:soka .4s both}
 #langelis h2{margin:0 0 6px;font-size:23px;letter-spacing:-.01em}
 #langelis p{color:var(--muted);margin:0 0 14px}
 #langelis label{display:block;font-size:12.5px;font-weight:650;color:var(--muted);margin:14px 0 6px;text-transform:uppercase;letter-spacing:.06em}
@@ -478,7 +478,7 @@ body.mini-rez #mini{display:flex;position:fixed;inset:0;flex-direction:column;ga
   .progresas{margin-bottom:12px}
 }
 @media (max-width:900px){.pr-det .pr-info{order:-1}}
-@media (max-width:560px){.nust-eil{flex-wrap:wrap;row-gap:10px}.nust-eil .pasir{flex-wrap:wrap}}
+@media (max-width:560px){.nust-eil{flex-wrap:wrap;row-gap:10px}.nust-eil .pasir{flex-wrap:wrap}.nust-eil:has(>.pasir)>div:first-child{flex-basis:100%}}
 
 /* =====================================================================
    0.9 - INŽINERINIS DIZAINAS: grafitas, plonos linijos, IBM Plex,

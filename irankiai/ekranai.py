@@ -81,7 +81,7 @@ def nuotraukos(aplankas, greitai=False):
         b = p.chromium.launch()
         for kalba, tema, plotis in derinys:
             brezly.progresas({"S": DEMO_S, "nustatymai": {"kalba": kalba, "tema": tema, "vedlys": "1", "gidas": "0", "beta": "1",
-                                                          "matyta_versija": brezly.VERSIJA_BREZLY, "langas": "iprastas",
+                                                          "matyta_versija": brezly.NAUJIENOS[0]["versija"], "langas": "iprastas",
                                                           "cadet_turas": "1", "cadet_turas_zingsnis": "1"}})
             ctx = b.new_context(viewport={"width": plotis, "height": 800}, reduced_motion="reduce", device_scale_factor=1)
             ctx.add_init_script(FIKSUOTI)

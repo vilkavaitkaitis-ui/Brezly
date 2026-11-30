@@ -273,7 +273,19 @@ def brezinio_busena(b):
             raise
         vardas = A.kartoti(lambda: b.acad.Documents.Item(n - 1).Name, bandymu=2)   # aktyvus pradžios skirtukas
     BUSENA["brezinys"] = vardas
-    return {"brezinys": vardas}
+    tema = acad_tema(b)
+    if tema:
+        BUSENA["tema_acad"] = tema
+    return {"brezinys": vardas, "tema_acad": BUSENA.get("tema_acad")}
+
+
+def acad_tema(b):
+    """AutoCAD sąsajos tema iš COLORTHEME: 0 - tamsi, 1 - šviesi. None, jei nepavyko perskaityti."""
+    try:
+        v = A.kartoti(lambda: b.acad.ActiveDocument.GetVariable("COLORTHEME"), bandymu=1)
+        return "light" if int(v) == 1 else "dark"
+    except Exception:
+        return None
 
 
 def prisijungti(_):
@@ -307,7 +319,8 @@ def busena(_):
             return {"ok": True, "prisijungta": True, **brezinio_busena(d.b)}
         except Exception as e:
             if A.atmesta(e):                    # atidarytas dialogas ar ilga komanda - ryšys yra
-                return {"ok": True, "prisijungta": True, "uzimtas": True, "brezinys": BUSENA.get("brezinys", "")}
+                return {"ok": True, "prisijungta": True, "uzimtas": True, "brezinys": BUSENA.get("brezinys", ""),
+                        "tema_acad": BUSENA.get("tema_acad")}
             d.b, klaida = None, e
     kodas, tekstas = priezastis(klaida)
     return {"ok": True, "prisijungta": False, "priezastis": kodas, "paaiskinimas": paaiskinimas(kodas), "klaida": tekstas}

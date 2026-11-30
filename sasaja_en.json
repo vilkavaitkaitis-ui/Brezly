@@ -162,7 +162,6 @@
   "Sukurti": "Create",
   "Sukurti failą": "Create file",
   "Sutvarkyti AutoCAD langą": "Arrange the AutoCAD window",
-  "Tamsi mažiau vargina akis vakare.": "Dark is easier on the eyes in the evening.",
   "Tavo braižymo mokymosi draugas": "Your drafting study buddy",
   "Tavo pažanga vienoje kortelėje - atsisiųsk ir pasigirk draugams.": "Your progress on one card - download it and show your friends.",
   "Tavo vardas (nebūtina)": "Your name (optional)",
@@ -538,6 +537,8 @@
   "Nauja versija atidaryta": "New version is open",
   "Brėžly veikia naujame lange - šį gali uždaryti.": "Brėžly is running in a new window - you can close this one.",
   "Diegimas užtrunka": "Installation is taking a while",
-  "Jei Brėžly jau atsidarė kitame lange - šį langą uždaryk. Jei ne - atidaryk Brėžly iš naujo.": "If Brėžly has already opened in another window, close this one. If not, open Brėžly again."
+  "Jei Brėžly jau atsidarė kitame lange - šį langą uždaryk. Jei ne - atidaryk Brėžly iš naujo.": "If Brėžly has already opened in another window, close this one. If not, open Brėžly again.",
+  "◐ Kaip AutoCAD": "◐ Like AutoCAD",
+  "„Kaip AutoCAD“ - persijungia kartu su AutoCAD tema, o kai AutoCAD uždarytas - kaip Windows.": "„Like AutoCAD“ - switches together with the AutoCAD theme; when AutoCAD is closed - follows Windows."
  }
 }

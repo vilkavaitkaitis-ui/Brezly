@@ -34,6 +34,11 @@ class Dok:
     def Activate(self):
         self.acad.aktyvus = self
 
+    def GetVariable(self, vardas):
+        if vardas != "COLORTHEME" or self.acad.colortheme is None:
+            raise ComKlaida(E_FAIL, "Invalid system variable")
+        return self.acad.colortheme
+
 
 class Dokai:
     def __init__(self, acad, vardai):
@@ -65,6 +70,7 @@ class Acad:
 
     def __init__(self, vardai=(), aktyvus=True):
         self.Visible = False
+        self.colortheme = 0
         self.Documents = Dokai(self, vardai)
         self.aktyvus = self.Documents.sar[-1] if (aktyvus and self.Documents.sar) else None
 
@@ -99,6 +105,7 @@ class Rysys(unittest.TestCase):
                                                 for o in self.objektai.values()) else []
         P.pakeltas = lambda pid=None: None
         P.BUSENA["darbas"].b = None
+        P.BUSENA.pop("tema_acad", None)
 
     def tearDown(self):
         (A.win32com, A.IMPORTO_KLAIDA, P.acad_procesai, P.pakeltas, A._PROGID["sar"], P.BUSENA["darbas"].b) = self.senas
@@ -108,6 +115,20 @@ class Rysys(unittest.TestCase):
         r = P.busena({})
         self.assertTrue(r["prisijungta"])
         self.assertEqual(r["brezinys"], "Drawing1.dwg")
+
+    def test_tema_is_autocad(self):
+        """COLORTHEME: 0 - tamsi, 1 - šviesi; jei neperskaito - lieka paskutinė žinoma."""
+        acad = Acad(["Drawing1.dwg"])
+        self.objektai["AutoCAD.Application"] = acad
+        self.assertEqual(P.busena({})["tema_acad"], "dark")
+        acad.colortheme = 1
+        self.assertEqual(P.busena({})["tema_acad"], "light")
+        acad.colortheme = None
+        self.assertEqual(P.busena({})["tema_acad"], "light")
+
+    def test_tema_kai_nera_brezinio(self):
+        self.objektai["AutoCAD.Application"] = Acad([])
+        self.assertIsNone(P.busena({}).get("tema_acad"))
 
     def test_pradzios_langas_be_breziniu(self):
         """Ką tik atidarytas AutoCAD rodo pradžios langą be brėžinių - tai ne „neprijungtas“."""

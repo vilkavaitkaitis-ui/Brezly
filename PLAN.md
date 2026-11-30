@@ -74,8 +74,9 @@ Darbas į 1.6, lygiagrečiai su JS perkėlimu (`PLAN_JS.md` – šios funkcijos 
 - Rezultatas: 15 pamokų žemėlapis (moki / pakartok / mokysiesi), „Pradėti“ veda į pirmą ne „moki“ pamoką; „KITA:“ juostoje praleidžia „moki“. Išsaugoma `S.kontrolinis`.
 
 **Milestones**
-- T1. ☐ **Tema pagal AutoCAD** – `busena` grąžina `tema_acad` (COLORTHEME: 0 tamsi, 1 šviesi); Nustatymuose ir vedlyje – Tamsi / Šviesi / Kaip AutoCAD (naujiems – numatytoji); be AutoCAD – pagal Windows.
+- T1. ☑ **Tema pagal AutoCAD** – `busena` grąžina `tema_acad` (COLORTHEME: 0 tamsi, 1 šviesi); Nustatymuose ir vedlyje – Tamsi / Šviesi / Kaip AutoCAD (naujiems – numatytoji); be AutoCAD – pagal Windows.
   *Patikra:* Python testas (imitacinis AutoCAD su COLORTHEME 0/1), Playwright: tema persijungia, kai pasikeičia `tema_acad`; LT/EN; ekranų nuotraukos.
+  *Rezultatas:* veikia (2 Python testai, Playwright: AutoCAD tamsi→šviesi persijungia; pasirinkta „Tamsi“ nekeičiama; be AutoCAD – pagal Windows). Ekranuose pasikeitė tik Nustatymai. Pakeliui pataisyta: langeliai 480 px pločio nebeišlenda už krašto, Nustatymų pasirinkimai siaurame lange eina po pavadinimu.
 - T2. ☐ **Kontrolinis testas: klausimai ir žemėlapis** – testo ekranas, ankstyvas sustojimas, rezultatų žemėlapis, „moki“ žymės pamokų sąraše, vedlio pasirinkimas.
   *Patikra:* Playwright scenarijai (pradedantysis – sustoja po 3 pamokų; patyręs – visi „moki“; mišrus), 1280/480, LT/EN, jokių JS klaidų; dizaino tikrintuvas – be naujų pažeidimų.
 - T3. ☐ **Kontrolinis testas: užduotys AutoCAD'e** – 3 užduotys, matmenų palyginimas, žemėlapio korekcija.

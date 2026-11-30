@@ -602,8 +602,24 @@ function piestiSonine(){
   }).join("")+INFO.ateityje.map(p=>`<div class="pam uzr" title="Bus kitoje versijoje"><span class="nr">·</span><b>${esc(p.pavadinimas)}</b><small>Netrukus</small></div>`).join("");
   piestiZaideja();
 }
-function keistiTema(){sg("tema",(sg("tema")||"light")==="dark"?"light":"dark");taikytiTema();}
-function taikytiTema(){const t=sg("tema")||"light";document.documentElement.dataset.theme=t;if(rodinys==="nustatymai")rodytiNustatymus();}
+// Tema: "dark" / "light" / "autocad" (numatytoji) - kaip AutoCAD (COLORTHEME), o kai jo nėra - kaip Windows.
+let TEMA_ACAD=null;
+const WIN_TAMSI=window.matchMedia?matchMedia("(prefers-color-scheme: dark)"):null;
+function temosNustatymas(){ return sg("tema")||"autocad"; }
+function rodomaTema(){ const n=temosNustatymas(); return n==="autocad"?(TEMA_ACAD||(WIN_TAMSI&&WIN_TAMSI.matches?"dark":"light")):n; }
+function keistiTema(){sg("tema",rodomaTema()==="dark"?"light":"dark");taikytiTema();}
+function taikytiTema(perpiesti=true){
+  const t=rodomaTema(), keitesi=document.documentElement.dataset.theme!==t;
+  document.documentElement.dataset.theme=t;
+  if(perpiesti&&rodinys==="nustatymai")rodytiNustatymus();
+  return keitesi;
+}
+function gautaAcadTema(t){
+  if(t!=="dark"&&t!=="light"||t===TEMA_ACAD) return;
+  TEMA_ACAD=t;
+  if(temosNustatymas()==="autocad"&&taikytiTema(false)&&rodinys==="nustatymai") rodytiNustatymus();
+}
+WIN_TAMSI&&WIN_TAMSI.addEventListener&&WIN_TAMSI.addEventListener("change",()=>{ if(temosNustatymas()==="autocad") taikytiTema(); });
 function zoomas(){return parseFloat(document.body.style.zoom)||1;}
 function taikytiDydi(){
   const d=sg("dydis");
@@ -1077,7 +1093,7 @@ document.addEventListener("scroll",()=>Gidas.atnaujinti(),true);
 let BUS={};
 async function tikrintiBusena(){
   const b=$("#busena"), info=$("#busenaInfo");
-  try{ BUS=await api("/api/busena"); }catch(e){ b.className="busena blogai"; b.querySelector(".txt").textContent="Brėžly neatsako"; $("#vTsk").className="v-tsk blogai"; return; }
+  try{ BUS=await api("/api/busena"); gautaAcadTema(BUS&&BUS.tema_acad); }catch(e){ b.className="busena blogai"; b.querySelector(".txt").textContent="Brėžly neatsako"; $("#vTsk").className="v-tsk blogai"; return; }
   const r=BUS, mygt=b.querySelector("button");
   const klase=r.prisijungta?(r.be_brezinio||r.uzimtas?"ispejimas":"gerai"):"blogai";
   b.className="busena "+klase; $("#vTsk").className="v-tsk "+klase;
@@ -1528,7 +1544,7 @@ const Vedlys={
   pradeti(){
     if(sg("vedlys")) return;
     if(S.xp>0){ sg("vedlys","1"); return; }          // jau mokėsi anksčiau
-    this.d={vardas:S.savininkas||"", personazas:(S.eq&&S.eq.personazas)||"robotas", pvardas:"", patirtis:"naujas", tema:sg("tema")||"dark", dydis:sg("dydis")||"1"};
+    this.d={vardas:S.savininkas||"", personazas:(S.eq&&S.eq.personazas)||"robotas", pvardas:"", patirtis:"naujas", tema:temosNustatymas(), dydis:sg("dydis")||"1"};
     this.nr=0; this.piesti();
   },
   taskai(){ return `<div class="vedlio-taskai">${[0,1,2,3].map(i=>`<i class="${i<=this.nr?"on":""}"></i>`).join("")}</div>`; },
@@ -1552,7 +1568,7 @@ const Vedlys={
         <button aria-pressed="${p("patirtis","pagrindai")}" onclick="Vedlys.d.patirtis='pagrindai';Vedlys.piesti()"><b>Moku pagrindus</b><small>Pradėsim nuo pamokos „2D brėžinys“. Prie pirmųjų dviejų galėsi grįžti bet kada.</small></button>
       </div>`;
     if(this.nr===3) h=`${this.taskai()}<h2>Kaip tau patogiau?</h2><p>Visa tai galėsi pakeisti „Nustatymuose“.</p>
-      <div class="nust-eil"><div><b>Tema</b></div><div class="pasir">${[["dark","☾ Tamsi"],["light","☀ Šviesi"]].map(([v,t])=>`<button aria-pressed="${p("tema",v)}" onclick="Vedlys.d.tema='${v}';sg('tema','${v}');taikytiTema();Vedlys.piesti()">${t}</button>`).join("")}</div></div>
+      <div class="nust-eil"><div><b>Tema</b></div><div class="pasir">${[["autocad","◐ Kaip AutoCAD"],["dark","☾ Tamsi"],["light","☀ Šviesi"]].map(([v,t])=>`<button aria-pressed="${p("tema",v)}" onclick="Vedlys.d.tema='${v}';sg('tema','${v}');taikytiTema();Vedlys.piesti()">${t}</button>`).join("")}</div></div>
       <div class="nust-eil"><div><b>Teksto dydis</b></div><div class="pasir">${[["1","Įprastas"],["1.15","Didesnis"]].map(([v,t])=>`<button aria-pressed="${p("dydis",v)}" onclick="Vedlys.d.dydis='${v}';sg('dydis','${v}');taikytiDydi();Vedlys.piesti()">${t}</button>`).join("")}</div></div>
       <div class="nust-eil"><div><b>📌 Šalia AutoCAD</b><small>Siauras Brėžly langas dešinėje, visada virš AutoCAD - nereikės perjunginėti langų.</small></div></div>`;
     h+=`<div class="eil" style="margin-top:20px">${this.nr>0?`<button class="btn" onclick="Vedlys.nr--;Vedlys.piesti()">← Atgal</button>`:""}<span class="tarpas"></span>
@@ -1728,11 +1744,11 @@ function issPerziura(id){
 
 function rodytiNustatymus(){
   nustatytiRodini("nustatymai");
-  const t=sg("tema")||"dark", dyd=sg("dydis")||"auto", komp=langoRez()==="kompaktiskas", lrez=langoRez(), sep=INFO.windows?"\\":"/";
+  const t=temosNustatymas(), dyd=sg("dydis")||"auto", komp=langoRez()==="kompaktiskas", lrez=langoRez(), sep=INFO.windows?"\\":"/";
   const pas=(rinkinys,dab,f)=>`<div class="pasir">${rinkinys.map(([v,p])=>`<button aria-pressed="${dab===v}" onclick="${f(v)}">${p}</button>`).join("")}</div>`;
   $("#vidus").innerHTML=`<h1 class="ant1">Nustatymai</h1><p class="po1">Kaip tau patogiau mokytis.</p>
   <div class="nust-gr"><h3>Vaizdas</h3>
-    <div class="nust-eil"><div><b>Tema</b><small>Tamsi mažiau vargina akis vakare.</small></div>${pas([["dark","☾ Tamsi"],["light","☀ Šviesi"]],t,v=>`sg('tema','${v}');taikytiTema()`)}</div>
+    <div class="nust-eil"><div><b>Tema</b><small>„Kaip AutoCAD“ - persijungia kartu su AutoCAD tema, o kai AutoCAD uždarytas - kaip Windows.</small></div>${pas([["autocad","◐ Kaip AutoCAD"],["dark","☾ Tamsi"],["light","☀ Šviesi"]],t,v=>`sg('tema','${v}');taikytiTema()`)}</div>
     <div class="nust-eil"><div><b>Kalba / Language</b><small>Brėžly sąsajos ir pamokų kalba. Language of the interface and lessons.</small></div>${pas([["lt","Lietuvių"],["en","English"]],sg("kalba")||"lt",v=>`sg('kalba','${v}');planuotiSaugojima(true);setTimeout(()=>location.reload(),300)`)}</div>
     <div class="nust-eil"><div><b>Teksto dydis</b><small>Padidina visą Brėžly langą.</small></div>${pas([["auto","Pagal ekraną"],["1","Įprastas"],["1.15","Didesnis"],["1.3","Didelis"]],dyd,v=>v==="auto"?`sg('dydis','');taikytiDydi();rodytiNustatymus()`:`sg('dydis','${v}');taikytiDydi();rodytiNustatymus()`)}</div>
   </div>
@@ -1988,7 +2004,7 @@ const Kurejas={
   },
   /* --- langai iš naujo --- */
   vedlys(){
-    this.d=null; Vedlys.d={vardas:S.savininkas||"",personazas:(S.eq&&S.eq.personazas)||"robotas",pvardas:S.vardas||"",patirtis:"naujas",tema:sg("tema")||"dark",dydis:sg("dydis")||"1"};
+    this.d=null; Vedlys.d={vardas:S.savininkas||"",personazas:(S.eq&&S.eq.personazas)||"robotas",pvardas:S.vardas||"",patirtis:"naujas",tema:temosNustatymas(),dydis:sg("dydis")||"1"};
     Vedlys.nr=0; Vedlys.piesti();
   },
   turas(){ rodytiPradzia(); setTimeout(()=>Gidas.pradetiTura(Gidas.PRADZIOS_TURAS,"cadet_turas"),300); },
