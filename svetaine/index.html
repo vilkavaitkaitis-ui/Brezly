@@ -188,15 +188,6 @@ h1 span{display:inline-block;background:var(--geltona);padding:0 .08em;margin-le
 .reikia div:last-child{border-right:0;background:var(--geltona)}
 .reikia b{font:900 22px var(--font)}
 
-/* atsisiuntimas */
-.atsisiusti{display:flex;flex-wrap:wrap;background:var(--juoda);color:var(--popierius)}
-.atsisiusti .kaire{flex:1 1 520px;padding:64px 40px;display:flex;flex-direction:column;gap:24px}
-.atsisiusti h2 span{color:var(--geltona)}
-.atsisiusti .failo-info{color:#c9c5bb}
-.diegimas{flex:1 1 400px;padding:48px 40px;background:var(--geltona);color:var(--juoda);border-left:var(--l);display:flex;flex-direction:column;gap:16px}
-.diegimas ol{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:14px;counter-reset:d}
-.diegimas li{counter-increment:d;display:flex;gap:14px;align-items:flex-start;font-size:16px}
-.diegimas li::before{content:counter(d);flex-shrink:0;width:34px;height:34px;border-radius:50%;background:var(--juoda);color:var(--geltona);display:flex;align-items:center;justify-content:center;font:900 16px var(--font)}
 
 /* testuotojai */
 .testuot{display:flex;flex-wrap:wrap;background:var(--geltona)}
@@ -337,7 +328,6 @@ footer{background:var(--popierius)}
   .eil.galva{font-size:11px}
   .eil.galva>*{padding:10px 8px}
   .eil>*{padding:12px 10px}
-  .atsisiusti .kaire,.diegimas{padding:40px 20px}
   .issukis-tekstas,.atsil-kaire{border-right:0;border-bottom:var(--l);padding:40px 20px}
   .atsil-forma{padding:32px 20px}
   .dvieju{grid-template-columns:1fr}
@@ -349,7 +339,6 @@ footer{background:var(--popierius)}
   .drobes-remas{min-height:360px;order:-1;border-bottom:var(--l)}
   .testuot .kaire{border-right:0;border-bottom:var(--l);padding:40px 20px}
   .greita{padding:32px 20px}
-  .diegimas{border-left:0;border-top:var(--l)}
   .teises{padding:18px 20px 28px}
 }
 @media (max-width:520px){
@@ -387,17 +376,12 @@ footer{background:var(--popierius)}
   <span class="tarpas"></span>
   <div class="desine">
     <a class="tt-meniu" href="https://www.tiktok.com/@brezly.tool" target="_blank" rel="noopener" aria-label="Brėžly TikTok'e: @brezly.tool (atsidaro naujame lange)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4 L20 12 L7 20 Z" fill="currentColor"/></svg><span>TikTok</span></a>
-<!--ATIDARYTA-->
-    <a class="mygt mazas" href="#atsisiusti">Atsisiųsti</a>
-<!--/ATIDARYTA-->
-<!--UZDARYTA-->
 <!--REGISTRACIJA-->
     <a class="mygt mazas" href="#testuotojai">Tapk testuotoju</a>
 <!--/REGISTRACIJA-->
 <!--BE_REGISTRACIJOS-->
     <a class="mygt mazas" href="#pamoka">Išbandyk</a>
 <!--/BE_REGISTRACIJOS-->
-<!--/UZDARYTA-->
   </div>
 </header>
 
@@ -410,17 +394,9 @@ footer{background:var(--popierius)}
         <h1>Braižai tu.<br><span>Brėžly tikrina.</span></h1>
         <p class="hero-apras">Brėžly stovi šalia tavo AutoCAD ir mato tą patį brėžinį. Veda žingsnis po žingsnio, pats pastebi, kai padarei teisingai, ir paaiškina, kas ne taip.</p>
         <div class="veiksmai">
-<!--ATIDARYTA-->
-          <a class="mygt" href="https://github.com/vilkavaitkaitis-ui/Brezly/releases/latest/download/Brezly_Setup.exe">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M12 3v12M6 10l6 6 6-6M4 21h16"/></svg>
-            Atsisiųsti Windows'ui
-          </a>
-<!--/ATIDARYTA-->
-<!--UZDARYTA-->
 <!--REGISTRACIJA-->
           <a class="mygt" href="#testuotojai">Tapk testuotoju</a>
 <!--/REGISTRACIJA-->
-<!--/UZDARYTA-->
           <a class="mygt baltas" href="#issukis">Nubrėžk apskritimą</a>
         </div>
         <p class="failo-info">Reikės Windows 10 ar 11 ir pilno AutoCAD. Testuojama versija {{VERSIJA}}, nemokamai.</p>
@@ -642,9 +618,9 @@ footer{background:var(--popierius)}
         <details><summary>Ar tinka AutoCAD LT?</summary><p>Ne. Brėžly tikrina brėžinį per pilno AutoCAD sąsają, kurios LT versijoje nėra. Reikia pilnos AutoCAD versijos.</p></details>
         <details><summary>Ar veikia Mac'e ar telefone?</summary><p>Programa skirta Windows 10 ir 11. Pamokas ir testus be AutoCAD gali peržiūrėti <a href="programele/">programėlėje</a> – telefone ar naršyklėje.</p></details>
         <details><summary>Ką turės daryti testuotojas?</summary><p>Gausi laišką su testine versija ir trumpu sąrašu, ką išbandyti. Pabandai pamokas savo AutoCAD'e, kada nori, ir parašai, kas veikia, o kas ne. Įsipareigojimų nėra – gali bet kada nustoti.</p></details>
-        <details><summary>Ar saugu diegti?</summary><p>Brėžly – atviro kodo: visą kodą gali peržiūrėti <a href="https://github.com/vilkavaitkaitis-ui/Brezly">GitHub'e</a>. Programa nerenka asmens duomenų – progresas laikomas tik tavo kompiuteryje. Plačiau – <a href="https://github.com/vilkavaitkaitis-ui/Brezly/blob/main/PRIVATUMAS.md">privatumo politikoje</a>.</p></details>
+        <details><summary>Ar saugu?</summary><p>Taip. Programa nerenka asmens duomenų – progresas laikomas tik tavo kompiuteryje. Plačiau – <a href="https://github.com/vilkavaitkaitis-ui/Brezly/blob/main/PRIVATUMAS.md">privatumo politikoje</a>.</p></details>
         <details><summary>Kiek kainuoja?</summary><p>Nieko. Brėžly nemokama, be reklamų ir paskyrų.</p></details>
-        <details><summary>Kada bus galima atsisiųsti visiems?</summary><p>Kai kartu su testuotojais ištaisysime klaidas. Užsiregistravę testuoti sužinosite pirmi.</p></details>
+        <details><summary>Kada Brėžly bus prieinama visiems?</summary><p>Kai kartu su testuotojais ištaisysime klaidas. Užsiregistravę testuoti sužinosite pirmi.</p></details>
       </div>
     </div>
   </section>
@@ -682,35 +658,6 @@ footer{background:var(--popierius)}
   </section>
 <!--/REGISTRACIJA-->
 
-<!--ATIDARYTA-->
-  <section id="atsisiusti">
-    <div class="plotis atsisiusti">
-      <div class="kaire">
-        <span class="zyme" style="color:#ffc400">Atsisiųsti · nemokamai</span>
-        <h2>Brėžly <span>{{VERSIJA}}</span><br>Windows'ui</h2>
-        <p style="font-size:18px;max-width:520px">Viena diegimo programa. Po įdiegimo Brėžly pats pasiūlys atnaujinti, kai išeis nauja versija.</p>
-        <div class="veiksmai">
-          <a class="mygt geltonas" href="https://github.com/vilkavaitkaitis-ui/Brezly/releases/latest/download/Brezly_Setup.exe">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M12 3v12M6 10l6 6 6-6M4 21h16"/></svg>
-            Brezly_Setup.exe
-          </a>
-<!--PROGRAMELE-->
-          <a class="mygt baltas" href="programele/">Atidaryti programėlę</a>
-<!--/PROGRAMELE-->
-        </div>
-        <p class="failo-info" id="failoInfo">Versija {{VERSIJA}} · <a href="https://github.com/vilkavaitkaitis-ui/Brezly/releases" style="color:#ffc400">visos versijos ir kiti failai</a></p>
-      </div>
-      <div class="diegimas">
-        <span class="zyme">Kaip įdiegti</span>
-        <ol>
-          <li><span>Atsisiųsk ir paleisk <b>Brezly_Setup.exe</b>.</span></li>
-          <li><span>Jei Windows parodys „Windows apsaugojo jūsų kompiuterį“ – spausk <b>Daugiau informacijos</b> → <b>Vis tiek paleisti</b>.</span></li>
-          <li><span>Atsidaryk AutoCAD, paleisk Brėžly ir pradėk nuo 1 pamokos.</span></li>
-        </ol>
-      </div>
-    </div>
-  </section>
-<!--/ATIDARYTA-->
 </main>
 
 <footer>
@@ -723,7 +670,6 @@ footer{background:var(--popierius)}
       <div><small>Programėlė</small><a href="programele/">Atidaryti</a></div>
 <!--/PROGRAMELE-->
       <div><small>TikTok</small><a href="https://www.tiktok.com/@brezly.tool" target="_blank" rel="noopener">@brezly.tool</a></div>
-      <div><small>Šaltinis</small><a href="https://github.com/vilkavaitkaitis-ui/Brezly">GitHub</a></div>
       <div><small>Privatumas</small><a href="https://github.com/vilkavaitkaitis-ui/Brezly/blob/main/PRIVATUMAS.md">Politika</a></div>
     </div>
     <p class="teises">Brėžly – nepriklausoma programa, nesusijusi su Autodesk, Inc. AutoCAD® yra Autodesk, Inc. prekės ženklas.</p>
@@ -874,17 +820,6 @@ const SIUSTI = "{{FORMSUBMIT}}";
       btn.disabled = false; btn.textContent = "Siųsti atsiliepimą";
     }
   });
-})();
-/* Failo dydis ir data - iš GitHub (jei nepavyksta, lieka tik versija) */
-(function () {
-  const el = document.getElementById("failoInfo");
-  if (!el || !window.fetch) return;
-  fetch("https://api.github.com/repos/vilkavaitkaitis-ui/Brezly/releases/latest").then(r => r.ok ? r.json() : null).then(j => {
-    if (!j) return;
-    const f = (j.assets || []).find(a => a.name === "Brezly_Setup.exe");
-    const d = (j.published_at || "").slice(0, 10);
-    if (f) el.insertAdjacentHTML("afterbegin", Math.round(f.size / 1048576) + " MB · " + (d ? "išleista " + d + " · " : ""));
-  }).catch(() => {});
 })();
 </script>
 </body>

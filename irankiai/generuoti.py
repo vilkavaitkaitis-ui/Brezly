@@ -275,7 +275,7 @@ def svetaine(d):
            "{{FORMA}}": forma["forma"] or "{{FORMA}}", "{{FORMSUBMIT}}": siusti or "{{FORMSUBMIT}}",
            "{{LAUKAI}}": json.dumps(forma["laukai"]), "{{BUDAS}}": budas}
     # <!--ZYME-->...<!--/ZYME--> blokai paliekami arba išmetami pagal nustatymus
-    blokai = {"ATIDARYTA": nust["atsisiuntimas"], "UZDARYTA": not nust["atsisiuntimas"], "PROGRAMELE": nust["programele"],
+    blokai = {"PROGRAMELE": nust["programele"],
               "REGISTRACIJA": registracija, "BE_REGISTRACIJOS": not registracija}
     for sakn, _, vardai in os.walk(kur):
         for v in vardai:
