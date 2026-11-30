@@ -21,6 +21,10 @@ on:
         description: "Kas naujo (rodoma vartotojams atnaujinant)"
         required: false
         default: ""
+      bandymas:
+        description: "Bandomasis surinkimas be viešo Release: versija (pvz. 1.6) - failai į juodraštinį Release „bandymas“"
+        required: false
+        default: ""
 
 permissions:
   contents: write
@@ -47,7 +51,7 @@ jobs:
         shell: pwsh
         run: |
           $tag = if ("${{ github.ref_type }}" -eq "tag") { "${{ github.ref_name }}" } elseif ("${{ inputs.versija }}") { "v" + "${{ inputs.versija }}".Trim().TrimStart("v","V") } else { "" }
-          $v = if ($tag) { $tag.TrimStart("v", "V") } else { "0.0.0-bandymas" }
+          $v = if ($tag) { $tag.TrimStart("v", "V") } elseif ("${{ inputs.bandymas }}") { "${{ inputs.bandymas }}".Trim().TrimStart("v", "V") } else { "0.0.0-bandymas" }
           if ($tag -and $v -notmatch '^\d+(\.\d+)*$') { throw "Žyma turi būti kaip v0.9 arba v1.0.2 (dabar: $tag)" }
           Set-Content versija.txt $v -NoNewline -Encoding utf8
           # programa žinos, kur tikrinti atnaujinimus - nieko rankiniu būdu nustatyti nereikia
@@ -185,3 +189,26 @@ jobs:
             isvestis/atnaujinimai.json
             isvestis/Brezly.lsp
             isvestis/Brezly.txt
+
+      # Artefaktų Claude aplinka parsisiųsti negali, todėl bandomasis surinkimas - į juodraštinį (vartotojams
+      # nematomą) Release „bandymas“. Atnaujinimai ir svetainė naudoja tik paskelbtus Release.
+      - name: Bandomasis surinkimas - juodraštinis Release „bandymas“
+        if: env.ZYMA == '' && inputs.bandymas != ''
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -e
+          id=$(gh api "repos/$GH_REPO/releases?per_page=30" --jq '.[] | select(.draft and .name=="bandymas") | .id' | head -1)
+          if [ -z "$id" ]; then
+            id=$(gh api -X POST "repos/$GH_REPO/releases" -f tag_name=bandymas -f name=bandymas -F draft=true -F prerelease=true \
+                 -f target_commitish="$GITHUB_SHA" -f body="Bandomasis surinkimas (ne vartotojams)." --jq .id)
+          fi
+          for f in isvestis/Brezly_Setup.exe isvestis/Brezly_programa.zip; do
+            n=$(basename "$f")
+            old=$(gh api "repos/$GH_REPO/releases/$id/assets" --jq ".[] | select(.name==\"$n\") | .id")
+            [ -n "$old" ] && gh api -X DELETE "repos/$GH_REPO/releases/assets/$old"
+            gh api -X POST -H "Content-Type: application/octet-stream" --input "$f" \
+              "https://uploads.github.com/repos/$GH_REPO/releases/$id/assets?name=$n" --jq '.name+" "+(.size|tostring)'
+          done
