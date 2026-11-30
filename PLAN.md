@@ -49,5 +49,34 @@ Kiekvienas - atskira šaka ir commit, patikrinamas atskirai.
    *Patikra:* Vilius patvirtina stiliaus puslapį.
 5. ☐ **Pritaikymas visiems ekranams** - pašalinamas senas sluoksnis, JS šablonuose `style="..."` su spalvomis keičiami sistemos klasėmis/žetonais, senos spalvos iš `brezly.html`.
    *Patikra:* tikrintuvas - 0 pažeidimų; visų rodinių nuotraukos (pradžia, pamoka, testas, praktika, iššūkis, kartojimas, žinynas, spinta, lygiai, profilis, nustatymai, langeliai, mini, „Šalia AutoCAD“) LT/EN × šviesi/tamsi × 1280/480 - be regresijų; visi testai.
-6. ☐ **Išleidimas** - naujienos, `PATIKRA.md` skyrius, versija 1.6, diegimo failas į Atsisiuntimus.
+6. ☐ **Išleidimas** - naujienos, `PATIKRA.md` skyrius, versija 1.6 (kartu su T1–T3 žemiau), diegimo failas į Atsisiuntimus.
    *Patikra:* surinkimas sėkmingas, Vilius įdiegia ir atsidaro.
+
+## 1.6 papildomai: tema pagal AutoCAD ir kontrolinis testas (Vilius patvirtino 2026-11-30)
+
+**Tikslas.** (1) Brėžly pats persijungia į tamsią/šviesią temą pagal AutoCAD. (2) Kontrolinis testas tinka visiems:
+nustato, ką jau moki, ir mokymas prasideda nuo spragų, ne nuo nulio.
+
+**Sprendimai.** Testas = klausimai + 3 užduotys AutoCAD'e. Pamokos, kurias moki, gauna žymę „moki“ be XP ir lieka atidarytos.
+Darbas į 1.6, lygiagrečiai su JS perkėlimu (`PLAN_JS.md` – šios funkcijos įtraukiamos į perkėlimą).
+
+**Kas neįeina.** Nauji klausimai ar pamokos (naudojami esami 45 pamokų testų klausimai ir esami iššūkių brėžiniai), 3D užduotys teste.
+
+**Kaip veikia testas.**
+- Kur: vedlyje trečias pasirinkimas „Jau moku – pasitikrinti“; bet kada – iš Pamokų.
+- Klausimai: po 2 kiekvienai iš 15 pamokų (iš `pamokos.json` → `testas`), pamokų tvarka. Abu teisingi – „moki“, vienas – „pakartok“, nė vieno – „mokysiesi“.
+  Jei 3 pamokos iš eilės – „mokysiesi“, testas baigiasi (likusios – „mokysiesi“).
+- Užduotys AutoCAD'e (tik jei klausimai rodo, kad tą sritį moki ar beveik moki):
+  1) iššūkio „Plokštelė“ brėžinys – tikslus braižymas, 2D (pamokos „Tikslus braižymas“, „2D brėžinys“);
+  2) „Užapvalinta plokštė“ – redagavimas (FILLET, COPY/MIRROR; pamokos „Redagavimas“, „Masyvai“);
+  3) matmenys pirmajam brėžiniui (pamoka „Matmenys“).
+  Užduotis įveikta – susijusios pamokos „moki“; neįveikta ar praleista – „moki“ tampa „pakartok“. Tikrina esamas iššūkių variklis (`issukiai.py`) + naujas matmenų palyginimas.
+- Rezultatas: 15 pamokų žemėlapis (moki / pakartok / mokysiesi), „Pradėti“ veda į pirmą ne „moki“ pamoką; „KITA:“ juostoje praleidžia „moki“. Išsaugoma `S.kontrolinis`.
+
+**Milestones**
+- T1. ☐ **Tema pagal AutoCAD** – `busena` grąžina `tema_acad` (COLORTHEME: 0 tamsi, 1 šviesi); Nustatymuose ir vedlyje – Tamsi / Šviesi / Kaip AutoCAD (naujiems – numatytoji); be AutoCAD – pagal Windows.
+  *Patikra:* Python testas (imitacinis AutoCAD su COLORTHEME 0/1), Playwright: tema persijungia, kai pasikeičia `tema_acad`; LT/EN; ekranų nuotraukos.
+- T2. ☐ **Kontrolinis testas: klausimai ir žemėlapis** – testo ekranas, ankstyvas sustojimas, rezultatų žemėlapis, „moki“ žymės pamokų sąraše, vedlio pasirinkimas.
+  *Patikra:* Playwright scenarijai (pradedantysis – sustoja po 3 pamokų; patyręs – visi „moki“; mišrus), 1280/480, LT/EN, jokių JS klaidų; dizaino tikrintuvas – be naujų pažeidimų.
+- T3. ☐ **Kontrolinis testas: užduotys AutoCAD'e** – 3 užduotys, matmenų palyginimas, žemėlapio korekcija.
+  *Patikra:* Python testai su imitaciniais brėžiniais (teisingas / su klaida / tuščias); Vilius išbando su AutoCAD.
