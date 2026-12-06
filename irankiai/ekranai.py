@@ -8,6 +8,7 @@ todėl dvi nuotraukų serijos turi sutapti pikselis į pikselį, jei dizainas ne
   python irankiai/ekranai.py isvestis/ekranai/po --palyginti isvestis/ekranai/pries
                                                                 # + skirtumai (isvestis/ekranai/po/_skirtumai)
   --greitai   tik LT šviesi 1280
+  --deriniai=lt_dark_1280,lt_light_480   tik nurodyti deriniai
 
 Reikia: pip install playwright pillow && playwright install chromium (tik kūrėjo kompiuteryje, ne CI)."""
 import json
@@ -80,7 +81,8 @@ def nuotraukos(aplankas, greitai=False):
     url = f"http://127.0.0.1:{srv.server_address[1]}/"
     os.makedirs(aplankas, exist_ok=True)
     klaidos = []
-    derinys = [("lt", "light", 1280)] if greitai else [(k, t, w) for k in ("lt", "en") for t in ("light", "dark") for w in (1280, 480)]
+    derinys = ([("lt", "light", 1280)] if greitai is True else [tuple(x.split("_")[:2]) + (int(x.split("_")[2]),) for x in greitai.split(",")]
+               if greitai else [(k, t, w) for k in ("lt", "en") for t in ("light", "dark") for w in (1280, 480)])
     with sync_playwright() as p:
         b = p.chromium.launch()
         for kalba, tema, plotis in derinys:
@@ -141,7 +143,8 @@ def palyginti(po, pries):
 if __name__ == "__main__":
     if len(sys.argv) < 2:
         sys.exit(__doc__)
-    kl = nuotraukos(sys.argv[1], "--greitai" in sys.argv)
+    derin = next((a.split("=", 1)[1] for a in sys.argv if a.startswith("--deriniai=")), None)   # pvz. lt_dark_1280,en_light_480
+    kl = nuotraukos(sys.argv[1], derin or ("--greitai" in sys.argv))
     print(f"Nuotraukos: {sys.argv[1]} ({len([f for f in os.listdir(sys.argv[1]) if f.endswith('.png')])})")
     for k in kl:
         print("KLAIDA:", k)

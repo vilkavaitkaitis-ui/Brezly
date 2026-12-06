@@ -1,6 +1,6 @@
 # Brėžly – planas: dizaino sistema (etapas iki beta testuotojų)
 
-> Būsena: **patvirtinta 2026-11-28.** Milestones žymimi ☐ / ☑.
+> Būsena: **patvirtinta 2026-11-28; 2026-12-06 Vilius pasirinko naują dizainą „Stiklas“ (žr. žemiau).** Milestones žymimi ☐ / ☑.
 
 ## Tikslas
 Brėžly (Windows programa) turi atrodyti ir elgtis vienodai kiekviename ekrane, kad beta testuotojai
@@ -83,3 +83,12 @@ Darbas į 1.6, lygiagrečiai su JS perkėlimu (`PLAN_JS.md` – šios funkcijos 
 - T3. ☑ **Kontrolinis testas: užduotys AutoCAD'e** – 3 užduotys, matmenų palyginimas, žemėlapio korekcija.
   *Patikra:* Python testai su imitaciniais brėžiniais (teisingas / su klaida / tuščias); Vilius išbando su AutoCAD.
   *Rezultatas:* `issukiai.tikrinti_matmenis`, `/api/kt_uzduotis_pradeti` ir `/api/kt_uzduotis_tikrinti`; užduotys rezultatų ekrane („2 dalis“), galima atlikti ir vėliau. Testai: 4 Python (matmenys, plokštelė, nežinoma užduotis) + Playwright scenarijus (neįveikta → „pakartok“, įveikta → „moki“). Liko: Vilius išbando su tikru AutoCAD (1.6 beta).
+
+## 2026-12-06: dizainas „Stiklas“ (1.6)
+Vilius peržiūrėjo naujas kryptis (dizaino lapas „Brėžly – naujas dizainas“) ir pasirinko **„Stiklas“**: permatomi skydeliai virš
+tamsiai mėlyno / šviesaus fono, oranžinė (veiksmas) ir žydra (atlikta), šriftai Geist ir Geist Mono (`sriftai/`, OFL).
+Bauhaus 3–5 etapai (stiliaus puslapis, peržiūra, pritaikymas) **pakeisti**: tas pats žetonų blokas `brezly.css` gavo naujas reikšmes,
+o „1.6 STIKLAS“ sluoksnis failo gale perrašo formą (kampai, briaunos, šešėliai, šriftai, sakinio raidės). Senas tamsus sluoksnis ir
+Bauhaus sluoksnis lieka po juo - jų išvalymas (dizaino tikrintuvo 337 pažeidimai) - kitas darbas.
+Personažai lieka Bauhaus spalvų (`--pers-*` žetonai). „Kas naujo“ langą uždaro tik žmogus („Supratau“ arba ✕).
+Išleidimas: pirma bandomasis diegimo failas Viliui, visiems - kai patvirtins.

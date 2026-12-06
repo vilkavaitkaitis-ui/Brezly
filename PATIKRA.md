@@ -118,3 +118,12 @@ Kiekvieną žingsnį pirmiausia padaryk pats, tada patikrink; kitame brėžinyje
 - [ ] „Pranešti apie klaidą“ → ZIP → `sistema.json` turi `atmestos_svetimos_uzklausos`.
 - [ ] Nustatymai → Atnaujinimai → patikrinti: randama / „naujausia versija“ (kai išeis 1.5.2 - atnaujinimas įdiegiamas).
 - [ ] Brėžly Pilotas (jei naudoji) taip pat veikia.
+
+## 16. 1.6: dizainas „Stiklas“, tema pagal AutoCAD, kontrolinis testas
+- [ ] Atnaujinus iš 1.5.3 atsidaro „Kas naujo 1.6“. Spustelėjus šalia ar Esc - **neužsidaro**; užsidaro tik „Supratau“ arba ✕. Uždarius ir paleidus iš naujo - nebeatsidaro. Nustatymai → Versija → „Kas naujo“ - vėl atidaro.
+- [ ] Atnaujinus lieka **vienas** Brėžly langas (senas užsidaro pats arba parašo, kad jį galima uždaryti) - tikrinti atnaujinant iš 1.6 į kitą versiją.
+- [ ] Visi ekranai naujo stiliaus: permatomi skydeliai, apvalūs kampai, šriftas Geist; tekstas aiškiai įskaitomas tamsioje ir šviesioje temoje. Pamokos brėžinys - baltame lape.
+- [ ] Nustatymai → Tema → „Kaip AutoCAD“: AutoCAD'e `COLORTHEME` 0 ↔ 1 → Brėžly persijungia per kelias sekundes. „Tamsi“ / „Šviesi“ - nebesikeičia su AutoCAD.
+- [ ] Pamokos → „Kontrolinis testas → Pasitikrinti“: po 2 klausimus, „Nežinau“, 3 nepažįstamos pamokos iš eilės - testas baigiasi; žemėlapis moki / pakartok / mokysiesi.
+- [ ] Rezultate „2 dalis · Užduotys AutoCAD'e“: Plokštelė (naujas brėžinys) → „Tikrinti“ priima; jos matmenys 80, 50, ⌀10 → priima; spindulio matmuo vietoj skersmens → pastaba apie DIMDIAMETER.
+- [ ] Siaurame lange („Šalia AutoCAD“) langeliai neišlenda už krašto, Nustatymų mygtukai neužlenda ant teksto.

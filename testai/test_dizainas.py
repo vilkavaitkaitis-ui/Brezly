@@ -11,8 +11,8 @@ class Zetonai(unittest.TestCase):
     def test_paleta_zetonuose(self):
         zet, _ = D.zetonai()
         paleta = D.paletes_reiksmes(zet)
-        for vardas, reiksme in (("popierius", "#f7f5f0"), ("juoda", "#111111"), ("geltona", "#ffc400"),
-                                ("melyna", "#1f4fd1"), ("raudona", "#e2362b")):
+        for vardas, reiksme in (("popierius", "#f4f7fb"), ("juoda", "#0f1e33"), ("geltona", "#ff8a4c"),
+                                ("melyna", "#1f6feb"), ("zydra", "#61d4f0"), ("pers-y", "#ffc400")):
             self.assertEqual(zet[vardas], reiksme)
             self.assertIn(reiksme, paleta)
 
@@ -21,7 +21,7 @@ class Zetonai(unittest.TestCase):
         blokas = D.skaityti("brezly.css")[a:b]
         self.assertIn(':root[data-theme="dark"]{', blokas)
         for k in ("bg", "card", "line", "text", "muted", "accent", "err"):
-            self.assertIn("--" + k + ":var(--", blokas.split(':root[data-theme="dark"]{')[1], k)
+            self.assertIn("--" + k + ":", blokas.split(':root[data-theme="dark"]{')[1], k)
 
     def test_normuoti(self):
         self.assertEqual(D.normuoti("#111"), "#111111")

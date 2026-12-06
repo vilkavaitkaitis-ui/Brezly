@@ -744,12 +744,12 @@ function lapoSVG(pam,dab,atl,fn){
     const v=vietos[i], a=atl.includes(s.id), d=i===dab, r=d?30:24;
     const ex=v.k<0?178:552, ey=v.y+(232-v.y)*.18, dx=ex-v.x, dy=ey-v.y, L=Math.hypot(dx,dy)||1;
     const fonas=d?"#ffc400":a?"#111111":"#ffffff", spalva=a&&!d?"#f7f5f0":"#111111";
-    const zenklas=a&&!d?`<path d="M${v.x-9} ${v.y+1}l6 6 12-13" fill="none" stroke="${spalva}" stroke-width="4" stroke-linecap="square"/>`
+    const zenklas=a&&!d?`<path class="bh-varn" d="M${v.x-9} ${v.y+1}l6 6 12-13" fill="none" stroke="${spalva}" stroke-width="4" stroke-linecap="square"/>`
       :`<text x="${v.x}" y="${v.y+(d?9:8)}" text-anchor="middle" class="bh-bn" font-size="${d?26:22}" fill="${spalva}">${i+1}</text>`;
     return `<g class="bh-b${d?" dab":""}${a?" atl":""}" role="button" tabindex="0" aria-label="${esc((i+1)+". "+s.pavadinimas)}"
       onclick="${fn}(${i})" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();${fn}(${i})}"><title>${esc((i+1)+". "+s.pavadinimas)}</title>
-      <path d="M${(v.x+dx/L*r).toFixed(1)} ${(v.y+dy/L*r).toFixed(1)}L${ex} ${ey.toFixed(1)}" stroke="#111" stroke-width="2"/><circle cx="${ex}" cy="${ey.toFixed(1)}" r="3.5" fill="#111"/>
-      <circle cx="${v.x}" cy="${v.y}" r="${r}" fill="${fonas}" stroke="#111" stroke-width="3"/>${zenklas}
+      <path d="M${(v.x+dx/L*r).toFixed(1)} ${(v.y+dy/L*r).toFixed(1)}L${ex} ${ey.toFixed(1)}" class="bh-lin" stroke="#111" stroke-width="2"/><circle class="bh-tsk" cx="${ex}" cy="${ey.toFixed(1)}" r="3.5" fill="#111"/>
+      <circle class="bh-bal" cx="${v.x}" cy="${v.y}" r="${r}" fill="${fonas}" stroke="#111" stroke-width="3"/>${zenklas}
       <text x="${v.x}" y="${v.y+r+17}" text-anchor="middle" class="bh-bl">${esc(trumpasPav(s))}</text></g>`;
   };
   const eil=t=>{ const zod=String(t||"").split(/\s+/), r=[]; let e=""; for(const w of zod){ if((e+" "+w).trim().length>26){ if(e) r.push(e); e=w; } else e=(e+" "+w).trim(); } if(e) r.push(e); return r.slice(0,3); };
@@ -764,7 +764,7 @@ function lapoSVG(pam,dab,atl,fn){
     <rect x="166" y="34" width="398" height="398" fill="none" stroke="#111" stroke-width="1.2"/>
     ${vidus}
     <g class="bh-ki"><rect x="380" y="352" width="184" height="80" fill="#fff" stroke="#111" stroke-width="1.5"/><path d="M380 378h184M380 404h184M448 352v80" stroke="#111" stroke-width="1.5"/>
-      <rect x="449" y="379" width="114" height="24" fill="#ffc400"/>
+      <rect x="449" y="379" width="114" height="24" fill="#ff8a4c"/>
       <text x="386" y="369">PAV.</text><text x="455" y="369">${esc(pav.length>15?pav.slice(0,14)+"…":pav)}</text>
       <text x="386" y="395">ŽINGSN.</text><text x="455" y="395" font-weight="700">${dab>=0?dab+1:n} / ${n}</text>
       <text x="386" y="421">MAST.</text><text x="455" y="421">1:1</text></g>
@@ -951,7 +951,7 @@ function pabaiga(){
     <button class="btn" onclick="if(confirm('Ištrinti visą progresą ir XP?')){S={xp:0,atlikta:{},zenkleliai:[],dabartinis:{},eq:S.eq,dienos:[],nauji:[],vardas:S.vardas};PAM=null;saugoti();rodytiPradzia(INFO.pamokos[0].id);}">Pradėti iš naujo</button></div></div>`;
 }
 function konfeti(n){
-  const sp=["#e2362b","#ffc400","#1f4fd1","#111111"];
+  const sp=["#ff8a4c","#61d4f0","#1f6feb","#f4f7fb"];
   for(let i=0;i<n;i++){const c=document.createElement("div");c.className="konfeti";c.style.left=Math.random()*100+"vw";c.style.background=sp[i%sp.length];
     c.style.animationDuration=(1.8+Math.random()*1.8)+"s";c.style.animationDelay=(Math.random()*.6)+"s";c.style.borderRadius=Math.random()<.5?"50%":"2px";
     document.body.appendChild(c);setTimeout(()=>c.remove(),4500);}
@@ -1170,11 +1170,11 @@ function komandosTekstas(pr,iv){ return sg("pabr")==="1" && /^Command/i.test(pr)
 /* =================== LANGELIS (modalinis) =================== */
 function rodytiLangeli(html,uzdaromas=true){
   const l=$("#langelis"); l.innerHTML=`<div class="lang" role="dialog" aria-modal="true">${html}</div>`;
-  l.classList.remove("hidden"); l.onclick=e=>{ if(uzdaromas&&e.target===l) uzdarytiLangeli(); };
+  l.classList.remove("hidden"); l.dataset.uzdaromas=uzdaromas?"1":""; l.onclick=e=>{ if(uzdaromas&&e.target===l) uzdarytiLangeli(); };
   Gidas.slepti(); setTimeout(()=>l.querySelector("input,textarea,button")?.focus(),60);
 }
 function uzdarytiLangeli(){ const l=$("#langelis"); l.classList.add("hidden"); l.innerHTML=""; }
-addEventListener("keydown",e=>{ if(e.key==="Escape" && !$("#langelis").classList.contains("hidden") && $("#langelis").onclick) uzdarytiLangeli(); });
+addEventListener("keydown",e=>{ if(e.key==="Escape" && !$("#langelis").classList.contains("hidden") && $("#langelis").dataset.uzdaromas==="1") uzdarytiLangeli(); });
 // Pamokoje Brėžly lange: Enter - patikrinti arba eiti toliau, H - užuomina (ne rašant į laukelį ir ne ant mygtuko)
 addEventListener("keydown",e=>{
   if(e.ctrlKey||e.altKey||e.metaKey||e.repeat||rodinys!=="pamoka"||!document.querySelector("#korta")) return;
@@ -1531,15 +1531,20 @@ function dabartineNaujiena(){
   const n=N.find(n=>!verMaz(INFO.versija,n.versija)) || null;
   return n&&INFO.kalba==="en"&&n.en ? {...n,...n.en} : n;
 }
+// „Kas naujo“: langas lieka, kol žmogus pats jį uždaro (mygtukas „Supratau“ arba ✕) - spustelėjimas šalia ar Esc jo neuždaro.
+// Versija pažymima „matyta“ tik uždarius, todėl jei programa užsidarė anksčiau - langas parodomas kitą kartą.
 function kasNaujo(){
   const n=dabartineNaujiena(); if(!n) return;
-  sg("matyta_versija",n.versija);
-  rodytiLangeli(`<div class="v-naujiena"><span class="v-zyme" style="top:0;margin:0">NAUJA ${esc(n.versija)}</span></div>
-    <h2 style="font:600 24px var(--font);letter-spacing:-.01em;text-transform:none;color:var(--text);margin:8px 0 4px">${esc(n.pavadinimas)}</h2>
-    <p>${esc(n.aprasas||"")}</p>
-    <ul class="kas-sar">${n.punktai.map(x=>`<li>${x}</li>`).join("")}</ul>
-    <div class="eil" style="margin-top:16px"><span class="tarpas"></span><button class="btn pagr" onclick="uzdarytiLangeli()">Gerai</button></div>`);
+  rodytiLangeli(`<div class="kn-virsus"><span class="kn-zyme">Nauja ${esc(n.versija)}</span>
+      <button class="kn-x" aria-label="Uždaryti" onclick="uzdarytiNaujienas('${esc(n.versija)}')">✕</button></div>
+    <h2 class="kn-ant">${esc(n.pavadinimas)}</h2>
+    <p class="kn-apr">${esc(n.aprasas||"")}</p>
+    <ul class="kn-sar">${n.punktai.map(x=>`<li>${x}</li>`).join("")}</ul>
+    <div class="eil kn-veiksmai"><span class="tarpas"></span><button class="btn pagr" onclick="uzdarytiNaujienas('${esc(n.versija)}')">Supratau</button></div>`,false);
+  $("#langelis .lang").classList.add("kn-langas");
+  setTimeout(()=>$("#langelis .kn-veiksmai .btn")?.focus(),80);
 }
+function uzdarytiNaujienas(v){ sg("matyta_versija",v); uzdarytiLangeli(); }
 
 /* =================== PIRMO PALEIDIMO VEDLYS =================== */
 const Vedlys={
@@ -1946,7 +1951,7 @@ function rodytiNustatymus(){
   <div class="nust-gr"><h3>Pagalba</h3>
     <div class="nust-eil"><div><b>Pranešti apie klaidą</b><small>Sukursiu failą su informacija - atsiųsk jį kūrėjui.</small></div><button class="btn" onclick="ataskaitosLangas()">🐞 Pranešti</button></div>
     ${INFO.atnaujinimai?`<div class="nust-eil"><div><b>Atnaujinimai</b><small>Patikrinsiu, ar yra nauja Brėžly versija.</small></div><button class="btn" onclick="tikrintiAtnaujinimus(true)">↻ Tikrinti</button></div>`:""}
-    <div class="nust-eil"><div><b>Versija</b><small>Brėžly ${esc(INFO.versija)}</small></div></div>
+    <div class="nust-eil"><div><b>Versija</b><small>Brėžly ${esc(INFO.versija)}</small></div>${dabartineNaujiena()?`<button class="btn" onclick="kasNaujo()">Kas naujo</button>`:""}</div>
   </div>
   ${INFO.testavimas?`<div class="nust-gr"><h3>Kūrėjo režimas</h3>${testasAtrakintas?`
     <p>Atrakinta. Užsirakins pati po 30 min. neveiklumo.</p>

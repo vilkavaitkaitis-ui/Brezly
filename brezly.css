@@ -670,32 +670,52 @@ h2{font:600 12px var(--kond);letter-spacing:.14em;text-transform:uppercase;color
    mėlyna, raudona. Archivo + Space Mono, storos linijos, be apvalinimų.
    ===================================================================== */
 /* == ŽETONAI == (vienintelė vieta, kur rašomos spalvų reikšmės; tikrina irankiai/dizainas_tikrinti.py)
-   Paletė - 7 pagrindinės spalvos. Atspalvio skaičius = tamsumas %, (100 - HSL šviesumas): pilka-10 šviesi, pilka-67 tamsi. */
+   1.6 „Stiklas“: rašalo mėlyna, šalta pilka, oranžinė (veiksmas, „dabar“) ir žydra (atlikta, „toliau“), permatomi skydeliai.
+   Vardai istoriniai (nuo 1.3): --geltona dabar oranžinė, --juoda - rašalo mėlyna, --popierius - šalto balto lapas.
+   Atspalvio skaičius = tamsumas % (100 - HSL šviesumas). */
 :root{
-  --popierius:#f7f5f0; --juoda:#111111; --balta:#ffffff; --geltona:#ffc400; --melyna:#1f4fd1; --raudona:#e2362b; --pilka:#55524b;
-  --geltona-12:#fff3c4; --geltona-85:#3a3214;
-  --melyna-6:#e6ecfb; --melyna-19:#9db5ff; --melyna-22:#8fb0ff; --melyna-29:#6d93ff; --melyna-60:#1a43b4; --melyna-82:#1b2440;
-  --raudona-5:#fde9e7; --raudona-31:#ff6b5f; --raudona-55:#c42a20; --raudona-84:#3a1b18;
-  --pilka-7:#f2efe8; --pilka-10:#ece8df; --pilka-11:#e9e5dc; --pilka-18:#d8d3c8; --pilka-22:#cfcabe; --pilka-25:#c9c4b8;
-  --pilka-31:#b9b3a7; --pilka-37:#a8a398; --pilka-49:#8a867c; --pilka-67:#5a5650;
-  --anglis-53:#777777; --anglis-67:#555555; --anglis-80:#333333; --anglis-84:#2a2a2a; --anglis-88:#1e1e1e; --anglis-92:#151515;
-  --balta-a25:#ffffff40; --juoda-a50:rgba(17,17,17,.5); --juoda-a55:rgba(17,17,17,.55); --juoda-a60:rgba(17,17,17,.6); --seselis:#00000044;
-  --font:"Archivo","Segoe UI",system-ui,Arial,sans-serif;
-  --kond:"Archivo","Segoe UI",system-ui,Arial,sans-serif;
-  --mono:"Space Mono","IBM Plex Mono",Consolas,"DejaVu Sans Mono",monospace;
-  --r:0; --s:3px;
+  --popierius:#f4f7fb; --juoda:#0f1e33; --balta:#ffffff; --geltona:#ff8a4c; --melyna:#1f6feb; --raudona:#e5484d; --pilka:#5b6b80; --zydra:#61d4f0;
+  --geltona-12:#ffe7da; --geltona-85:#3d2414; --oranzine-tamsi:#c4521d;
+  --melyna-6:#e8f0fe; --melyna-19:#a8c7fa; --melyna-22:#8ab4f8; --melyna-29:#6ea0f7; --melyna-60:#1858c4; --melyna-82:#10233f;
+  --zydra-35:#0f7fa6; --zydra-20:#9be6f7;
+  --raudona-5:#fdeaea; --raudona-31:#ff8a8f; --raudona-55:#c9353a; --raudona-84:#3d1719;
+  --pilka-7:#eef2f7; --pilka-10:#e6ecf3; --pilka-11:#e2e8f0; --pilka-18:#d3dce7; --pilka-22:#c9d3df; --pilka-25:#c1ccd9;
+  --pilka-31:#aebbd0; --pilka-37:#9fadbe; --pilka-49:#7d8ca0; --pilka-67:#4a5a6f;
+  --anglis-53:#6b7a8f; --anglis-67:#4a5a70; --anglis-80:#2a3a52; --anglis-84:#1f2e45; --anglis-88:#18263b; --anglis-92:#0e1a2c; --anglis-95:#0b1424;
+  --balta-a25:#ffffff40; --juoda-a50:rgba(11,20,36,.5); --juoda-a55:rgba(11,20,36,.55); --juoda-a60:rgba(11,20,36,.6); --seselis:#00000044;
+  /* personažų spalvos (Bauhaus, nuo 1.4) - piešiami JS, PNG eksportas CSS nemato */
+  --pers-r:#e2362b; --pers-y:#ffc400; --pers-b:#1f4fd1; --pers-k:#111111; --pers-p:#f7f5f0; --pers-a:#d9a520; --pers-pilka:#55524b; --pers-pilka-2:#8a867c;
+  /* dėstytojo ataskaitos spaudinys (balta popieriaus lapo spalvos) */
+  --spaud-pilka:#555555; --spaud-tamsi:#333333;
+  --font:"Geist","Segoe UI Variable","Segoe UI",system-ui,sans-serif;
+  --kond:"Geist","Segoe UI Variable","Segoe UI",system-ui,sans-serif;
+  --mono:"Geist Mono","IBM Plex Mono",Consolas,monospace;
+  --r:14px; --s:1px; --spind:22px;
+  --stiklas-blur:blur(26px) saturate(170%);
+  --cta:linear-gradient(180deg,#ff965f,#ff6e32); --cta-tekstas:#1a0e06; --cta-seselis:0 8px 24px rgba(255,110,50,.32);
+  --cta-blyksnis:inset 0 1px 0 rgba(255,255,255,.55); --seselis-mazas:0 1px 6px rgba(0,0,0,.14); --jung-seselis:0 1px 4px rgba(0,0,0,.25);
+  --gerai-fonas:rgba(97,212,240,.16); --blogai-fonas:rgba(229,72,77,.15); --xp-juosta:rgba(0,0,0,.15);
+  --lango-seselis:0 30px 80px rgba(0,0,0,.4);
 }
 /* Prasminiai žetonai - keičiasi su tema; komponentai naudoja juos */
 :root,:root[data-theme="light"]{
-  --accent:var(--melyna); --accent2:var(--raudona);
-  --bg:var(--popierius); --panel:var(--popierius); --card:var(--balta); --card-hi:var(--blyski); --line:var(--juoda);
-  --text:var(--juoda); --muted:var(--pilka); --ok:var(--melyna); --err:var(--raudona-55); --cmd:var(--juoda);
-  --accent-soft:var(--geltona-12); --blyski:var(--pilka-10);
+  --accent:var(--melyna); --accent2:var(--zydra-35);
+  --bg:#e6edf5; --fonas:linear-gradient(160deg,#e4ecf5 0%,#d5e1ee 55%,#e9eef4 100%);
+  --svytis-1:rgba(70,190,235,.28); --svytis-2:rgba(255,122,61,.22);
+  --panel:rgba(255,255,255,.55); --card:rgba(255,255,255,.66); --card-hi:rgba(15,30,51,.05); --line:rgba(15,30,51,.13);
+  --line-stipri:rgba(15,30,51,.26); --blyksnis:rgba(255,255,255,.9); --seselis-minkstas:0 14px 40px rgba(15,30,51,.12);
+  --text:var(--juoda); --muted:#46566c; --ok:var(--zydra-35); --err:var(--raudona-55); --cmd:var(--juoda);
+  --accent-soft:rgba(255,138,76,.18); --blyski:rgba(15,30,51,.05); --pasirinkta:rgba(255,255,255,.95);
+  --lango-fonas:rgba(255,255,255,.86); --burbulo-fonas:rgba(255,255,255,.92);
 }
 :root[data-theme="dark"]{
-  --bg:var(--anglis-92); --panel:var(--anglis-92); --card:var(--anglis-88); --card-hi:var(--anglis-84); --line:var(--pilka-11);
-  --text:var(--pilka-7); --muted:var(--pilka-31); --accent:var(--melyna-29); --ok:var(--melyna-29); --err:var(--raudona-31);
-  --accent-soft:var(--geltona-85); --blyski:var(--anglis-84);
+  --bg:var(--anglis-92); --fonas:linear-gradient(160deg,#0b1424 0%,#13243b 55%,#0e1a2c 100%);
+  --svytis-1:rgba(70,190,235,.30); --svytis-2:rgba(255,122,61,.26);
+  --panel:rgba(22,34,54,.55); --card:rgba(24,36,56,.62); --card-hi:rgba(255,255,255,.08); --line:rgba(255,255,255,.14);
+  --line-stipri:rgba(255,255,255,.3); --blyksnis:rgba(255,255,255,.22); --seselis-minkstas:0 18px 50px rgba(0,0,0,.35);
+  --text:var(--popierius); --muted:var(--pilka-31); --accent:var(--geltona); --accent2:var(--zydra); --ok:var(--zydra); --err:var(--raudona-31);
+  --cmd:var(--anglis-95); --accent-soft:rgba(255,138,76,.16); --blyski:rgba(255,255,255,.08); --pasirinkta:rgba(255,255,255,.16);
+  --lango-fonas:rgba(24,36,56,.82); --burbulo-fonas:rgba(24,36,56,.9);
 }
 /* == ŽETONŲ PABAIGA == */
 *,*::before,*::after{border-radius:0!important}
@@ -1131,3 +1151,267 @@ body.mini-rez #mini{background:var(--bg);gap:10px}
 .kt-uzd-tekstas{flex:1;min-width:0;display:flex;flex-direction:column;gap:5px}
 .kt-uzd-tekstas b{font:800 15px/1.2 var(--font);text-transform:uppercase}
 @media (max-width:560px){.kt-uzd{flex-wrap:wrap}.kt-uzd-brez{width:90px}}
+
+/* =====================================================================
+   1.6 „STIKLAS“ - permatomi skydeliai virš spalvoto fono (kaip naujos Mac programos).
+   Šis sluoksnis perrašo Bauhaus formą: suapvalinti kampai, plonos briaunos, sakinio raidės, minkšti šešėliai.
+   Spalvos - tik žetonai (viršuje).
+   ===================================================================== */
+*{text-transform:none!important;letter-spacing:normal}
+html,body{background:var(--bg) var(--fonas) fixed}
+body::before,body::after{content:"";position:fixed;z-index:-1;border-radius:50%!important;pointer-events:none}
+body::before{right:-200px;top:-220px;width:760px;height:760px;background:radial-gradient(closest-side,var(--svytis-1),transparent)}
+body::after{left:-220px;bottom:-260px;width:720px;height:720px;background:radial-gradient(closest-side,var(--svytis-2),transparent)}
+main,.vidus{background:transparent!important}
+:focus-visible{outline:3px solid var(--geltona);outline-offset:2px}
+::selection{background:var(--accent-soft);color:var(--text)}
+h1,h2,h3,.ant1,.bh-h1{letter-spacing:-.02em}
+
+/* stiklo paviršiai */
+#galva,#apacia,.bh-skydas,.bh-lapas,.nust-gr,.klausimas,.kitas-atl,.statai div,.statai4 div,.egz-juosta,.egz-rez,.silp-k,.kart-diena,.pr-k,.lyg-k,.daiktas,
+.perziura,.prof-fon,.kortele>div,.iss-sek,.kt-kvietimas,.kt-uzd,.bh-pamokos .pam,#busenaInfo,.pr-lap,.iss-uz,.mk-t,.mk-a,.mk-uzd,.mk-rez,.mk-cli{
+  background:var(--card)!important;border:1px solid var(--line)!important;box-shadow:inset 0 1px 0 var(--blyksnis),var(--seselis-minkstas)!important;
+  backdrop-filter:var(--stiklas-blur);-webkit-backdrop-filter:var(--stiklas-blur);border-radius:var(--spind)!important;color:var(--text)}
+
+/* viršutinė juosta - plaukiojantis stiklas */
+#galva{margin:10px 12px 0;min-height:58px;padding:0 6px;align-items:center}
+#galva .logo{background:transparent;color:var(--text);padding:0 12px;border-radius:14px!important}
+#galva .logo b{font:750 19px/1 var(--font)}
+#galva .v-zyme{background:var(--card-hi);color:var(--muted);font:600 11px var(--mono);border-radius:999px!important;padding:3px 8px}
+#galva .nav{gap:2px;padding:4px;margin:0 6px;border-radius:999px!important;background:var(--blyski)}
+#galva .nav button{min-height:40px;padding:0 14px;border:0!important;border-radius:999px!important;font:550 14px var(--font);color:var(--text)}
+#galva .nav button:hover{background:var(--card-hi)}
+#galva .nav button.akt{background:var(--pasirinkta);color:var(--text);font-weight:650;box-shadow:var(--seselis-mazas)}
+#galva .nav .taskelis{border-radius:50%!important;background:var(--geltona)}
+#galva .zaidejas{border:0!important;padding:0 8px}
+#galva .avataras{border:1px solid var(--line);border-radius:12px!important;overflow:hidden}
+.zd-txt{font:13px/1.3 var(--font)}
+.zd-txt b{font-weight:650}
+.xp-deze{border-radius:999px!important;background:var(--cta);color:var(--cta-tekstas);font:650 14px var(--mono);box-shadow:var(--cta-seselis)}
+.xp-deze .juosta{border-radius:999px!important;left:10px;right:10px;bottom:5px;height:3px;background:var(--xp-juosta)}
+.xp-deze .juosta i{background:var(--cta-tekstas);border-radius:999px!important}
+
+/* apatinė juosta */
+#apacia{margin:0 12px 10px;min-height:46px;color:var(--text);font:13px var(--font)}
+#apacia .busena,.ap-kita{color:var(--text)}
+#apacia .taskas{border-radius:50%!important}
+#apacia .busena.gerai .taskas{background:var(--zydra);box-shadow:0 0 10px var(--zydra)}
+#apacia .busena button{color:var(--accent);font:650 12.5px var(--font)}
+#apacia .nustat button{border:1px solid var(--line);border-radius:999px!important;color:var(--text);font:12.5px var(--font);padding:4px 11px;background:var(--blyski)}
+#apacia .nustat button:hover,#apacia .nustat button.ij{border-color:var(--geltona);color:var(--text);background:var(--accent-soft)}
+.ap-kita:hover{color:var(--accent)}
+.ap-kom::after{content:""}
+#busenaInfo{bottom:66px}
+
+/* pamoka: lapas + žingsnio skydelis */
+.vidus:has(> .bh-du){padding:12px}
+.bh-du{gap:12px;min-height:calc(100% - 0px)}
+.bh-lapas{color:var(--text)!important}
+.bh-fonas-nr{color:var(--blyski);opacity:.6}
+.bh-zyme{color:var(--muted);font:500 13px var(--font)}
+.bh-h1{font:750 44px/1.04 var(--font)}
+.bh-svg text{fill:var(--text)}
+.bh-svg .bh-ki text,.bh-svg .bh-lt,.bh-svg .bh-lapo text{fill:var(--juoda)}
+.bh-bn{font:700 20px var(--font)}
+.bh-bl{font:12px var(--font)}
+.bh-svg .bh-lin{stroke:var(--line-stipri)}
+.bh-svg .bh-tsk{fill:var(--line-stipri)}
+.bh-svg .bh-bal{fill:var(--card);stroke:var(--line-stipri);stroke-width:1.5}
+.bh-svg .bh-b.atl .bh-bal{fill:var(--zydra);stroke:var(--zydra)}
+.bh-svg .bh-b.dab .bh-bal{fill:var(--geltona);stroke:var(--geltona)}
+.bh-svg .bh-b .bh-bn{fill:var(--text)}
+.bh-svg .bh-b.atl:not(.dab) .bh-bn,.bh-svg .bh-b.dab .bh-bn{fill:var(--juoda)}
+.bh-svg .bh-b.atl:not(.dab) path.bh-varn{stroke:var(--juoda)}
+.bh-b:focus-visible .bh-bal{stroke:var(--geltona)!important;stroke-width:4}
+.bh-ant{font:650 13px var(--font);color:var(--muted)}
+.komandos{background:var(--cmd);border-radius:16px!important;border:1px solid var(--line);font:14px/1.5 var(--mono)}
+.komandos .ant span{font:12px var(--font);color:var(--pilka-31)}
+.kl .iv{color:var(--geltona)}
+.bh-lapas .tikslas{border:1px solid var(--line);border-radius:14px!important;background:var(--card-hi);color:var(--text);font:13px var(--font)}
+.bh-lapas .tikslas b{color:var(--text);font:650 14px var(--font)}
+.bh-skydas{overflow:hidden}
+.bh-geltona{background:transparent;color:var(--text);border-bottom:1px solid var(--line)}
+.bh-geltona h2{color:var(--text);font:750 30px/1.1 var(--font)}
+.bh-geltona p,.bh-geltona .kodel{color:var(--muted)}
+.bh-poz{font:600 13px var(--font);color:var(--muted)}
+.bh-burb{background:var(--geltona);color:var(--cta-tekstas);font:750 20px var(--font)}
+.bh-kom{background:var(--cmd);color:var(--geltona);border-radius:10px!important;font:600 14px var(--mono)}
+.bh-veiksmai{gap:10px;padding:14px 16px;border-bottom:1px solid var(--line)}
+.bh-tikr{min-height:54px;border:0!important;border-radius:999px!important;background:var(--cta);color:var(--cta-tekstas);font:700 17px var(--font);box-shadow:var(--cta-blyksnis),var(--cta-seselis)}
+.bh-tikr:hover{background:var(--cta);filter:brightness(1.06)}
+.bh-uz{min-height:54px;border:1px solid var(--line)!important;border-radius:999px!important;background:var(--blyski);color:var(--text);font:600 15px var(--font)}
+.bh-uz small{font:12px var(--font)}
+.bh-antr{gap:8px;padding:10px 16px;border-bottom:1px solid var(--line)}
+.bh-antr button{min-height:40px;border:1px solid var(--line)!important;border-radius:999px!important;background:var(--blyski);font:550 13.5px var(--font)}
+.bh-robis{border-bottom:1px solid var(--line)}
+.stebiu button,.stebiu{font:12.5px var(--font)}
+#uzuominos .uzuomina,#atsakas .atsakas{border-bottom:1px solid var(--line)}
+.uzuomina b{font:650 12.5px var(--font)}
+.atsakas.gerai,:root[data-theme="light"] .atsakas.gerai,:root[data-theme="dark"] .atsakas.gerai{background:var(--gerai-fonas)}
+.atsakas.blogai,:root[data-theme="light"] .atsakas.blogai,:root[data-theme="dark"] .atsakas.blogai{background:var(--blogai-fonas)}
+.atsakas.gerai b,:root[data-theme="dark"] .atsakas.gerai b{color:var(--ok)}
+.bh-tabs{gap:6px;padding:12px 16px;border-top:1px solid var(--line);min-height:0}
+.bh-tabs button{border:1px solid var(--line)!important;border-radius:16px!important;background:var(--blyski)}
+.bh-tabs button b{font:700 22px/1 var(--font)}
+.bh-tabs button small{font:11.5px var(--font)}
+.bh-tabs button.dab,:root[data-theme="dark"] .bh-tabs button.dab{background:var(--geltona);color:var(--cta-tekstas);border-color:var(--geltona)!important}
+.bh-tabs button.atl b{color:var(--ok)}
+.bh-skydas .kart-juosta{border-bottom:1px solid var(--line)}
+.bh-skydas .kart-juosta b{font:650 14px var(--font)}
+.bh-skydas .kart-juosta small{font:12px var(--font)}
+.bh-visos{border-top:0;padding:18px 12px 40px}
+.bh-pamokos{gap:12px}
+.bh-pamokos .pam .nr{font:750 28px/1 var(--font)}
+.bh-pamokos .pam b{font:650 14.5px/1.25 var(--font)}
+.bh-pamokos .pam small{font:12px var(--font)}
+.bh-pamokos .pam.akt{background:var(--accent-soft)!important;border-color:var(--geltona)!important}
+.bh-pamokos .pam.akt small{color:var(--muted)}
+.bh-pamokos .pam.baigta,:root[data-theme="dark"] .bh-pamokos .pam.baigta{color:var(--text)}
+.bh-pamokos .pam.baigta .nr{color:var(--ok)}
+.bh-pamokos .pam.baigta small{color:var(--muted)}
+@media (max-width:980px){.bh-lapas{border-top:1px solid var(--line)}.bh-h1{font-size:34px}.bh-geltona h2{font-size:26px}}
+
+/* bendri komponentai */
+.btn{border:1px solid var(--line);border-radius:999px!important;background:var(--blyski);color:var(--text);font:600 14px var(--font);padding:9px 18px}
+.btn:hover{background:var(--card-hi);border-color:var(--line-stipri)}
+.btn.pagr,.btn.zalias,.mk-mygt.pagr{background:var(--cta)!important;border-color:transparent;color:var(--cta-tekstas)!important;box-shadow:var(--cta-blyksnis),var(--cta-seselis)}
+.btn.pagr:hover,.btn.zalias:hover{background:var(--cta);filter:brightness(1.06)}
+.ant1{font:750 42px/1.05 var(--font)}
+h2{font:650 14px var(--font);color:var(--muted)}
+.zyme,.zyme.t,.zyme:first-child,.cip,.zenklelis{border:1px solid var(--line);border-radius:999px!important;background:var(--blyski);font:600 11.5px var(--font)}
+.juosta{border-radius:999px!important;overflow:hidden}
+.juosta i{background:var(--geltona);border-radius:999px!important}
+.skirt{border-bottom:0;gap:4px;padding:4px;border-radius:999px!important;background:var(--blyski);display:inline-flex;flex-wrap:wrap}
+.skirt button{height:38px;border:0!important;border-radius:999px!important;margin:0;background:transparent;font:550 13.5px var(--font)}
+.skirt button.akt{background:var(--pasirinkta);color:var(--text);box-shadow:var(--seselis-mazas)}
+.nust-gr h3,.lyg-k h3{font:650 14px var(--font);color:var(--text)}
+.nust-eil{border-top:1px solid var(--line)}
+.statai b,.statai4 b{font:750 28px var(--font)}
+.statai small,.statai4 small{font:12px var(--font)}
+.jung{border-radius:999px!important;border:1px solid var(--line);background:var(--blyski)}
+.jung::after{border-radius:50%!important;border:0;box-shadow:var(--jung-seselis)}
+.jung[aria-pressed="true"]{background:var(--geltona)}
+.pasir{border:1px solid var(--line);border-radius:999px!important;background:var(--blyski);padding:3px;gap:2px}
+.pasir button{border-radius:999px!important;font:550 13px var(--font);padding:7px 13px}
+.pasir button[aria-pressed="true"],.pr-filtr button[aria-pressed="true"],.kur-m button[aria-pressed="true"]{background:var(--pasirinkta);color:var(--text);box-shadow:var(--seselis-mazas)}
+.pr-filtr button{border:1px solid var(--line);border-radius:999px!important;background:var(--blyski);font:550 13px var(--font)}
+.variantai button,.rinktis button,.pr-ats,.mi-ats{border:1px solid var(--line)!important;border-radius:14px!important;background:var(--blyski)!important;color:var(--text);font-family:var(--font)}
+.variantai button:hover:not(:disabled){background:var(--card-hi)!important;border-color:var(--line-stipri)!important}
+.variantai button.teis,:root[data-theme="dark"] .variantai button.teis{background:var(--gerai-fonas)!important;border-color:var(--ok)!important}
+.variantai button.neteis,:root[data-theme="dark"] .variantai button.neteis{background:var(--blogai-fonas)!important;border-color:var(--err)!important}
+.rinktis button[aria-pressed="true"],.daiktas.uzs,.pers.pas{background:var(--accent-soft)!important;border-color:var(--geltona)!important}
+.lyg-k.dabar{border-color:var(--geltona)!important;border-width:2px!important}
+.lyg-k .cia,.daiktas .naujas,.xp-zyme,.u-nauja{background:var(--geltona);color:var(--cta-tekstas);border:0;border-radius:999px!important;font:650 11.5px var(--font)}
+.lyg-k.pasiekta .nr{background:var(--zydra);color:var(--juoda);border-color:var(--zydra)}
+input,select,textarea{border-radius:12px!important}
+#langelis input[type=text],#langelis input[type=password],#langelis textarea,.egz-lauk select,.mk-paieska input{border:1px solid var(--line);background:var(--blyski);color:var(--text)}
+#langelis,#atlygis{background:var(--juoda-a55);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+#langelis .lang,#atlygis .lang{background:var(--card);border:1px solid var(--line);border-radius:26px!important;box-shadow:inset 0 1px 0 var(--blyksnis),var(--lango-seselis);backdrop-filter:blur(40px) saturate(170%);-webkit-backdrop-filter:blur(40px) saturate(170%)}
+#langelis .lang,#atlygis .lang{background:var(--lango-fonas)}
+#langelis h2,#atlygis h2{font:750 26px/1.15 var(--font);color:var(--text)}
+#langelis label{font:600 13px var(--font)}
+#atlygis .apsk{box-shadow:0 0 0 6px var(--line)}
+.pranesimas{background:var(--card);color:var(--text);border:1px solid var(--line);border-left:1px solid var(--line);border-radius:16px!important;font:14px var(--font);box-shadow:var(--seselis-minkstas);backdrop-filter:var(--stiklas-blur);-webkit-backdrop-filter:var(--stiklas-blur)}
+.skrenda{color:var(--geltona);font:750 28px var(--font)}
+#gidas .burbulas{background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:20px!important;box-shadow:var(--seselis-minkstas);backdrop-filter:blur(30px);-webkit-backdrop-filter:blur(30px)}
+#gidas .burbulas{background:var(--burbulo-fonas)}
+#gidas .g-mygt .g-toliau{background:var(--cta);color:var(--cta-tekstas);border-radius:999px!important;font:650 13px var(--font)}
+#gidas .g-x{background:var(--blyski);color:var(--text);border:1px solid var(--line);border-radius:50%!important}
+#gidoZiedas{border-color:var(--geltona);border-radius:18px!important}
+#gidoRodykle{color:var(--geltona)}
+.kodel{border-left:3px solid var(--geltona)}
+.kodel b{font:650 12px var(--font)}
+.tikslas,.uzuomina,.atsakas{border:1px solid var(--line);border-radius:16px!important}
+.pr-fmt,.pr-ok,.pr-kom code,.mi-kom code,.kortele code{border-radius:8px!important}
+.pr-fmt{background:var(--cmd);color:var(--popierius);font:600 11.5px var(--mono)}
+.pr-fmt.a3{background:var(--geltona);color:var(--cta-tekstas)}
+.pr-ok{background:var(--zydra);color:var(--juoda)}
+.pr-kom code,.mi-kom code,.kortele code{background:var(--cmd);color:var(--geltona);font:600 12.5px var(--mono)}
+.kortele .pr{background:var(--accent-soft);border-radius:var(--spind)!important}
+.kortele .pr b,.kortele .pr p{color:var(--text)}
+.kortele .pr b{font:700 36px var(--mono)}
+.kart-diena h3{font:700 20px/1.3 var(--font)}
+.egz-laikas{border:1px solid var(--line);border-radius:18px!important;background:var(--cmd);color:var(--geltona);font:600 36px/1 var(--mono)}
+.egz-zyme{background:var(--geltona);color:var(--cta-tekstas);border:0;border-radius:999px!important;box-shadow:var(--cta-seselis)}
+.egz-rez h1,.korta-ant h1,.pabaiga h1{font:750 36px/1.1 var(--font)}
+.egz-ist span{border:1px solid var(--line);border-radius:10px!important}
+.tikslo-pav{border-radius:16px!important}
+.pers{border:1px solid var(--line);border-radius:18px!important}
+.pers small{font:11.5px var(--font)}
+.lent-palyg th,.lent-palyg td{border-bottom:1px solid var(--line)}
+.taskai i{border-radius:999px!important}
+.taskai i.atl{background:var(--zydra)}
+.taskai i.dab{background:var(--geltona)}
+.bh-leg text{font:12px var(--font)}
+.mk-sk button[aria-selected="true"]{background:var(--pasirinkta)!important;color:var(--text)!important}
+.mk-t b,.mk-a h3,.mk-uzd b,.mk-rez h3{font-family:var(--font)}
+.mk-t,.mk-a,.mk-uzd,.mk-rez,.mk-cli,.mk-mygt,.mk-sk button,.mk-paieska input,.mk-tren select{border-width:1px!important;border-radius:14px!important}
+/* užsklanda */
+#uzsklanda{background:var(--bg) var(--fonas);color:var(--text)}
+#uzsklanda h1{color:var(--text);-webkit-text-fill-color:var(--text);font:750 64px/1 var(--font)}
+#uzsklanda p{color:var(--muted);font:14px var(--font)}
+#uzsklanda small{color:var(--muted);font:12.5px var(--font)}
+/* mini */
+body.mini-rez #mini{background:transparent}
+.mi-v .t b{font:650 14px var(--font)}
+.mi-v .t small{font:12px var(--font)}
+.mi-v button{border:1px solid var(--line);border-radius:12px!important;background:var(--blyski)}
+.mi-tikslas{background:var(--accent-soft);color:var(--text);border:1px solid var(--geltona);border-radius:14px!important}
+/* personažai, spinta, profilis */
+.av-mini{border:1px solid var(--line);border-radius:12px!important}
+.daiktai.pers4{gap:12px;border:0}
+.daiktai.pers4 .daiktas.pers-k{border:1px solid var(--line)!important;border-radius:var(--spind)!important;overflow:hidden}
+.pers-k .mini{border-bottom:1px solid var(--line)}
+.pers-k .nr{font:600 12px var(--mono)}
+.pers-k>b{font:700 18px/1.1 var(--font)}
+.pers-k .forma{font:12px var(--font)}
+.daiktai.pers4 .daiktas.pers-k.uzs{background:var(--accent-soft)!important;border-color:var(--geltona)!important}
+.daiktai.pers4 .daiktas.pers-k.uzs :is(b,.forma,.bus,.bus .ok){color:var(--text)}
+.daiktas .mini,.perziura{border-radius:16px!important}
+.prof-fon .prof-lyg{background:var(--geltona);color:var(--cta-tekstas);border:0;border-radius:999px!important}
+.prof-vardas{background:transparent;color:var(--text);font:750 24px var(--font)}
+.prof-savininkas{background:transparent;color:var(--muted);font:13.5px var(--font);border-radius:0!important}
+/* iššūkiai */
+.beta{border-radius:999px!important;font:650 10.5px var(--font)}
+.iss-sek{overflow:hidden}
+.iss-ant{background:var(--accent-soft);color:var(--text);border-bottom:1px solid var(--line)}
+.iss-ant h2{font:700 20px/1.1 var(--font);color:var(--text)}
+.iss-ant p{color:var(--muted)}
+.iss-k{border-color:var(--line)!important}
+.iss-mini{border-bottom:1px solid var(--line)}
+.iss-k b{font:650 15px/1.2 var(--font)}
+.iss-k small{font:12px var(--font)}
+.iss-laikr{border:1px solid var(--line);border-radius:16px!important;overflow:hidden;background:var(--card-hi)}
+.iss-laikr div{border-right:1px solid var(--line)}
+.iss-laikr small{font:12px var(--font);color:var(--muted)}
+.iss-laikr b{font:650 22px/1.1 var(--mono);color:var(--text)}
+.iss-naujas{color:var(--text)}
+.iss-uz summary{font:600 13px var(--font)}
+/* kontrolinis testas */
+.kt-zyme{border-radius:999px!important;font:650 11px var(--font)}
+.kt-zyme.kt-moki{background:var(--zydra);border-color:var(--zydra);color:var(--juoda)}
+.kt-zyme.kt-pakartok{background:var(--accent-soft);border-color:var(--geltona);color:var(--text)}
+.kt-kvietimas b{font:650 15px/1.3 var(--font)}
+.kt-pam{font:12.5px var(--font)}
+.kt-uzd-brez{border-radius:14px!important}
+@media (prefers-reduced-transparency:reduce){
+  #galva,#apacia,.bh-skydas,.bh-lapas,.nust-gr,.kart-diena,.pr-k,.lyg-k,.daiktas,.bh-pamokos .pam,#langelis .lang{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+}
+/* „Kas naujo“ langas (1.6) */
+.kn-langas{width:560px}
+.kn-virsus{display:flex;align-items:center;gap:10px}
+.kn-zyme{padding:5px 12px;border-radius:999px!important;background:var(--cta);color:var(--cta-tekstas);font:650 12.5px var(--font);box-shadow:var(--cta-seselis)}
+.kn-x{margin-left:auto;width:40px;height:40px;border:1px solid var(--line);border-radius:50%!important;background:var(--blyski);color:var(--text);font:600 15px var(--font);cursor:pointer}
+.kn-x:hover{background:var(--card-hi)}
+#langelis h2.kn-ant{margin:16px 0 6px;font:750 28px/1.15 var(--font)}
+.kn-apr{margin:0 0 12px;color:var(--muted);font-size:15px;line-height:1.5}
+.kn-sar{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:8px}
+.kn-sar li{position:relative;padding:11px 14px 11px 40px;border:1px solid var(--line);border-radius:14px!important;background:var(--blyski);font-size:14.5px;line-height:1.45}
+.kn-sar li::before{content:"";position:absolute;left:15px;top:17px;width:10px;height:10px;border-radius:50%!important;background:var(--geltona);box-shadow:0 0 0 4px var(--accent-soft)}
+.kn-veiksmai{margin-top:18px}
+@media (max-height:800px), (max-width:640px){
+  #veiksmai.bh-veiksmai{margin:0;padding:12px 16px;background:var(--lango-fonas);box-shadow:none;border-radius:0!important}
+}
+/* brėžiniai (iššūkiai, kontrolinio užduotys) - ant šviesaus lapo, kaip popieriuje */
+.iss-brez{background:var(--popierius);border-radius:18px!important;padding:12px;color:var(--juoda)}
+.iss-lapas .bh-h1,.iss-lapas .bh-zyme{position:relative}
