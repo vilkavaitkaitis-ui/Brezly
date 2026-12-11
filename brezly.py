@@ -37,6 +37,10 @@ import vertimas                 # noqa: E402
 from vertimas import tr         # noqa: E402
 import praktika                 # noqa: E402
 import issukiai                 # noqa: E402
+import ai_tiekejai              # noqa: E402
+import brezinio_santrauka       # noqa: E402
+import destytojo_akis           # noqa: E402
+import korepetitorius           # noqa: E402
 
 
 
@@ -1193,6 +1197,95 @@ def k_nuotrauka(_):
     return {"ok": True, "kelias": kelias}
 
 
+# ================================================================== AI korepetitorius (2.0)
+# AI užklausa vyksta lygiagrečiai (ne AutoCAD gijoje): brėžinio santrauką sąsaja pirma gauna per /api/kor_kontekstas,
+# tada siunčia ją kartu su klausimu į /api/kor_klausti. Raktas - tik Dokumentai\Brezly\ai.json, į žurnalą nepatenka.
+def _imituota_santrauka():
+    """Kūrėjo imitacijos režimui (be AutoCAD): A3 lapas be kairės kampinio įrašo linijos."""
+    lapas = {"vardas": "PD4", "popierius": "ISO_full_bleed_A3_(420.00_x_297.00_MM)", "objektai": 42, "turinys": 41,
+             "tipai": {"AcDbLine": 20, "AcDbText": 14, "AcDbRotatedDimension": 6, "AcDbViewBorder": 3, "AcDbViewport": 1},
+             "sluoksniai": {"REMELIS": 8, "TEKSTAS": 14, "MATMENYS": 6}, "kunai": 0, "vaizdai": 3, "apskritimai": 0,
+             "asiu_linijos": 0, "staciakampiai": [{"min": [0, 0], "max": [420, 297]}, {"min": [20, 10], "max": [410, 287]}],
+             "vertikalios": [[310, 10, 50]], "horizontalios": [], "blokai": [],
+             "tekstai": [{"tekstas": t, "stilius": "ISO", "aukstis": 3.5, "vieta": [v, 15]} for t, v in
+                         (("Studentas", 265), ("Vadovas", 265), ("Mastelis", 395), ("A-A (1.00)", 120))],
+             "matmenys": [{"reiksme": v, "perrasyta": "", "sluoksnis": "MATMENYS"} for v in (77, 50, 55, 20, 18, 60)]}
+    return {"failas": "IG_PD4_Trimatis_modelis.dwg", "issaugotas": True, "turi_kelia": True, "vienetai": 4,
+            "model": {"objektai": 1, "tipai": {"AcDb3dSolid": 1}, "sluoksniai": {"0": 1}, "kunai": 1, "vaizdai": 0,
+                      "apskritimai": 0, "asiu_linijos": 0, "tekstai": [], "matmenys": [], "staciakampiai": [],
+                      "vertikalios": [], "horizontalios": [], "blokai": []},
+            "lapai": [lapas], "sluoksniai": [{"vardas": v, "linijos_tipas": "Continuous"} for v in ("0", "REMELIS", "TEKSTAS", "MATMENYS")],
+            "tekstu_stiliai": [{"vardas": "ISO", "sriftas": "isocpeur.ttf"}], "sutrumpinta": False}
+
+
+def _santrauka():
+    """Atidaryto brėžinio santrauka arba None (AutoCAD neprijungtas / brėžinio nėra)."""
+    if KUREJAS["imitacija"]:
+        return _imituota_santrauka()
+    with contextlib.redirect_stdout(io.StringIO()):
+        b = P.braizytojas(paleisti=False, brezinys=False, bandymu=4)
+    if not P.A.kartoti(lambda: b.acad.Documents.Count, bandymu=2):
+        return None
+    doc = P.A.kartoti(lambda: b.acad.ActiveDocument, bandymu=4)
+    return brezinio_santrauka.surinkti(doc)
+
+
+def kor_nustatymai(duom):
+    duom = duom or {}
+    pakeitimai = {k: duom[k] for k in ("tiekejas", "raktas", "modelis", "rezimas") if k in duom}
+    n = korepetitorius.issaugoti(DUOM, **pakeitimai) if pakeitimai else korepetitorius.nustatymai(DUOM)
+    return {"ok": True, **korepetitorius.viesi(n)}
+
+
+def kor_tikrinti_rakta(duom):
+    vertimas.nustatyti((duom or {}).get("kalba") or vertimas.kalba())
+    n = korepetitorius.nustatymai(DUOM)
+    e = ai_tiekejai.patikrinti_rakta(n["tiekejas"], n["raktai"].get(n["tiekejas"], ""))
+    return {"ok": e is None, "klaida": e.pranesimas if e else "", "kodas": e.kodas if e else ""}
+
+
+def kor_kontekstas(duom):
+    vertimas.nustatyti((duom or {}).get("kalba") or vertimas.kalba())
+    try:
+        s = _santrauka()
+    except Exception as e:
+        return {"ok": True, "prisijungta": False, "santrauka": None, "pastabos": [], "klaida": str(e)[:200]}
+    if s is None:
+        return {"ok": True, "prisijungta": True, "santrauka": None, "pastabos": []}
+    return {"ok": True, "prisijungta": True, "santrauka": s, "pastabos": destytojo_akis.patikrinti(s)}
+
+
+def akis(duom):
+    """„Dėstytojo akis“: tik taisyklės, be AI ir be interneto."""
+    r = kor_kontekstas(duom)
+    if r.get("santrauka") is None:
+        r["pastabos"] = [{"lygis": "klaida", "tekstas": tr("Nematau brėžinio.", "I can't see a drawing."),
+                          "kaip": tr("Atidaryk AutoCAD ir savo darbo failą, tada spausk „Patikrink“.",
+                                     "Open AutoCAD and your assignment file, then press „Check“.")}]
+    return r
+
+
+def kor_klausti(duom):
+    duom = duom or {}
+    kalba = vertimas.nustatyti(duom.get("kalba") or vertimas.kalba())
+    kont = duom.get("kontekstas")
+    if kont is not None and not isinstance(kont, dict):
+        kont = None
+    try:
+        rez = korepetitorius.klausti(DUOM, duom.get("tekstas", ""), rezimas=duom.get("rezimas"), kontekstas=kont,
+                                     priedas=duom.get("priedas"), kalba=kalba)
+    except ai_tiekejai.AIKlaida as e:
+        if e.techninis:
+            rasyti_zurnala(f"AI ({e.kodas}): {e.techninis[:300]}")
+        return {"ok": False, "kodas": e.kodas, "klaida": e.pranesimas}
+    return {"ok": True, **rez}
+
+
+def kor_isvalyti(_):
+    korepetitorius.isvalyti()
+    return {"ok": True}
+
+
 # ================================================================== serveris
 def _su_zurnalu(f):
     def apvalkas(duom):
@@ -1208,20 +1301,27 @@ def _su_zurnalu(f):
 class BrezlyTvarkykle(P.Tvarkykle):
     HTML = "brezly.html"
     IKONA = "brezly.ico"
-    FAILAI = ("brezly.css", "brezly.js", "sasaja_en.json", "mokymas.js", "zinynas.json")
+    FAILAI = ("brezly.css", "brezly.js", "sasaja_en.json", "mokymas.js", "zinynas.json", "korepetitorius.js")
     # Be AutoCAD - atsakoma iškart, net kai AutoCAD užimtas (kitos užklausos eina per AutoCAD eilę)
     GREITI = frozenset({
         "/api/info", "/api/ping", "/api/progresas", "/api/testas", "/api/testas_galioja", "/api/testas_uzrakinti",
         "/api/ivykiai", "/api/ataskaita", "/api/duomenys", "/api/js_klaida", "/api/progresas_eksportuoti",
         "/api/progresas_importuoti", "/api/destytojo_ataskaita", "/api/atnaujinimai", "/api/aplinka",
-        "/api/langas", "/api/praktika_aplankas", "/api/paleisti_autocad", "/api/mirkteleti", "/api/issukis_baigti"})
-    LYGIAGRETUS = frozenset({"/api/ping", "/api/ivykiai", "/api/atnaujinimai", "/api/js_klaida"})
+        "/api/langas", "/api/praktika_aplankas", "/api/paleisti_autocad", "/api/mirkteleti", "/api/issukis_baigti",
+        "/api/kor_nustatymai", "/api/kor_isvalyti"})
+    # AI užklausos ilgos (iki ~1 min.) ir be AutoCAD - savo gijose, kad nieko neužlaikytų
+    LYGIAGRETUS = frozenset({"/api/ping", "/api/ivykiai", "/api/atnaujinimai", "/api/js_klaida",
+                             "/api/kor_klausti", "/api/kor_tikrinti_rakta"})
 
     def nelaukti(self, kelias, duom):
         if kelias == "/api/tikrinti" and duom.get("tyliai"):
             return LAUKIA               # automatinis tikrinimas neužsistovi eilėje
         if kelias == "/api/zingsnio_pradzia":
             return {"ok": True}         # įsiminsim per pirmą tikrinimą
+        if kelias in ("/api/kor_kontekstas", "/api/akis"):     # AI pokalbis nelaukia užimto AutoCAD
+            return {"ok": True, "prisijungta": True, "uzimtas": True, "santrauka": None, "pastabos": [
+                {"lygis": "klaida", "tekstas": tr("AutoCAD užimtas - užbaik komandą (Esc) ir bandyk dar kartą.",
+                                                  "AutoCAD is busy - finish the command (Esc) and try again."), "kaip": ""}]}
         return super().nelaukti(kelias, duom)
 
     def do_GET(self):
@@ -1249,6 +1349,9 @@ class BrezlyTvarkykle(P.Tvarkykle):
         "/api/testas_uzrakinti": testas_uzrakinti, "/api/issukis_pradeti": issukis_pradeti,
         "/api/issukis_tikrinti": issukis_tikrinti, "/api/issukis_baigti": issukis_baigti,
         "/api/kt_uzduotis_pradeti": kt_uzduotis_pradeti, "/api/kt_uzduotis_tikrinti": kt_uzduotis_tikrinti,
+        "/api/kor_nustatymai": kor_nustatymai, "/api/kor_tikrinti_rakta": kor_tikrinti_rakta,
+        "/api/kor_kontekstas": kor_kontekstas, "/api/akis": akis, "/api/kor_klausti": kor_klausti,
+        "/api/kor_isvalyti": kor_isvalyti,
         **{f"/api/k_{f.__name__[2:]}": _kurejui(f) for f in (k_busena, k_imitacija, k_funkcijos, k_zurnalas,
                                                            k_acad, k_slaptazodis, k_nuotrauka)},
     }.items()}

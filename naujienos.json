@@ -2,6 +2,33 @@
  "_aprasas": "Brėžly versijų naujienos, naujausia viršuje. Iš čia: langas „Kas naujo“ programoje, AutoCAD priedo versija (irankiai/generuoti.py) ir GitHub Release aprašas, kai paleidžiant surinkimą laukelis „Kas naujo“ paliktas tuščias. Prieš išleidžiant naują versiją - įrašyk ją čia.",
  "versijos": [
   {
+   "versija": "2.0",
+   "pavadinimas": "AI korepetitorius",
+   "aprasas": "Brėžly tapo AI programa: mokaisi AutoCAD pokalbyje su AI, kuris mato tavo brėžinį, duoda užduotis ir patikrina, ką nubraižei.",
+   "punktai": [
+    "Pamokų, praktikos užduočių, lygių ir spintos nebėra - mokaisi tiesiai su AI korepetitoriumi.",
+    "Pasirink temą - nuo pirmų žingsnių iki brėžinio iš 3D modelio. AI paaiškina esmę ir duoda mažą užduotį AutoCAD'e.",
+    "Nubraižei? Spausk „Nubraižiau – patikrink“ arba Ctrl+Alt+T AutoCAD'e - AI pažiūri į brėžinį ir pasako, kas gerai ir ką taisyti.",
+    "Trys režimai: Mokytis (AI veda temą), Greita pagalba (komanda ir kur spausti) ir Atsiskaitymas (patikra prieš pateikiant).",
+    "Įkelk užduoties PDF ar nuotrauką - gausi planą žingsniais: formatas, vaizdai, masteliai, nuo ko pradėti.",
+    "„Dėstytojo akis“ patikrina brėžinį be interneto: rėmelis, kampinis įrašas (ir jo kairė linija), šriftas, sluoksniai, matmenys, 3D modelis ir vaizdai lape.",
+    "Brėžly lieka nemokamas: AI veikia su tavo paties nemokamu Google Gemini ar Groq raktu, kuris lieka tik tavo kompiuteryje."
+   ],
+   "en": {
+    "pavadinimas": "AI tutor",
+    "aprasas": "Brėžly is now an AI app: you learn AutoCAD by chatting with an AI that sees your drawing, gives you tasks and checks what you drew.",
+    "punktai": [
+     "Lessons, practice tasks, levels and the wardrobe are gone - you learn directly with the AI tutor.",
+     "Pick a topic - from first steps to a drawing from a 3D model. The AI explains the basics and gives you a small task in AutoCAD.",
+     "Done drawing? Press „I drew it – check it“ or Ctrl+Alt+T in AutoCAD - the AI looks at your drawing and tells you what's right and what to fix.",
+     "Three modes: Learn (the AI leads the topic), Quick help (the command and where to click) and Hand-in check (a review before you submit).",
+     "Upload your task as a PDF or picture - you get a step-by-step plan: sheet size, views, scales, where to start.",
+     "„Tutor's eye“ checks your drawing offline: border, title block (and its left line), font, layers, dimensions, the 3D model and the views on the sheet.",
+     "Brėžly stays free: the AI runs on your own free Google Gemini or Groq key, kept on your computer only."
+    ]
+   }
+  },
+  {
    "versija": "1.6",
    "pavadinimas": "Naujas dizainas ir kontrolinis testas",
    "aprasas": "Brėžly atrodo kitaip: permatomi skydeliai, nauji šriftai ir spalvos. Ir dar keli dalykai, kurių prašėte.",

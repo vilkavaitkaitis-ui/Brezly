@@ -37,27 +37,28 @@
 </svg>
 
 <div id="uzsklanda">
-  <div class="u-pers" id="uPers"></div>
   <h1 role="img" aria-label="Brėžly"><svg class="bh-zenklas" aria-hidden="true"><use href="#bhLogo"/></svg>BRĖŽLY</h1>
   <div class="u-nauja" id="uNauja" hidden></div>
-  <p>Tavo braižymo mokymosi draugas</p>
-  <small>Braižai tu. Aš padedu. ✏️</small>
+  <p>AI korepetitorius AutoCAD'ui</p>
+  <small>Braižai tu. AI paaiškina ir patikrina.</small>
   <div style="position:fixed;bottom:14px;left:0;right:0;text-align:center;font:12px system-ui,sans-serif;color:#64748b">Nepriklausoma programa, nesusijusi su Autodesk, Inc. AutoCAD® yra Autodesk, Inc. prekės ženklas.</div>
 </div>
 
 <header id="galva">
-  <button class="logo" onclick="rodytiPradzia()" aria-label="Brėžly - pamokos"><svg class="bh-zenklas" aria-hidden="true"><use href="#bhLogo"/></svg><b>BRĖŽLY</b><em class="v-zyme" id="verZyme">1.3</em><span class="hidden" id="ver"></span></button>
+  <button class="logo" onclick="rodytiKorepetitoriu()" aria-label="Brėžly - korepetitorius"><svg class="bh-zenklas" aria-hidden="true"><use href="#bhLogo"/></svg><b>BRĖŽLY</b><em class="v-zyme" id="verZyme">1.3</em><span class="hidden" id="ver"></span></button>
+  <!-- 2.0: kurso rodiniai paslėpti (KURSAS=false brezly.js) - Brėžly dabar AI programa -->
   <nav class="nav" id="nav" aria-label="Meniu">
-    <button data-v="pradzia" onclick="rodytiPradzia()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 10.5 12 4l9 6.5V20H3z"/><path d="M9 20v-6h6v6"/></svg>Pamokos</button>
-    <button data-v="praktika" onclick="rodytiPraktika()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 3h11l5 5v13H4z"/><path d="M15 3v5h5"/><path d="M8 17l3-6 3 4 2-2"/></svg>Praktika<span class="taskelis hidden" id="praktikosTaskelis"></span></button>
-    <button data-v="spinta" onclick="rodytiSpinta()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M8 4 4 7l2 4 2-1v10h8V10l2 1 2-4-4-3c-1 2-2.5 3-4 3S9 6 8 4z"/></svg>Spinta<span class="taskelis hidden" id="naujiTaskelis"></span></button>
-    <button data-v="lygiai" onclick="rodytiLygius()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 20V14M10 20V9M16 20V4M22 20H2"/></svg>Lygiai</button>
-    <button data-v="profilis" onclick="rodytiProfili()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2.5"/><path d="M5.5 16c1-2 5-2 6 0M14 10h4M14 14h3"/></svg>Profilis</button>
-    <button data-v="kartoti" onclick="rodytiKartojima()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="6" width="14" height="14" rx="2"/><path d="M7 2h12a2 2 0 0 1 2 2v12"/></svg>Kartoti</button>
-    <button data-v="zinynas" onclick="rodytiZinyna()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/><path d="M9 7h7M9 11h5"/></svg>Žinynas</button>
+    <button data-v="korepetitorius" onclick="rodytiKorepetitoriu()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/><path d="M8.5 10.5h.01M12 10.5h.01M15.5 10.5h.01" stroke-width="2.6" stroke-linecap="round"/></svg>Korepetitorius</button>
+    <button class="hidden" data-v="pradzia" onclick="rodytiPradzia()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 10.5 12 4l9 6.5V20H3z"/><path d="M9 20v-6h6v6"/></svg>Pamokos</button>
+    <button class="hidden" data-v="praktika" onclick="rodytiPraktika()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 3h11l5 5v13H4z"/><path d="M15 3v5h5"/><path d="M8 17l3-6 3 4 2-2"/></svg>Praktika<span class="taskelis hidden" id="praktikosTaskelis"></span></button>
+    <button class="hidden" data-v="spinta" onclick="rodytiSpinta()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M8 4 4 7l2 4 2-1v10h8V10l2 1 2-4-4-3c-1 2-2.5 3-4 3S9 6 8 4z"/></svg>Spinta<span class="taskelis hidden" id="naujiTaskelis"></span></button>
+    <button class="hidden" data-v="lygiai" onclick="rodytiLygius()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 20V14M10 20V9M16 20V4M22 20H2"/></svg>Lygiai</button>
+    <button class="hidden" data-v="profilis" onclick="rodytiProfili()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2.5"/><path d="M5.5 16c1-2 5-2 6 0M14 10h4M14 14h3"/></svg>Profilis</button>
+    <button class="hidden" data-v="kartoti" onclick="rodytiKartojima()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="6" width="14" height="14" rx="2"/><path d="M7 2h12a2 2 0 0 1 2 2v12"/></svg>Kartoti</button>
+    <button class="hidden" data-v="zinynas" onclick="rodytiZinyna()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/><path d="M9 7h7M9 11h5"/></svg>Žinynas</button>
     <button data-v="nustatymai" onclick="rodytiNustatymus()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Nustatymai</button>
   </nav>
-  <div class="zaidejas" title="Profilis">
+  <div class="zaidejas hidden" title="Profilis">
     <div class="avataras gyvas" id="avataras" title="Atidaryti spintą" onclick="rodytiSpinta()"></div>
     <button class="zd-txt" onclick="rodytiProfili()"><span><span id="robotoVardas">Robis</span> · <b id="lygPav">Naujokas</b></span><small id="lygNr">1 lygis</small><span class="hidden" id="ikiKito"></span></button>
     <button class="xp-deze" onclick="rodytiLygius()" title="Lygiai"><b id="xpTekstas">0 XP</b><span class="juosta"><i id="xpJuosta" style="width:0"></i></span></button>
@@ -68,7 +69,7 @@
 <div id="virsus">
   <button onclick="document.body.classList.toggle('meniu')" aria-label="Meniu">☰</button>
   <svg aria-hidden="true"><use href="#maskotas"/></svg>
-  <div class="v-txt"><b id="vPam">Brėžly</b><small id="vXP">0 XP</small></div>
+  <div class="v-txt"><b id="vPam">Brėžly</b><small id="vXP" class="hidden">0 XP</small></div>
   <span class="v-tsk" id="vTsk" title="AutoCAD ryšys"></span>
   <button onclick="langoRezimas('mini')" title="Mini kortelė (Ctrl+Alt+M)" aria-label="Mini kortelė">▫</button>
   <button onclick="kompaktiskas(false)" title="Didelis langas" aria-label="Didelis langas">⇱</button>
@@ -81,7 +82,7 @@
   <div class="nustat">
     <button id="kompBtn" onclick="kompaktiskas(langoRez()!=='kompaktiskas')" title="Brėžly dešinėje, AutoCAD kairėje - niekas neuždengta">Šalia AutoCAD</button>
     <button onclick="langoRezimas('mini')" title="Maža kortelė virš AutoCAD (Ctrl+Alt+M)">Mini</button>
-    <button id="gidoJungiklis" onclick="Gidas.perjungti()"></button>
+    <button id="gidoJungiklis" class="hidden" onclick="Gidas.perjungti()"></button>
   </div>
   <button class="ap-kita" id="apKita" hidden></button>
 </footer>
@@ -95,6 +96,7 @@
 <div id="gidas" class="hidden"><div class="g-robot gyvas" id="gidoRobotas"></div><div class="burbulas"><div class="g-tekstas"></div><div class="g-mygt"></div></div><button class="g-x" title="Uždaryti" onclick="Gidas.slepti(true)">✕</button></div>
 
 <script src="mokymas.js"></script>
+<script src="korepetitorius.js"></script>
 <script src="brezly.js"></script>
 </body>
 </html>

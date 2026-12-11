@@ -1415,3 +1415,114 @@ body.mini-rez #mini{background:transparent}
 /* brėžiniai (iššūkiai, kontrolinio užduotys) - ant šviesaus lapo, kaip popieriuje */
 .iss-brez{background:var(--popierius);border-radius:18px!important;padding:12px;color:var(--juoda)}
 .iss-lapas .bh-h1,.iss-lapas .bh-zyme{position:relative}
+
+/* =====================================================================
+   2.0 AI KOREPETITORIUS - pokalbis šalia AutoCAD. Tik žetonai, stiklo paviršiai kaip 1.6.
+   ===================================================================== */
+.vidus:has(> .kor){max-width:1180px;padding:18px 24px 24px}
+.kor-galva{display:flex;align-items:flex-start;gap:16px}
+.kor-galva>div{flex:1;min-width:0}
+.kor-galva .po1{margin-bottom:14px}
+.kor-nust-btn{margin-top:6px;border-radius:999px!important;background:var(--blyski)!important}
+.kor-rez{max-width:560px;border-radius:999px!important;background:var(--blyski)!important;border:1px solid var(--line)}
+.kor-rez button{border-radius:999px!important;color:var(--text)}
+.kor-rez button.akt{background:var(--pasirinkta);color:var(--text);box-shadow:var(--seselis-mazas)}
+.kor-tinklas{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:12px;align-items:start}
+.kor-pokalbis,.kor-sonas{background:var(--card);border:1px solid var(--line);box-shadow:inset 0 1px 0 var(--blyksnis),var(--seselis-minkstas);
+  backdrop-filter:var(--stiklas-blur);-webkit-backdrop-filter:var(--stiklas-blur);border-radius:var(--spind)!important;color:var(--text)}
+.kor-pokalbis{display:flex;flex-direction:column;min-height:420px}
+.kor-pokalbis>div{display:flex;flex-direction:column;flex:1;min-height:0}
+.kor-zinutes{flex:1;min-height:280px;max-height:calc(100vh - 410px);overflow:auto;padding:18px 18px 8px;display:flex;flex-direction:column;gap:12px}
+.kor-z{display:flex}
+.kor-man{justify-content:flex-end}
+.kor-burb{max-width:min(640px,88%);padding:11px 15px;border:1px solid var(--line);border-radius:18px!important;background:var(--blyski);font-size:14.5px;line-height:1.55;overflow-wrap:anywhere}
+.kor-man .kor-burb{background:var(--pasirinkta);border-color:var(--line-stipri);border-bottom-right-radius:6px!important;display:flex;flex-direction:column;gap:6px}
+.kor-ai .kor-burb{border-bottom-left-radius:6px!important}
+.kor-burb p{margin:0 0 8px}.kor-burb p:last-child{margin-bottom:0}
+.kor-burb ol,.kor-burb ul{margin:4px 0 8px;padding-left:22px}
+.kor-burb li{margin:3px 0}
+.kor-burb code{font:600 13px var(--mono);background:var(--card-hi);padding:1px 6px;border-radius:6px!important}
+.kor-failas{display:inline-flex;align-items:center;gap:6px;font:600 12.5px var(--font);color:var(--muted)}
+.kor-failas::before{content:"";width:10px;height:12px;border:1.5px solid currentColor;border-radius:2px!important}
+.kor-klaida{display:flex;flex-direction:column;gap:6px;align-items:flex-start;border-color:color-mix(in srgb,var(--err) 55%,transparent);background:var(--blogai-fonas)}
+.kor-galvoja{display:flex;align-items:center;gap:5px;color:var(--muted)}
+.kor-galvoja i{width:7px;height:7px;border-radius:50%!important;background:var(--accent);animation:korTask 1.1s infinite ease-in-out}
+.kor-galvoja i:nth-child(2){animation-delay:.15s}.kor-galvoja i:nth-child(3){animation-delay:.3s}
+.kor-galvoja span{margin-left:6px;font-size:13.5px}
+@keyframes korTask{0%,80%,100%{opacity:.25;transform:translateY(0)}40%{opacity:1;transform:translateY(-3px)}}
+@media (prefers-reduced-motion:reduce){.kor-galvoja i{animation:none;opacity:.7}}
+.kor-tuscia{margin:auto 0;padding:10px 4px}
+.kor-tuscia h2{margin:0 0 12px;font:700 22px/1.2 var(--font)}
+.kor-pradzios{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.kor-pr{display:flex;flex-direction:column;gap:4px;text-align:left;padding:14px 16px;border:1px solid var(--line);border-radius:16px!important;background:var(--blyski);color:var(--text);cursor:pointer;min-height:44px}
+.kor-pr:hover{border-color:var(--geltona);background:var(--accent-soft)}
+.kor-pr b{font:650 15px var(--font)}
+.kor-pr span{color:var(--muted);font-size:13px;line-height:1.4}
+.kor-ivestis{border-top:1px solid var(--line);padding:12px 14px 12px}
+.kor-eil{display:flex;gap:8px;align-items:flex-end}
+.kor-eil textarea{flex:1;min-width:0;min-height:44px;max-height:160px;resize:none;padding:11px 14px;border:1px solid var(--line);border-radius:14px!important;background:var(--pasirinkta);color:var(--text);font:14.5px/1.45 var(--font)}
+.kor-eil textarea:focus{outline:none;border-color:var(--geltona);box-shadow:0 0 0 3px var(--accent-soft)}
+.kor-eil .btn{min-height:44px}
+.kor-eil .btn.pagr{background:var(--cta);border:0;color:var(--cta-tekstas);box-shadow:var(--cta-blyksnis),var(--cta-seselis)}
+.kor-prisegti{cursor:pointer;display:inline-flex;align-items:center}
+.kor-priedas[hidden]{display:none}
+/* 2.0 be pamokų: temų kelias, mokymosi ciklo mygtukai, naujas pokalbis */
+.kor-galva>.kor-galvos-mygt{flex:none;display:flex;gap:8px;align-items:center;margin-top:6px}
+.kor-galvos-mygt .kor-nust-btn{margin-top:0}
+#korNaujas{border-radius:999px!important}
+#korNaujas[hidden]{display:none}
+.kor-tuscia>.kor-tylu{margin:-4px 0 14px}
+.kor-temos{list-style:none;margin:0 0 16px;padding:0;display:flex;flex-wrap:wrap;gap:8px;counter-reset:tema}
+.kor-temos li{counter-increment:tema}
+.kor-tema{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:6px 16px 6px 8px;border:1px solid var(--line);border-radius:999px!important;background:var(--blyski);color:var(--text);font:600 14px var(--font);cursor:pointer}
+.kor-tema::before{content:counter(tema);display:grid;place-items:center;flex:none;width:26px;height:26px;border-radius:50%!important;background:var(--pasirinkta);color:var(--muted);font:600 12px var(--mono)}
+.kor-tema:hover{border-color:var(--geltona);background:var(--accent-soft)}
+.kor-greiti{display:flex;flex-wrap:wrap;gap:8px;margin-top:2px}
+.kor-greiti .btn{border-radius:999px!important;min-height:40px}
+.mi-v .mi-logo{width:30px;height:30px;flex:none}
+.kor-priedas{display:flex;align-items:center;gap:8px;margin-bottom:8px;padding:6px 6px 6px 12px;border:1px dashed var(--line-stipri);border-radius:12px!important;width:max-content;max-width:100%}
+.kor-x{width:32px;height:32px;border:0;border-radius:50%!important;background:var(--card-hi);color:var(--text);cursor:pointer}
+.kor-pastaba{display:block;margin-top:8px;color:var(--muted);font-size:12px}
+.kor-tylu{color:var(--muted);font-size:13px;line-height:1.45}
+/* šoninė: brėžinys ir „Dėstytojo akis“ */
+.kor-sonas{padding:16px 16px 18px;position:sticky;top:0}
+.kor-s-ant{margin:0 0 6px;font:700 17px var(--font)}
+.kor-busena{margin:0 0 6px;font:600 14px var(--mono);color:var(--muted);overflow-wrap:anywhere}
+.kor-busena.yra{color:var(--text)}
+.kor-s-info{display:flex;flex-direction:column;gap:2px;margin:0 0 10px;color:var(--muted);font-size:13px}
+.kor-tikr{width:100%;min-height:44px;margin:4px 0 8px;background:var(--cta)!important;border:0!important;color:var(--cta-tekstas)!important;box-shadow:var(--cta-blyksnis),var(--cta-seselis)}
+.kor-akis{margin-top:12px;border-top:1px solid var(--line);padding-top:12px}
+.kor-akis-sant{margin:0 0 8px;font:650 14px var(--font)}
+.kor-akis ul{list-style:none;margin:0 0 10px;padding:0;display:flex;flex-direction:column;gap:8px}
+.kor-akis li{display:flex;gap:10px;align-items:flex-start;font-size:13.5px;line-height:1.4}
+.kor-akis li b{display:block;font-weight:600}
+.kor-akis li small{display:block;color:var(--muted);margin-top:2px}
+.kor-zyme{flex:none;width:11px;height:11px;margin-top:4px}
+.kor-l-klaida .kor-zyme{background:var(--err)}
+.kor-l-ispejimas .kor-zyme{background:var(--geltona);clip-path:polygon(50% 0,100% 100%,0 100%)}
+.kor-l-patarimas .kor-zyme{background:var(--accent2);border-radius:50%!important}
+.kor-l-gerai .kor-zyme{border:2px solid var(--ok);border-radius:50%!important}
+.kor-akis .btn{width:100%}
+/* rakto vedlys */
+.kor-vedlys{padding:22px 24px}
+.kor-vedlys h2{margin:0 0 6px;font:750 24px/1.2 var(--font)}
+.kor-vedlys>p{margin:0 0 14px;color:var(--muted)}
+.kor-zingsniai{margin:0 0 14px;padding-left:22px;display:flex;flex-direction:column;gap:16px}
+.kor-zingsniai li>b{display:block;margin-bottom:8px;font:650 15px var(--font)}
+.kor-zingsniai small{display:block;margin-top:6px;color:var(--muted);font-size:13px}
+.kor-zingsniai .btn{display:inline-flex;text-decoration:none;color:var(--text)}
+.kor-rakto-eil{display:flex;gap:8px;flex-wrap:wrap}
+.kor-rakto-eil input{flex:1;min-width:200px;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:12px!important;background:var(--pasirinkta);color:var(--text);font:14px var(--mono)}
+.kor-rakto-eil input:focus{outline:none;border-color:var(--geltona);box-shadow:0 0 0 3px var(--accent-soft)}
+#korNust .kor-rakto-eil{width:100%}
+@media (max-width:900px){
+  .kor-tinklas{grid-template-columns:minmax(0,1fr)}
+  .kor-sonas{position:static}
+  .kor-pradzios{grid-template-columns:1fr}
+  .kor-zinutes{max-height:none;min-height:240px}
+  .kor-galva{flex-direction:column;gap:0}
+  .kor-nust-btn{margin:0}
+  .kor-galva>.kor-galvos-mygt{margin:0 0 10px}
+  .vidus:has(> .kor){padding:12px}
+}
+@media (prefers-reduced-transparency:reduce){.kor-pokalbis,.kor-sonas{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}}

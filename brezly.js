@@ -1061,7 +1061,7 @@ const Gidas = {
   ],
 
   /* ---- reakcijos ---- */
-  pradzia(){ this.piestiJungikli(); if(!sg("cadet_turas") && sg("vedlys")) setTimeout(()=>this.pradetiTura(this.PRADZIOS_TURAS,"cadet_turas"),2900); },
+  pradzia(){ this.piestiJungikli(); if(!sg("cadet_turas") && sg("vedlys")) setTimeout(()=>{ if(rodinys!=="pradzia") rodytiPradzia(); this.pradetiTura(this.PRADZIOS_TURAS,"cadet_turas"); },2900); },
   zingsnioPradzia(nr){
     clearTimeout(this.nuobodu);
     if(!sg("cadet_turas_zingsnis")){ setTimeout(()=>this.pradetiTura(this.ZINGSNIO_TURAS,"cadet_turas_zingsnis"),450); return; }
@@ -1240,9 +1240,9 @@ let miniTikrina=false;
 function tekstasIsHtml(h){ const d=document.createElement("div"); d.innerHTML=h||""; return d.textContent.replace(/\s+/g," ").trim(); }
 function miniPiesti(){
   const el=$("#mini"); if(!el) return;
-  const virsus=(t,sub)=>`<div class="mi-v">${avataroMini("","m")}<div class="t"><b>${esc(t)}</b><small>${esc(sub)}</small></div>
+  const virsus=(t,sub)=>`<div class="mi-v"><svg class="bh-zenklas mi-logo" aria-hidden="true"><use href="#bhLogo"/></svg><div class="t"><b>${esc(t)}</b><small>${esc(sub)}</small></div>
     <button onclick="langoRezimas('kompaktiskas')" title="Šalia AutoCAD" aria-label="Šalia AutoCAD">📌</button><button onclick="langoRezimas('iprastas')" title="Didelis langas" aria-label="Didelis langas">⇱</button></div>`;
-  const pastaba=`<div class="mi-pastaba">Ctrl+Alt+T - patikrinti net neišeinant iš AutoCAD · Ctrl+Alt+B - parodyti Brėžly</div>`;
+  const pastaba=`<div class="mi-pastaba">Ctrl+Alt+T AutoCAD'e - „Nubraižiau – patikrink“ · Ctrl+Alt+B - parodyti Brėžly</div>`;
   if(rodinys==="pamoka"&&PAM){
     const nr=S.dabartinis[PAM.id]||0, z=PAM.zingsniai[nr], atl=(S.atlikta[PAM.id]||[]).includes(z.id);
     const kom=(z.komandos||[]).slice(0,4).map(([pr,iv0])=>{const iv=komandosTekstas(pr,iv0);return `<code>${esc(iv)}</code>`;}).join("");
@@ -1270,8 +1270,10 @@ function miniPiesti(){
       ${r?`<div class="mi-ats ${r.teisingai?"gerai":"blogai"}">${r.teisingai?"✓ Puiku! Brėžinys atitinka užduotį.":esc(r.pastabos.join(" "))}</div>`:""}`+pastaba;
     return;
   }
-  el.innerHTML=virsus("Brėžly","Mini kortelė")+`<div class="mi-tikslas">Atidaryk pamoką ar praktikos užduotį - čia matysi dabartinį žingsnį ir mygtuką „Patikrinti“.</div>
-    <div class="mi-veiks"><button class="btn pagr" onclick="langoRezimas('kompaktiskas')">📌 Atidaryti pamokas</button></div>`+pastaba;
+  const pask=Kor.paskutinisAtsakymas(220);
+  el.innerHTML=virsus("Brėžly","AI korepetitorius")+`<div class="mi-tikslas">${pask?esc(pask):"Paklausk korepetitoriaus arba pasirink temą - čia matysi paskutinį jo atsakymą."}</div>
+    <div class="mi-veiks"><button class="btn pagr" onclick="Kor.nubraiziau()" ${Kor.laukia?"disabled":""}>${Kor.laukia?'<span class="sukasi"></span>Galvoju...':"Nubraižiau – patikrink"}</button>
+      <button class="btn" onclick="langoRezimas('kompaktiskas')">Atidaryti</button></div>`+pastaba;
 }
 function rodytiAtsaka(){ const a=$("#atsakas"); if(a&&a.firstElementChild) a.scrollIntoView({block:"nearest",behavior:"smooth"}); }
 
@@ -1283,11 +1285,7 @@ async function tikrintiIvykius(){
   if(ivykN<0){ ivykN=r.n; return; }          // seni įvykiai - ignoruojam
   ivykN=r.n;
   for(const e of r.ivykiai){
-    if(e.veiksmas==="tikrinti"){
-      if(rodinys==="pamoka"&&PAM){ if(!tikrina) tikrinti(); }
-      else if(rodinys==="praktika"&&prDabar) prTikrinti(prDabar);
-      else pranesti("Ctrl+Alt+T: atidaryk pamokos žingsnį ar praktikos užduotį");
-    }
+    if(e.veiksmas==="tikrinti") Kor.nubraiziau();          // 2.0: Ctrl+Alt+T AutoCAD'e - „Nubraižiau – patikrink“
     if(e.veiksmas==="mini") langoRezimas(miniIjungtas()?"kompaktiskas":"mini",true);
   }
 }
@@ -1919,34 +1917,24 @@ function issPerziura(id){
 
 function rodytiNustatymus(){
   nustatytiRodini("nustatymai");
+  setTimeout(()=>Kor.nustatymuBlokas().then(h=>{ const v=$("#korNustVieta"); if(v&&h&&rodinys==="nustatymai") v.outerHTML=h; }),0);
   const t=temosNustatymas(), dyd=sg("dydis")||"auto", komp=langoRez()==="kompaktiskas", lrez=langoRez(), sep=INFO.windows?"\\":"/";
   const pas=(rinkinys,dab,f)=>`<div class="pasir">${rinkinys.map(([v,p])=>`<button aria-pressed="${dab===v}" onclick="${f(v)}">${p}</button>`).join("")}</div>`;
   $("#vidus").innerHTML=`<h1 class="ant1">Nustatymai</h1><p class="po1">Kaip tau patogiau mokytis.</p>
+  <div id="korNustVieta"></div>
   <div class="nust-gr"><h3>Vaizdas</h3>
     <div class="nust-eil"><div><b>Tema</b><small>„Kaip AutoCAD“ - persijungia kartu su AutoCAD tema, o kai AutoCAD uždarytas - kaip Windows.</small></div>${pas([["autocad","◐ Kaip AutoCAD"],["dark","☾ Tamsi"],["light","☀ Šviesi"]],t,v=>`sg('tema','${v}');taikytiTema()`)}</div>
-    <div class="nust-eil"><div><b>Kalba / Language</b><small>Brėžly sąsajos ir pamokų kalba. Language of the interface and lessons.</small></div>${pas([["lt","Lietuvių"],["en","English"]],sg("kalba")||"lt",v=>`sg('kalba','${v}');planuotiSaugojima(true);setTimeout(()=>location.reload(),300)`)}</div>
+    <div class="nust-eil"><div><b>Kalba / Language</b><small>Brėžly ir AI atsakymų kalba. Language of the app and the AI answers.</small></div>${pas([["lt","Lietuvių"],["en","English"]],sg("kalba")||"lt",v=>`sg('kalba','${v}');planuotiSaugojima(true);setTimeout(()=>location.reload(),300)`)}</div>
     <div class="nust-eil"><div><b>Teksto dydis</b><small>Padidina visą Brėžly langą.</small></div>${pas([["auto","Pagal ekraną"],["1","Įprastas"],["1.15","Didesnis"],["1.3","Didelis"]],dyd,v=>v==="auto"?`sg('dydis','');taikytiDydi();rodytiNustatymus()`:`sg('dydis','${v}');taikytiDydi();rodytiNustatymus()`)}</div>
   </div>
   <div class="nust-gr"><h3>Darbas su AutoCAD</h3>
     <div class="nust-eil"><div><b>Brėžly langas</b><small>Nešiojamam kompiuteriui: „Šalia AutoCAD“ padalina ekraną, „Mini“ - maža kortelė virš AutoCAD.</small></div>${pas([["iprastas","⇱ Didelis"],["kompaktiskas","📌 Šalia AutoCAD"],["mini","▫ Mini"]],lrez,v=>`langoRezimas('${v}')`)}</div>
     <div class="nust-eil"><div><b>Sutvarkyti AutoCAD langą</b><small>„Šalia AutoCAD“ režime AutoCAD sumažinamas iki likusios vietos, kad Brėžly neuždengtų brėžinio.</small></div>${jung(sg("acad_isd")!=="0",`sg('acad_isd',sg('acad_isd')==='0'?'1':'0');rodytiNustatymus()`,"Sutvarkyti AutoCAD langą")}</div>
-    <div class="nust-eil"><div><b>Spartieji klavišai</b><small>Veikia ir kai dirbi AutoCAD'e: <b style="display:inline">Ctrl+Alt+T</b> - patikrinti, <b style="display:inline">Ctrl+Alt+M</b> - mini / šalia, <b style="display:inline">Ctrl+Alt+B</b> - parodyti Brėžly. <span>Brėžly lange:</span> <b style="display:inline">Enter</b> - patikrinti arba toliau, <b style="display:inline">H</b> - užuomina.${(INFO.klavisai&&INFO.klavisai.nepavyko.length)?` Užimti kitos programos: ${esc(INFO.klavisai.nepavyko.join(", "))}.`:""}</small></div></div>
-    <div class="nust-eil"><div><b>Gyvas robotukas</b><small>Mirksi, seka pelę akimis, džiaugiasi ir nuliūsta kartu su tavimi.</small></div>${jung(Robotas.jungtas(),`sg('judesys',Robotas.jungtas()?'0':'1');Robotas.taikyti();rodytiNustatymus()`,"Gyvas robotukas")}</div>
-    <div class="nust-eil"><div><b>Automatinis tikrinimas</b><small>Kas kelias sekundes pažiūriu į brėžinį ir pats pastebiu atliktą žingsnį.</small></div>${jung(auto.ijungtas(),"auto.perjungti()","Automatinis tikrinimas")}</div>
-    <div class="nust-eil"><div><b>Garsas, kai žingsnis atliktas</b><small>Trumpas „dzin“ ir Brėžly mirktelėjimas užduočių juostoje, kai dirbi AutoCAD'e.</small></div>${jung(Garsas.ijungtas(),"Garsas.perjungti()","Garsas")}</div>
-    <div class="nust-eil"><div><b>Komandos su „_“</b><small>Jei tavo AutoCAD ne anglų kalba: _LINE, _CIRCLE veikia bet kurioje kalboje.${BUS.kalba?` Tavo AutoCAD kalba: <b style="display:inline">${esc(BUS.kalba)}</b>.`:""}</small></div>${jung(sg("pabr")==="1",`sg('pabr',sg('pabr')==='1'?'0':'1');rodytiNustatymus()`,"Komandos su pabraukimu")}</div>
-    <div class="nust-eil"><div><b>🤖 Robotas gidas</b><small>Parodo, kur spausti, ir padrąsina.</small></div><button class="btn" onclick="Gidas.turasIsNaujo()">❔ Turas</button>${jung(Gidas.ijungtas(),"Gidas.perjungti();rodytiNustatymus()","Robotas gidas")}</div>
+    <div class="nust-eil"><div><b>Spartieji klavišai</b><small>Veikia ir kai dirbi AutoCAD'e: <b style="display:inline">Ctrl+Alt+T</b> - „Nubraižiau – patikrink“, <b style="display:inline">Ctrl+Alt+M</b> - mini / šalia, <b style="display:inline">Ctrl+Alt+B</b> - parodyti Brėžly.${(INFO.klavisai&&INFO.klavisai.nepavyko.length)?` Užimti kitos programos: ${esc(INFO.klavisai.nepavyko.join(", "))}.`:""}</small></div></div>
   </div>
-  <div class="nust-gr"><h3>Bandomosios funkcijos <span class="beta">BETA</span></h3><p>Naujos funkcijos, kurios dar testuojamos - gali keistis ar dingti. Įprastai išjungtos.</p>
-    <div class="nust-eil"><div><b>Brėžinio iššūkiai ir peržiūra</b><small>Praktikoje atsiras iššūkiai: tik brėžinys su matmenimis, laikmatis ir asmeninis rekordas. Pabaigoje - tavo komandų peržiūra su patarimais, kaip braižyti greičiau.</small></div>${jung(betaIjungta(),`sg('beta',betaIjungta()?'0':'1');rodytiNustatymus()`,"Brėžinio iššūkiai ir peržiūra")}</div>
-  </div>
-  <div class="nust-gr"><h3>Progresas</h3><p>XP, pamokos ir daiktai saugomi faile - išliks ir perdiegus Brėžly.</p>
-    <code class="kelias">${esc(INFO.duomenys+sep+"progresas.json")}</code>
-    <div class="nust-eil" style="margin-top:12px"><div><b>Perkelti į kitą kompiuterį</b><small>Eksportuok čia, nusikopijuok failą (USB, el. paštas, OneDrive) ir kitame kompiuteryje spausk „Importuoti“.</small></div>
-      <button class="btn" onclick="eksportuotiProgresa()">⇪ Eksportuoti</button><button class="btn" onclick="$('#importoFailas').click()">⇩ Importuoti</button>
-      <input type="file" id="importoFailas" accept=".json,application/json" hidden onchange="importuotiProgresa(this)"></div>
-    <div class="nust-eil"><div><b>Ataskaita dėstytojui</b><small>Atliktos pamokos, testai, praktikos užduotys ir XP - atsispausdink arba išsaugok PDF.</small></div><button class="btn" onclick="destytojoAtaskaita()">🎓 Ataskaita</button></div>
-    <div class="eil" style="margin-top:12px"><button class="btn" onclick="api('/api/duomenys',{})">📂 Atidaryti aplanką</button></div>
+  <div class="nust-gr"><h3>Duomenys</h3><p>AI nustatymai saugomi šiame kompiuteryje, aplanke:</p>
+    <code class="kelias">${esc(INFO.duomenys)}</code>
+    <div class="eil" style="margin-top:12px"><button class="btn" onclick="api('/api/duomenys',{})">Atidaryti aplanką</button></div>
   </div>
   <div class="nust-gr"><h3>Pagalba</h3>
     <div class="nust-eil"><div><b>Pranešti apie klaidą</b><small>Sukursiu failą su informacija - atsiųsk jį kūrėjui.</small></div><button class="btn" onclick="ataskaitosLangas()">🐞 Pranešti</button></div>
@@ -2222,9 +2210,13 @@ const Kurejas={
     pranesti(r.kompiuteris?`🔑 Slaptažodis pakeistas. Kūrėjo režimas veiks tik kompiuteryje ${r.kompiuteris}.`:"🔑 Slaptažodis pakeistas"); this.info=null; rodytiKureja();
   }
 };
+/* 2.0: Brėžly - AI programa. Pamokų kursas (pamokos, praktika, spinta, lygiai, profilis, kartojimas, žinynas)
+   programoje nerodomas; jo kodas ir duomenys lieka svetainei ir AutoCAD priedui. */
+const KURSAS=false, KURSO_RODINIAI=["pradzia","praktika","spinta","lygiai","profilis","kartoti","zinynas"];
 function taikytiFunkcijas(){
   const f=INFO.funkcijos||{};
-  document.querySelectorAll("#nav button[data-v]").forEach(b=>{ const k=b.dataset.v; if(k in f) b.classList.toggle("hidden",!f[k]); });
+  document.querySelectorAll("#nav button[data-v]").forEach(b=>{ const k=b.dataset.v;
+    if(!KURSAS&&KURSO_RODINIAI.includes(k)) b.classList.add("hidden"); else if(k in f) b.classList.toggle("hidden",!f[k]); });
 }
 let animLaikmatis=null;
 function taikytiAnimGreiti(){
@@ -2423,27 +2415,23 @@ r();<\/script></body></html>`;
 (async function(){
   await ikeltiProgresa(); await I18N.ikelti(); taikytiTema(); taikytiDydi(); S.eq=S.eq||{...PRADINIS};
   const u=$("#uzsklanda"), baigti=()=>{u.classList.add("dingsta");setTimeout(()=>u.remove(),700);};
-  const tvarka=["lape","katinas","peleda","robotas","drakonas","ateivis","pingvinas","meska"];
-  $("#uPers").innerHTML=tvarka.map((id,i)=>`<span style="animation-delay:${[.36,.24,.12,0,0,.12,.24,.36][i]}s">${robotoSVG({...PRADINIS,personazas:id,galva:null,ranka:null})}</span>`).join("");
   // užsklanda: pirmą kartą per dieną - visa animacija, vėliau - trumpai; spragtelėjimas ar klavišas praleidžia
   const siandien=new Date().toISOString().slice(0,10), pirmasKartas=sg("uzsklanda_diena")!==siandien; sg("uzsklanda_diena",siandien);
   u.onclick=baigti; addEventListener("keydown",baigti,{once:true}); setTimeout(baigti,pirmasKartas?2200:700);
   INFO=await api("/api/info",{kalba:sg("kalba")||"lt"}); PRAKTIKA=INFO.praktika||[]; $("#ver").textContent=INFO.versija;
   $("#verZyme").textContent=String(INFO.versija).split(" ")[0];
-  inicializuotiDaiktus(); piestiZaideja(); setTimeout(tikrintiAtlygius,3200); Egzaminas.ciklas();
-  rodytiPatarima(); setInterval(rodytiPatarima,20000); Robotas.pradeti();
-  rodytiPradzia(); tikrintiBusena(); Gidas.pradzia();
+  // 2.0 - tik AI korepetitorius: pamokų, XP, spintos, gido ir atlygių nebėra (KURSAS=false)
+  inicializuotiDaiktus(); piestiZaideja();
+  rodytiKorepetitoriu(); tikrintiBusena();
   setInterval(()=>{if(!tikrina)api("/api/ping",{}).catch(()=>{});},3000);
   // būsena ir automatinis tikrinimas: dažnai, kai langas matomas; sumažintas langas AutoCAD netrukdo
   (function busenosCiklas(){ setTimeout(async()=>{ if(!tikrina&&!document.hidden) await tikrintiBusena().catch(()=>{}); busenosCiklas(); },
     document.hidden?20000:(BUS.prisijungta?6000:4000)); })();
-  setInterval(()=>{ if(!document.hidden) auto.tikrinti(); },2000);
-  document.addEventListener("visibilitychange",()=>{ if(!document.hidden){ tikrintiBusena(); auto.tikrinti(); } });
+  document.addEventListener("visibilitychange",()=>{ if(!document.hidden) tikrintiBusena(); });
   { const n=dabartineNaujiena();
-    if(!sg("vedlys")){ if(n) sg("matyta_versija",n.versija); setTimeout(()=>Vedlys.pradeti(),3000); }
+    if(!sg("vedlys")){ sg("vedlys","1"); if(n) sg("matyta_versija",n.versija); }    // naujam - iškart AI rakto vedlys korepetitoriuje
     else if(n && sg("matyta_versija")!==n.versija) setTimeout(kasNaujo,3300);
     if(n){ const u=$("#uNauja"); if(u){ u.textContent="Nauja "+n.versija+" · "+n.pavadinimas; u.hidden=false; } } }
-  if(!sg("praktika_matyta")) $("#praktikosTaskelis").classList.remove("hidden");
   { const lr=langoRez(), ekr=INFO.ekranas||[0,0,1920,1040];
     if(sg("langas_rez")===null&&sg("kompakt")===null&&INFO.windows&&ekr[2]<1700){     // mažas ekranas - pirmą kartą pats
       setTimeout(()=>{ langoRezimas("kompaktiskas",true); pranesti("💻 Mažas ekranas: Brėžly dešinėje, AutoCAD kairėje. Pakeisti - Nustatymai › Brėžly langas."); },1500);
