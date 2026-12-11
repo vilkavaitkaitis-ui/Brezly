@@ -45,7 +45,8 @@
      "zingsniai": ["Type PLOT (or Ctrl+P).", "Printer: DWG To PDF.pc3, Plot area: Extents, Fit to paper → OK → Save."],
      "uzuominos": [
       "Save the PDF in the same folder as the DWG - easier to find.",
-      "If the PDF is empty, the drawing has nothing in it yet - that's fine at this step."
+      "If the PDF is empty, the drawing has nothing in it yet - that's fine at this step.",
+      "All your drawings in one PDF: PUBLISH → Add Sheets (in the order you want) → Publish to: PDF → Publish Options: Multi-sheet file."
      ],
      "tikslas": "A new PDF file"
     }
@@ -1209,7 +1210,8 @@
      ],
      "uzuominos": [
       "In first angle the left view is on the right - if it ended up on the left, you skipped VIEWSTD.",
-      "Views only move along their alignment - that's how it should be."
+      "Views only move along their alignment - that's how it should be.",
+      "Changed the 3D model but the sheet still shows the old views? VIEWUPDATE → All - every view and section updates."
      ],
      "tikslas": "3 views on the A3 sheet"
     },
@@ -1228,7 +1230,8 @@
      ],
      "uzuominos": [
       "Hidden lines are not shown in the isometric view.",
-      "In the lesson „Sections and quarter cut-out“ you will cut the part - the cut-out will appear in these views too."
+      "In the lesson „Sections and quarter cut-out“ you will cut the part - the cut-out will appear in these views too.",
+      "The part is seen from the wrong side or from below? Place the isometric view with VIEWBASE → Orientation: NW Isometric - from the front and left, NE Isometric - from the front and right."
      ],
      "tikslas": "4 views on the A3 sheet"
     }
@@ -1423,19 +1426,24 @@
      "zingsniai": [
       "Type VIEWSECTION and click the base view.",
       "Type Full. Click two points across the middle of the view - start and end outside the part.",
-      "Press Enter and place the section below the view."
+      "Place the section below the view and press Enter."
      ],
      "komandos": [
       ["Command:", "VIEWSECTION"],
       ["Select parent view:", "(the base view)"],
       ["Select type [Full/Half/OFFset/Aligned/Object] <Full>:", "F"],
       ["Specify start point:", "(left, outside the part)"],
-      ["Specify end point:", "(right, outside the part) Enter"],
-      ["Specify location of section view:", "(below the view)"]
+      ["Specify end point:", "(right, outside the part)"],
+      ["Specify location of section view:", "(below the view)"],
+      ["Select option:", "Enter"]
      ],
      "uzuominos": [
       "Pick the middle with OSNAP Midpoint, then move the mouse sideways and click outside the part.",
-      "The letters A–A are added automatically. To change them, click the section line."
+      "The letters A–A are added automatically. To change them, click the section line.",
+      "A removed section shows only the cut face, e.g. for a shaft: after placing the section choose Depth → Slice, then Enter.",
+      "The section only moves one way? Click it, grab the blue square in the middle and press Shift - now you can place it anywhere.",
+      "Clicking the section selects the hatch? SELECTIONCYCLING → 2, then pick Drawing View from the list.",
+      "Shorten the label „A-A (1.00)“ to „A-A“: double-click it and delete the scale in brackets."
      ],
      "tikslas": "Section A–A with hatching on the sheet"
     }
@@ -1596,7 +1604,8 @@
      ],
      "uzuominos": [
       "Ctrl+Shift+C is the same as COPYBASE, Ctrl+V is PASTECLIP.",
-      "Don't have the file any more? Draw the table right here on the sheet: RECTANG → 230,5 → 415,45 and the inner lines, as in the lesson „Title block“."
+      "Don't have the file any more? Draw the table right here on the sheet: RECTANG → 230,5 → 415,45 and the inner lines, as in the lesson „Title block“.",
+      "Check that the table has its left line: on A4 it coincides with the border, on A3 it does not - easy to forget."
      ],
      "tikslas": "A 185 × 40 table in the sheet corner",
      "komandos": [["Command:", "PASTECLIP"], ["Specify insertion point:", "0,0"]]
@@ -1655,7 +1664,9 @@
   "Don't type over a dimension value: if it shows the wrong number, the drawing is inaccurate - fix the drawing.",
   "Don't EXPLODE dimensions and blocks - they lose their properties and are hard to fix.",
   "Ctrl+S - often! AutoCAD sometimes freezes, and unsaved work is lost.",
-  "A box from left to right selects only what fits inside it completely; from right to left - everything it touches."
+  "A box from left to right selects only what fits inside it completely; from right to left - everything it touches.",
+  "Model space holds only the part (2D or 3D). The border, title block, views and dimensions go on the sheet (Layout).",
+  "A shaft is drawn lying horizontally, with keyways and flats turned towards the viewer - then they show without a section."
  ],
  "korteles": {
   "NEW": {
@@ -1673,6 +1684,10 @@
   "PLOT": {
    "ka": "Prints. With DWG To PDF.pc3 it creates a PDF file.",
    "pvz": "PLOT → DWG To PDF.pc3 → Extents"
+  },
+  "PUBLISH": {
+   "ka": "Puts several sheets or drawings into one PDF in the order you choose.",
+   "pvz": "PUBLISH → Add Sheets → PDF → Multi-sheet file"
   },
   "LAYOUTWIZARD": {
    "ka": "Wizard for a new sheet (Layout): printer, paper, orientation.",
@@ -1771,7 +1786,7 @@
    "pvz": "VIEWBASE → Model → Front, 1:2"
   },
   "VIEWSECTION": {
-   "ka": "A section from a view on the sheet: Full, Half, Offset, Aligned.",
+   "ka": "A section from a view on the sheet: Full, Half, Offset, Aligned. Depth → Slice - a removed section.",
    "pvz": "VIEWSECTION → (view) → Full"
   },
   "VIEWSTD": {
@@ -1781,6 +1796,10 @@
   "VIEWPROJ": {
    "ka": "Adds projected and isometric views to an existing view.",
    "pvz": "VIEWPROJ → (view) → down, right"
+  },
+  "VIEWUPDATE": {
+   "ka": "Updates the sheet views and sections after the 3D model has changed.",
+   "pvz": "VIEWUPDATE → All"
   },
   "ISODRAFT": {
    "ka": "Isometric drafting: cursor and Ortho along the 30° axes.",

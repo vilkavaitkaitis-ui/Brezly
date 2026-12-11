@@ -68,7 +68,8 @@
      ],
      "uzuominos": [
       "PDF išsaugok tame pačiame aplanke kaip DWG - taip lengviau rasti.",
-      "Jei PDF tuščias - brėžinyje dar nieko nėra, tai normalu šiame žingsnyje."
+      "Jei PDF tuščias - brėžinyje dar nieko nėra, tai normalu šiame žingsnyje.",
+      "Visus darbus į vieną PDF: PUBLISH → Add Sheets (lapus sudėk norima tvarka) → Publish to: PDF → Publish Options: Multi-sheet file."
      ],
      "tikslas": "Naujas PDF failas"
     }
@@ -1441,7 +1442,8 @@
      ],
      "uzuominos": [
       "Pirmo kampo išdėstyme vaizdas iš kairės yra dešinėje - jei atsidūrė kairėje, nepadarei VIEWSTD.",
-      "Vaizdai juda tik projekcinio ryšio kryptimi - taip ir turi būti."
+      "Vaizdai juda tik projekcinio ryšio kryptimi - taip ir turi būti.",
+      "Pakeitei 3D modelį, o vaizdai lape liko seni? VIEWUPDATE → All - atsinaujins visi vaizdai ir pjūviai."
      ],
      "tikslas": "A3 lape 3 vaizdai"
     },
@@ -1462,7 +1464,8 @@
      ],
      "uzuominos": [
       "Aksonometrijoje nematomos linijos nerodomos.",
-      "Pamokoje „Pjūviai ir ketvirtinė išpjova“ detalei padarysi išpjovą - ji atsiras ir šiuose vaizduose."
+      "Pamokoje „Pjūviai ir ketvirtinė išpjova“ detalei padarysi išpjovą - ji atsiras ir šiuose vaizduose.",
+      "Detalė matosi ne iš tos pusės ar iš apačios? Dėk aksonometriją su VIEWBASE → Orientation: NW Isometric - iš priekio ir kairės, NE Isometric - iš priekio ir dešinės."
      ],
      "tikslas": "A3 lape 4 vaizdai"
     }
@@ -1721,19 +1724,24 @@
      "zingsniai": [
       "Įvesk VIEWSECTION ir spustelėk pagrindinį vaizdą.",
       "Tipas Full. Spustelėk du taškus per vaizdo vidurį - pradėk ir baik už detalės ribų.",
-      "Spausk Enter ir padėk pjūvį po vaizdu."
+      "Padėk pjūvį po vaizdu ir spausk Enter."
      ],
      "komandos": [
       ["Command:", "VIEWSECTION"],
       ["Select parent view:", "(pagrindinis vaizdas)"],
       ["Select type [Full/Half/OFFset/Aligned/Object] <Full>:", "F"],
       ["Specify start point:", "(kairėje už detalės)"],
-      ["Specify end point:", "(dešinėje už detalės) Enter"],
-      ["Specify location of section view:", "(po vaizdu)"]
+      ["Specify end point:", "(dešinėje už detalės)"],
+      ["Specify location of section view:", "(po vaizdu)"],
+      ["Select option:", "Enter"]
      ],
      "uzuominos": [
       "Vidurį pagauk su OSNAP Midpoint, tada patrauk pelę į šoną ir spustelėk už detalės.",
-      "Raidės A–A uždedamos pačios. Pakeisti - spustelėk pjūvio liniją."
+      "Raidės A–A uždedamos pačios. Pakeisti - spustelėk pjūvio liniją.",
+      "Kirtinys - tik perpjauta vieta, pvz. velenui: padėjęs pjūvį pasirink Depth → Slice, tada Enter.",
+      "Pjūvis juda tik viena kryptimi? Spustelėk jį, paimk mėlyną kvadratėlį viduryje ir spausk Shift - galėsi padėti bet kur.",
+      "Spaudi pjūvį, o pasižymi brūkšniuotė? SELECTIONCYCLING → 2, tada sąraše rinkis Drawing View.",
+      "Užrašą „A-A (1.00)“ sutrumpink iki „A-A“: dukart spustelėk jį ir ištrink mastelį skliausteliuose."
      ],
      "tikslas": "Lape yra pjūvis A–A su brūkšniuote"
     }
@@ -1932,7 +1940,8 @@
      "komandos": [["Command:", "PASTECLIP"], ["Specify insertion point:", "0,0"]],
      "uzuominos": [
       "Ctrl+Shift+C - tas pats COPYBASE, Ctrl+V - PASTECLIP.",
-      "Nebeturi failo? Nubraižyk lentelę čia pat lape: RECTANG → 230,5 → 415,45 ir vidines linijas, kaip pamokoje „Kampinis įrašas“."
+      "Nebeturi failo? Nubraižyk lentelę čia pat lape: RECTANG → 230,5 → 415,45 ir vidines linijas, kaip pamokoje „Kampinis įrašas“.",
+      "Patikrink, ar lentelė turi kairę liniją: A4 lape ji sutampa su rėmeliu, o A3 lape - ne, todėl ją lengva pamiršti."
      ],
      "tikslas": "Lentelė 185 × 40 lapo kampe"
     },
@@ -2009,7 +2018,9 @@
   "Nekeisk matmens skaičiaus ranka: jei rodo ne tą, brėžinys netikslus - taisyk brėžinį.",
   "Neišskaidyk (EXPLODE) matmenų ir blokų - jie praranda savybes ir juos sunku pataisyti.",
   "Ctrl+S - dažnai! AutoCAD kartais užstringa, o neišsaugotas darbas dingsta.",
-  "Rėmelis iš kairės į dešinę pažymi tik tai, kas visa jame telpa, iš dešinės į kairę - viską, ką paliečia."
+  "Rėmelis iš kairės į dešinę pažymi tik tai, kas visa jame telpa, iš dešinės į kairę - viską, ką paliečia.",
+  "Model erdvėje - tik detalė (2D ar 3D). Rėmelis, kampinis įrašas, vaizdai ir matmenys - lape (Layout).",
+  "Velenas brėžiamas gulsčias, o griovelis ir plokštumos atsukami į žiūrovą - tada jie matomi be pjūvio."
  ],
  "korteles": [
   {
@@ -2038,6 +2049,13 @@
    "trump": "Ctrl+P",
    "ka": "Spausdina. Su DWG To PDF.pc3 sukuria PDF failą.",
    "pvz": "PLOT → DWG To PDF.pc3 → Extents",
+   "pamoka": "failas"
+  },
+  {
+   "k": "PUBLISH",
+   "trump": "",
+   "ka": "Kelis lapus ar brėžinius sudeda į vieną PDF tavo nurodyta tvarka.",
+   "pvz": "PUBLISH → Add Sheets → PDF → Multi-sheet file",
    "pamoka": "failas"
   },
   {
@@ -2211,7 +2229,7 @@
   {
    "k": "VIEWSECTION",
    "trump": "",
-   "ka": "Pjūvis iš lape esančio vaizdo: Full, Half, Offset, Aligned.",
+   "ka": "Pjūvis iš lape esančio vaizdo: Full, Half, Offset, Aligned. Depth → Slice - kirtinys.",
    "pvz": "VIEWSECTION → (vaizdas) → Full",
    "pamoka": "pjuviai"
   },
@@ -2227,6 +2245,13 @@
    "trump": "",
    "ka": "Prideda projekcinius ir aksonometrinius vaizdus prie esamo.",
    "pvz": "VIEWPROJ → (vaizdas) → žemyn, dešinėn",
+   "pamoka": "projekcijos"
+  },
+  {
+   "k": "VIEWUPDATE",
+   "trump": "",
+   "ka": "Atnaujina lapo vaizdus ir pjūvius, kai pasikeitė 3D modelis.",
+   "pvz": "VIEWUPDATE → All",
    "pamoka": "projekcijos"
   },
   {
