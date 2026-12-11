@@ -16,7 +16,7 @@ Naujos versijos įsidiegia pačios – Brėžly pasiūlys atnaujinti.
 
 ## Kas viduje
 
-- **AI korepetitorius (2.0):** mato tavo brėžinį AutoCAD'e, perskaito užduoties PDF ar nuotrauką ir veda žingsniais; režimai Mokytis / Greita pagalba / Atsiskaitymas; „Dėstytojo akis“ patikrina brėžinį be interneto. AI - su tavo paties nemokamu Gemini ar Groq raktu, todėl Brėžly lieka nemokamas. Planas - [docs/ROADMAP.md](docs/ROADMAP.md)
+- **2.0 – AI korepetitorius, be pamokų:** pasirenki temą, AI paaiškina, duoda mažą užduotį AutoCAD'e ir patikrina, ką nubraižei („Nubraižiau – patikrink“ arba Ctrl+Alt+T); režimai Mokytis / Greita pagalba / Atsiskaitymas; užduoties PDF → planas; „Dėstytojo akis“ patikrina brėžinį be interneto. AI – su tavo paties nemokamu Gemini ar Groq raktu. Planas – [docs/ROADMAP.md](docs/ROADMAP.md). Žemiau aprašytos pamokos ir praktika 2.0 programoje nerodomos (lieka svetainei ir AutoCAD priedui).
 - 15 pamokų (81 žingsnis) – nuo kampinio įrašo ir tikslaus braižymo (OSNAP, sekimas), redagavimo (TRIM, OFFSET, MIRROR, masyvai) ir 2D pjūvio iki 3D detalės, projekcijų, pjūvių ir A3 lapo
 - 8 praktikos užduotys: 2D A4 ir 3D A3 lapuose, su automatiniu tikrinimu
 - Egzamino režimas su laikmačiu, „Mano silpnos vietos“, komandų eilutės treniruoklis

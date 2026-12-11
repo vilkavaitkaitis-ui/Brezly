@@ -11,7 +11,7 @@ todėl `.exe`, MSIX ir diegimas nesikeičia.
 | `ai_tiekejai.py` | Vienoda sąsaja AI tiekėjams: Gemini, Groq, Claude. Užklausa → tekstas. Klaidos lietuviškai ir angliškai. |
 | `brezinio_santrauka.py` | Iš AutoCAD per COM surenka brėžinio santrauką: lapai, sluoksniai, objektų kiekiai, matmenys, tekstai, 3D kūnai, rėmelis ir kampinis įrašas. Ribota (iki 4000 objektų), kad neužstrigtų. |
 | `destytojo_akis.py` | Taisyklių patikra iš santraukos – be AI, be interneto. Grąžina pastabų sąrašą (lygis, tekstas, kaip taisyti). |
-| `korepetitorius.py` | Režimai, sistemos instrukcija, kontekstas (santrauka, pastabos, pamoka, žinynas), pokalbio istorija, priedai (PDF/nuotrauka). |
+| `korepetitorius.py` | Režimai, temų kelias `TEMOS`, sistemos instrukcija (mokymosi ciklas, standartų atmintinė), kontekstas (santrauka, pastabos), pokalbio istorija, priedai (PDF/nuotrauka). |
 | `brezly.py` | Nauji veiksmai `/api/kor_*`, `/api/akis`. |
 | `brezly.js`, `brezly.css`, `brezly.html` | Rodinys „Korepetitorius“ (pagrindinis), rakto vedlys, pokalbis, „Dėstytojo akis“. |
 
@@ -31,7 +31,7 @@ todėl `.exe`, MSIX ir diegimas nesikeičia.
 | `/api/kor_tikrinti_rakta` | lygiagretus | `{}` → `{ok, klaida?}` – trumpa užklausa tiekėjui |
 | `/api/kor_kontekstas` | AutoCAD | `{}` → `{santrauka, pastabos}` |
 | `/api/akis` | AutoCAD | `{}` → `{pastabos, santrauka}` – tik taisyklės, be AI |
-| `/api/kor_klausti` | lygiagretus | `{rezimas, tekstas, kontekstas?, priedas?{tipas, duomenys(base64), vardas}, pamoka?}` → `{ok, atsakymas, klaida?}` |
+| `/api/kor_klausti` | lygiagretus | `{rezimas, tekstas, kontekstas?, priedas?{tipas, duomenys(base64), vardas}}` → `{ok, atsakymas, klaida?}` |
 | `/api/kor_isvalyti` | greitas | pokalbio istorija išvaloma |
 
 AI užklausa vyksta **ne AutoCAD gijoje** – sąsaja ir tikrinimas neužstringa, kol AI galvoja.
@@ -58,7 +58,7 @@ Modelių vardai keičiasi – jie laikomi viename žodyne `ai_tiekejai.MODELIAI`
 
 - 400/403 su netinkamu raktu → „Raktas netinka“ + nuoroda, kur gauti naują.
 - 429 → „Nemokamas limitas išnaudotas – pabandyk po minutės arba pakeisk tiekėją“.
-- Nėra interneto / užkarda → „Nepavyko pasiekti {tiekėjas}“. Pamokos ir „Dėstytojo akis“ veikia toliau.
+- Nėra interneto / užkarda → „Nepavyko pasiekti {tiekėjas}“. „Dėstytojo akis“ veikia toliau.
 - Per didelis priedas → riba 10 MB (base64 pavidalu ~13,5 MB; serverio riba 20 MB).
 
 ## Ekranai

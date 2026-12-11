@@ -153,13 +153,12 @@ class Nustatymai(unittest.TestCase):
         AI.SIUSTI = t = Tinklas(gemini_ats("Pirmas"), gemini_ats("Antras"))
         kont = {"santrauka": {"failas": "PD4.dwg", "turi_kelia": True, "issaugotas": True,
                               "model": {"objektai": 1, "tipai": {"AcDb3dSolid": 1}, "kunai": 1}, "lapai": []}}
-        r = K.klausti(self.ap, "Kodėl nėra vaizdų?", kontekstas=kont, pamoka="Projekcijos iš 3D modelio")
+        r = K.klausti(self.ap, "Kodėl nėra vaizdų?", kontekstas=kont)
         self.assertEqual(r["atsakymas"], "Pirmas")
         self.assertEqual(r["rezimas"], "pagalba")
         u = t.uzklausos[0]["kunas"]
         tekstas = u["contents"][-1]["parts"][-1]["text"]
         self.assertIn("PD4.dwg", tekstas)
-        self.assertIn("Projekcijos iš 3D modelio", tekstas)
         self.assertIn("lape nėra vaizdų", tekstas)              # „Dėstytojo akies“ pastaba kontekste
         self.assertIn("GREITA PAGALBA", u["systemInstruction"]["parts"][0]["text"])
         K.klausti(self.ap, "O dabar?")
@@ -188,7 +187,9 @@ class Nustatymai(unittest.TestCase):
     def test_sistemos_instrukcija(self):
         s = K.sistema("mokytis")
         self.assertIn("lietuviškai", s)
-        self.assertIn("Pjūviai ir ketvirtinė išpjova", s)       # pamokų sąrašas iš pamokos.json
+        self.assertIn("Brėžinys iš 3D modelio", s)              # mokymosi kelias - AI planas, ne pamokos
+        self.assertNotIn("pamoką", s)
+        self.assertIn("Nubraižiau – patikrink", s)              # mokymosi ciklas: užduotis -> patikra
         self.assertIn("MOKYTIS", s)
         self.assertIn("English", K.sistema("pagalba", "en"))
 
@@ -203,7 +204,8 @@ class Obj:
             setattr(self, k, v)
 
     def GetBoundingBox(self):
-        return (self._mn[0], self._mn[1], 0), (self._mx[0], self._mx[1], 0)
+        z = lambda p: p[2] if len(p) > 2 else 0
+        return (self._mn[0], self._mn[1], z(self._mn)), (self._mx[0], self._mx[1], z(self._mx))
 
 
 class Talpa(list):
@@ -338,6 +340,28 @@ class DestytojoAkis(unittest.TestCase):
                 self.assertFalse(any(r in p["tekstas"] + p["kaip"] for r in "ąčęėįšųūž"), p)
         finally:
             vertimas.nustatyti("lt")
+
+    def test_geometrija_uzduoties_patikrai(self):
+        import math as M
+        pl = Obj("AcDbPolyline", (0, 0), (80, 50), Closed=True, Length=251.4, Area=3914.2,
+                 Coordinates=tuple(range(16)), Layer="Kontūras")
+        pl.GetBulge = lambda i: 0.414 if i % 2 else 0.0
+        model = [Obj("AcDbLine", (0, 0), (80, 0), StartPoint=(0, 0, 0), EndPoint=(80, 0, 0), Length=80.0),
+                 Obj("AcDbCircle", (30, 15), (50, 35), Center=(40, 25, 0), Radius=10.0),
+                 Obj("AcDbArc", (0, 0), (10, 10), Center=(0, 0, 0), Radius=10.0, StartAngle=0.0, EndAngle=M.pi / 2),
+                 pl, tekstas("A-A", 0, 60),
+                 Obj("AcDb3dSolid", (0, 0, 0), (80, 50, 20), Volume=80000.0)]
+        s = BS.surinkti(dokumentas(model=model, lapai=[lapas("PD4", a3_lapas())]))
+        self.assertEqual(len(s["model"]["geometrija"]), 5)          # tekstas - ne geometrija
+        t = AKIS.santrauka_tekstu(s)
+        self.assertIn("LINE (0,0)→(80,0) L=80", t)
+        self.assertIn("CIRCLE c(40,25) R=10", t)
+        self.assertIn("ARC c(0,0) R=10 0°→90°", t)
+        self.assertIn("POLYLINE uždara, 8 virš., lankų 4, ilgis 251.4, plotas 3914.2, ribos 80×50 [Kontūras]", t)
+        self.assertIn("3DSOLID tūris 80000, ribos 80×50×20", t)
+        self.assertIn("visa geometrija telpa", t)
+        lapo = t.split("Lapas „PD4“", 1)[1]
+        self.assertNotIn("objektai:", lapo)                           # lape - be objektų sąrašo
 
     def test_santraukos_tekstas(self):
         t = AKIS.santrauka_tekstu(BS.surinkti(dokumentas(lapai=[lapas("PD4", a3_lapas())])))

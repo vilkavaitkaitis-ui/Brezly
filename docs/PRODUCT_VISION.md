@@ -1,7 +1,11 @@
 # Brėžly 2.0 – produkto vizija
 
 **Brėžly – AI korepetitorius, kuris dirba šalia inžinerinės programos.** Jis mato, ką darai AutoCAD'e,
-žino tavo užduotį ir kursą, veda žingsniais ir patikrina darbą prieš atsiskaitymą. Braižai tu – Brėžly padeda suprasti.
+žino tavo užduotį, veda žingsniais ir patikrina darbą prieš atsiskaitymą. Braižai tu – Brėžly padeda suprasti.
+
+**Sprendimas (2026-12-11, Vilius):** programoje pamokų nereikia – Brėžly yra AI programa. Mokoma tik pokalbyje:
+AI pagal temų kelią paaiškina, duoda mažą užduotį AutoCAD'e ir patikrina, ką studentas nubraižė.
+Pamokos, praktika, XP, lygiai ir spinta programoje nerodomi (kodas lieka svetainei ir AutoCAD priedui).
 
 ## Kam
 
@@ -15,7 +19,8 @@ Brėžly renkasi ir naudoja pats studentas, ne mokykla (B2C, kaip Astra AI matem
 
 | Prieš | Po |
 |---|---|
-| Užduoties PDF neaišku, nuo ko pradėti | Užduotis išskaidyta į žingsnius su nuorodomis į pamokas |
+| Užduoties PDF neaišku, nuo ko pradėti | Užduotis išskaidyta į žingsnius |
+| Nežino, nuo ko pradėti mokytis AutoCAD | Pasirenka temą – AI paaiškina, duoda užduotį ir patikrina nubraižytą |
 | Įstrigęs AutoCAD'e ieško YouTube ar klausia draugo | Klausia Brėžly – jis mato brėžinį ir atsako lietuviškai |
 | Klaidas randa dėstytoja atsiskaitymo metu | „Dėstytojo akis“ randa jas anksčiau: rėmelis, kampinis įrašas, šriftas, sluoksniai |
 | Nukopijuoja draugo darbą ir nieko neišmoksta | Korepetitorius veda užuominomis, todėl studentas supranta, ką daro |
@@ -32,13 +37,15 @@ Antra akimirka – „Patikrink mano brėžinį“ randa tą klaidą, kurią bū
   sluoksnius, objektus, matmenis, lapus, kampinį įrašą.
 - **Pagal standartus ir kursą.** Atsakymai remiasi LST EN ISO taisyklėmis ir Brėžly žinynu, ne bendru internetu.
 - **Moko, o ne daro už tave.** Pagal nutylėjimą – užuominų laiptai. Taip Brėžly nebus draudžiamas dėstytojų.
-- **Nemokamas.** Pamokos, tikrinimas ir „Dėstytojo akis“ veikia be interneto. AI – su studento nemokamu raktu.
+- **Mokymosi ciklas su tikru brėžiniu.** Užduotis → studentas braižo AutoCAD'e → „Nubraižiau – patikrink“ (ar Ctrl+Alt+T)
+  → AI lygina brėžinio objektus ir matmenis su užduotimi.
+- **Nemokamas.** „Dėstytojo akis“ veikia be interneto. AI – su studento nemokamu raktu.
 
 ## Režimai (kaip Astra: Socratic / Solver / Exam Prep)
 
 | Režimas | Ką daro |
 |---|---|
-| **Mokytis** | Klausia ir veda užuominomis: pirma užuomina, tada paaiškinimas, tik paprašius – pilnas sprendimas |
+| **Mokytis** | AI veda temą: paaiškina esmę, duoda mažą užduotį AutoCAD'e, patikrina; klausimams – užuominų laiptai |
 | **Greita pagalba** | Trumpas tiesus atsakymas: kokia komanda, kur spausti, ką reiškia klaida |
 | **Atsiskaitymas** | Patikra pagal užduotį ir standartus, sąrašas, ką taisyti prieš pateikiant |
 
@@ -51,9 +58,11 @@ Antra akimirka – „Patikrink mano brėžinį“ randa tą klaidą, kurią bū
 - „Dėstytojo akis“: taisyklių patikra be AI + AI paaiškinimas.
 - Užduoties įkėlimas: PDF ar nuotrauka → planas.
 
+- Temų kelias (10 temų nuo pirmų žingsnių iki PDF) ir mokymosi ciklas „Nubraižiau – patikrink“.
+
 **Pageidautina**
-- Kontrolinio testo rezultatai ir pamokų pažanga kaip kontekstas (ką moka, kur spragos).
-- Pasiūlymas „Daryk pamoką X“ tiesiai iš pokalbio.
+- Pažanga: kurias temas AI jau patvirtino kaip išmoktas – kaip kontekstas kitam kartui.
+- Pokalbio išsaugojimas tarp paleidimų.
 
 **Galima vėliau**
 - Inventor jungtis, vėliau SolidWorks ar Fusion.

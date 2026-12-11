@@ -1,8 +1,8 @@
 """
 Brėžly AI korepetitorius: režimai, sistemos instrukcija, kontekstas ir pokalbio istorija.
 
-Trys režimai (kaip Astra AI: Socratic / Solver / Exam prep):
-  mokytis       - veda užuominomis, pilną sprendimą duoda tik paprašius;
+Brėžly 2.0 neturi pamokų - mokoma tik pokalbyje. Trys režimai (kaip Astra AI: Socratic / Solver / Exam prep):
+  mokytis       - AI veda temą: paaiškina, duoda mažą užduotį AutoCAD'e, patikrina nubraižytą („Nubraižiau – patikrink“);
   pagalba       - trumpas tiesus atsakymas: komanda, kur spausti, ką reiškia klaida;
   atsiskaitymas - patikra pagal užduotį ir „Dėstytojo akies“ pastabas, sąrašas ką taisyti.
 
@@ -24,6 +24,19 @@ REZIMAI = ("mokytis", "pagalba", "atsiskaitymas")
 MAKS_ISTORIJA = 12              # paskutinių žinučių (klausimas + atsakymas = 2)
 MAKS_PRIEDAS = 10 * 1024 * 1024
 PRIEDU_TIPAI = ("image/png", "image/jpeg", "image/webp", "application/pdf")
+# Mokymosi kelias: AI pagal jį veda „nuo nulio“ ir siūlo kitą temą. Pavadinimai rodomi sąsajoje.
+TEMOS = [
+    ("pradzia", "Pirmi žingsniai", "sąsaja, komandų eilutė, naujas failas iš acadiso.dwt, vienetai mm, ZOOM ir PAN, išsaugojimas"),
+    ("linijos", "Linijos ir koordinatės", "LINE, absoliučios ir santykinės koordinatės (@x,y ir @ilgis<kampas), ORTHO, OSNAP, PLINE"),
+    ("redagavimas", "Braižymas ir redagavimas", "CIRCLE, ARC, RECTANG, TRIM, EXTEND, OFFSET, FILLET, CHAMFER, MIRROR, ARRAY, MOVE, COPY, ROTATE"),
+    ("sluoksniai", "Sluoksniai ir linijų tipai", "LAYER, ISO 128 linijos (kontūras storas, matmenų ir brūkšniavimo - perpus plonesnės, ašys - brūkšnys taškas), LTSCALE"),
+    ("matmenys", "Matmenys", "DIMSTYLE pagal ISO 129, DIMLINEAR, DIMALIGNED, DIMRADIUS, DIMDIAMETER, DIMANGULAR, ⌀ ir R ženklai, matmenų neperrašyti ranka"),
+    ("lapas", "Lapas, rėmelis ir kampinis įrašas", "Layout, formatai A4 ir A3, rėmelis, kampinis įrašas ISO 7200, MVIEW ir masteliai ISO 5455, šriftas ISOCPEUR"),
+    ("pjuviai", "Pjūviai ir kirtiniai", "HATCH (ANSI31), pjūvio plokštuma ir žymėjimas A-A, kirtinys, pusiau vaizdas - pusiau pjūvis"),
+    ("3d", "3D modelis", "EXTRUDE, REVOLVE, PRESSPULL, UNION, SUBTRACT, FILLETEDGE, UCS, vaizdo stiliai"),
+    ("vaizdai", "Brėžinys iš 3D modelio", "VIEWBASE (pirmo kampo projekcija), VIEWPROJ, VIEWSECTION, VIEWDETAIL, izometrinis vaizdas, matmenys lape"),
+    ("spausdinimas", "Spausdinimas į PDF", "PLOT, puslapio nustatymai, linijų storiai (monochrome.ctb), PUBLISH - keli lapai į vieną PDF"),
+]
 _UZRAKTAS = threading.Lock()
 POKALBIS = {"zinutes": [], "uzduotis": None}      # uzduotis - paskutinis įkeltas failas {vardas, tipas, duomenys}
 
@@ -78,7 +91,8 @@ def viesi(n):
             "tiekejai": [{"id": k, "pavadinimas": v["pavadinimas"], "nemokamas": v["nemokamas"],
                           "rakto_url": v["rakto_url"], "modeliai": v["modeliai"],
                           "pdf": "application/pdf" in v["priedai"], "turi_rakta": bool(n["raktai"].get(k))}
-                         for k, v in AI.TIEKEJAI.items()]}
+                         for k, v in AI.TIEKEJAI.items()],
+            "temos": [{"id": i, "pavadinimas": p} for i, p, _ in TEMOS]}
 
 
 # ------------------------------------------------------------------ žinios
@@ -90,9 +104,8 @@ def _json(vardas):
         return {}
 
 
-def _pamoku_sarasas():
-    p = _json("pamokos.json").get("pamokos") or []
-    return "\n".join(f"- {x.get('pavadinimas', x.get('id'))}" for x in p)
+def _kelias_tekstas():
+    return "\n".join(f"{n}. {p}: {apie}" for n, (_, p, apie) in enumerate(TEMOS, 1))
 
 
 def _atmintine():
@@ -105,10 +118,19 @@ def _atmintine():
 
 REZIMU_INSTRUKCIJOS = {
     "mokytis": (
-        "REŽIMAS: MOKYTIS. Tavo tikslas - kad studentas suprastų ir padarytų pats. "
-        "Pradėk nuo vienos užuominos ar klausimo, kuris nukreipia į teisingą žingsnį. "
-        "Jei studentas vis tiek stringa ar paprašo - paaiškink plačiau, o pilną eigą duok tik paprašytas. "
-        "Baik vienu konkrečiu klausimu ar veiksmu, ką daryti dabar."),
+        "REŽIMAS: MOKYTIS. Brėžly neturi pamokų - mokymąsi vedi tu, čia, pokalbyje. Tikslas - kad studentas suprastų ir padarytų pats.\n"
+        "Kai studentas nori išmokti temą arba pradėti nuo nulio:\n"
+        "1) jei nežinai, ką jis jau moka, paklausk vienu trumpu klausimu (sako „nuo nulio“ - pradėk nuo 1 temos);\n"
+        "2) paaiškink esmę iki 5 sakinių, su komandomis;\n"
+        "3) duok VIENĄ mažą užduotį AutoCAD'e su konkrečiais skaičiais, kurią galima patikrinti iš brėžinio "
+        "(pvz. „Nubraižyk 80×50 stačiakampį, kampuose R10“);\n"
+        "4) paprašyk nubraižyti ir spausti „Nubraižiau – patikrink“.\n"
+        "Kai studentas parašo „Nubraižiau – patikrink“, palygink brėžinio objektų sąrašą ir matmenis su paskutine užduotimi: "
+        "pirma konkrečiai pasakyk, kas teisinga, tada vieną svarbiausią klaidą ir kaip ją ištaisyti. "
+        "Jei viskas teisinga - pagirk ir duok kitą, šiek tiek sunkesnę užduotį; kai tema išmokta - pasiūlyk kitą temą iš kelio. "
+        "Jei brėžinio nematai (AutoCAD neprijungtas), paprašyk atidaryti brėžinį ir spausti dar kartą.\n"
+        "Kai studentas klausia ar stringa - pradėk nuo užuominos ar klausimo, pilną eigą duok tik paprašytas. "
+        "Baik vienu konkrečiu veiksmu, ką daryti dabar."),
     "pagalba": (
         "REŽIMAS: GREITA PAGALBA. Atsakyk trumpai ir tiesiai: kokia komanda, kokia seka, kur spausti, ką reiškia klaida. "
         "Iki 6 eilučių, jei nepaprašyta daugiau."),
@@ -133,17 +155,15 @@ def sistema(rezimas, kalba="lt"):
          "pasiūlyk eiti žingsniais kartu ir patikrinti jo rezultatą."),
         ("Formatas: paprastas tekstas, trumpos pastraipos, numeruoti žingsniai. Galima **paryškinti** ir `KOMANDA`. "
          "Be lentelių ir antraščių. Įprastai iki 150 žodžių."),
-        ("Jei tinka, rekomenduok Brėžly pamoką pavadinimu iš šio sąrašo:\n" + _pamoku_sarasas()) if _pamoku_sarasas() else "",
+        ("Mokymosi kelias (temos eilės tvarka; Brėžly jų nerodo kaip pamokų - tai tavo planas):\n" + _kelias_tekstas()),
         ("Standartų atmintinė:\n" + _atmintine()) if _atmintine() else "",
         REZIMU_INSTRUKCIJOS.get(rezimas, REZIMU_INSTRUKCIJOS["mokytis"]),
     ] if x)
 
 
-def konteksto_tekstas(kontekstas, pamoka=None):
-    """Brėžinio santrauka + „Dėstytojo akies“ pastabos + dabartinė pamoka -> tekstas, pridedamas prie klausimo."""
+def konteksto_tekstas(kontekstas):
+    """Brėžinio santrauka + „Dėstytojo akies“ pastabos -> tekstas, pridedamas prie klausimo."""
     dalys = []
-    if pamoka:
-        dalys.append(f"Studentas dabar Brėžly pamokoje: {pamoka}")
     if kontekstas and kontekstas.get("santrauka"):
         dalys.append("BRĖŽINYS AutoCAD'e:\n" + destytojo_akis.santrauka_tekstu(kontekstas["santrauka"]))
         pastabos = kontekstas.get("pastabos")
@@ -178,7 +198,7 @@ def _priedas(p):
     return {"tipas": tipas, "duomenys": duom, "vardas": str(p.get("vardas") or "")[:120]}
 
 
-def klausti(aplankas, tekstas, rezimas=None, kontekstas=None, priedas=None, pamoka=None, kalba="lt"):
+def klausti(aplankas, tekstas, rezimas=None, kontekstas=None, priedas=None, kalba="lt"):
     """Vienas klausimas korepetitoriui. Grąžina atsakymo tekstą arba kelia AI.AIKlaida."""
     n = nustatymai(aplankas)
     rezimas = rezimas if rezimas in REZIMAI else n["rezimas"]
@@ -189,7 +209,7 @@ def klausti(aplankas, tekstas, rezimas=None, kontekstas=None, priedas=None, pamo
     if p and not tekstas:
         tekstas = tr("Čia mano užduotis. Išskaidyk ją į žingsnius: kokio formato lapas, kokie vaizdai ir masteliai, nuo ko pradėti.",
                      "Here is my task. Break it into steps: sheet size, which views and scales, where to start.")
-    kont = konteksto_tekstas(kontekstas, pamoka)
+    kont = konteksto_tekstas(kontekstas)
     klausimas = (kont + "\n\nKLAUSIMAS:\n" + tekstas) if kont else tekstas
     with _UZRAKTAS:
         if p:

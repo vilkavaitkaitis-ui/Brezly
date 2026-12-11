@@ -173,10 +173,23 @@ def santrauka_tekstu(s):
         tekstai = [t["tekstas"] for t in e.get("tekstai") or [] if t.get("tekstas")][:15]
         if tekstai:
             dalys.append("tekstai: " + " | ".join(tekstai))
-        matm = [str(m.get("reiksme")) for m in e.get("matmenys") or [] if m.get("reiksme") is not None][:20]
+        matm = [str(m.get("reiksme")) + (f" (perrašyta „{m['perrasyta']}“)" if m.get("perrasyta") else "")
+                for m in e.get("matmenys") or [] if m.get("reiksme") is not None][:20]
         if matm:
             dalys.append("matmenys: " + ", ".join(matm))
-        return "; ".join(dalys)
+        lapas = "eile" in e or "vardas" in e         # lapuose - tik rėmelis ir vaizdai, objektų sąrašo nereikia
+        if e.get("ribos") and not lapas:
+            (x0, y0), (x1, y1) = e["ribos"]
+            if None not in (x0, y0, x1, y1):
+                dalys.append(f"visa geometrija telpa {round(x1 - x0, 2):g}×{round(y1 - y0, 2):g}")
+        tekstas = "; ".join(dalys)
+        geom = e.get("geometrija") or []
+        if geom and not lapas:
+            kiti = sum(v for k, v in (e.get("tipai") or {}).items()
+                       if "Dimension" in k or k in ("AcDbText", "AcDbMText", "AcDbViewport"))
+            liko = e.get("objektai", 0) - kiti - min(len(geom), 40)
+            tekstas += "\n  objektai:\n" + "\n".join("  - " + g for g in geom[:40]) + (f"\n  - ... ir dar {liko}" if liko > 0 else "")
+        return tekstas
     eil = [f"Failas: {s.get('failas') or '?'}" + ("" if s.get("turi_kelia") else " (neišsaugotas)")]
     if s.get("model"):
         eil.append(erdve("Model", s["model"]))

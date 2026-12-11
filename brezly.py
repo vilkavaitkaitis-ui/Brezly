@@ -1273,7 +1273,7 @@ def kor_klausti(duom):
         kont = None
     try:
         rez = korepetitorius.klausti(DUOM, duom.get("tekstas", ""), rezimas=duom.get("rezimas"), kontekstas=kont,
-                                     priedas=duom.get("priedas"), pamoka=duom.get("pamoka"), kalba=kalba)
+                                     priedas=duom.get("priedas"), kalba=kalba)
     except ai_tiekejai.AIKlaida as e:
         if e.techninis:
             rasyti_zurnala(f"AI ({e.kodas}): {e.techninis[:300]}")

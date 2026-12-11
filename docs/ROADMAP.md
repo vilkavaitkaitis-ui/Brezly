@@ -16,9 +16,18 @@ Kiekvienas žingsnis su patikros kriterijumi. Nuorodos – į `docs/PRD.md` skyr
 - [x] Privatumo politika ir „Kas naujo“ 2.0
 - [ ] Išbandyti su tikru Gemini raktu Viliaus kompiuteryje (aplinkoje, kur kuriama, tinklas į AI tiekėjus uždarytas)
 
+## Fazė 1b – tik AI, be pamokų (Viliaus sprendimas 2026-12-11)
+- [x] Meniu – tik Korepetitorius ir Nustatymai; pamokos, praktika, spinta, lygiai, profilis, kartojimas, žinynas, XP ir gidas nerodomi (`KURSAS=false`)
+- [x] Naujam naudotojui – iškart AI rakto vedlys (be pamokų vedlio)
+- [x] Temų kelias (10 temų) pokalbio pradžioje ir AI instrukcijoje
+- [x] Mokymosi ciklas: AI užduotis → „Nubraižiau – patikrink“ / Ctrl+Alt+T AutoCAD'e / mini kortelė → AI patikra
+- [x] Brėžinio santraukoje – objektų geometrija (LINE, CIRCLE, ARC, POLYLINE, 3DSOLID...), kad AI galėtų patikrinti užduotį – testas
+- [x] Nustatymai be kurso punktų; „Kas naujo“ 2.0; vertimai EN
+- [ ] Kai 2.0 pasiteisins – ištrinti nenaudojamą kurso kodą iš programos (svetainė ir AutoCAD priedas naudoja `pamokos.json` ir `praktika/` – juos palikti arba perkelti)
+
 ## Fazė 2 – mokymosi kelias
-- [ ] Kontrolinio testo ir pamokų pažanga kaip AI kontekstas
-- [ ] Pokalbyje – mygtukas „Daryk pamoką X“, kai AI siūlo pamoką
+- [ ] Pažanga: kurias temas AI patvirtino kaip išmoktas, ir „tęsk nuo ten, kur baigei“
+- [ ] Pokalbis išsaugomas tarp paleidimų
 - [ ] Užduoties planas išsaugomas kaip kontrolinis sąrašas (žymimi atlikti punktai)
 
 ## Fazė 3 – daugiau programų

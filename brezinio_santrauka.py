@@ -21,6 +21,7 @@ MAKS_TEKSTU = 60
 MAKS_MATMENU = 60
 MAKS_STACIAKAMPIU = 40
 MAKS_VERTIKALIU = 200
+MAKS_GEOMETRIJOS = 60          # objektų aprašų AI patikrai (užduotims „nubraižyk...“)
 VAIZDAI = ("ViewBorder", "ViewRep", "DrawingView")
 FORMATAI = {"A4": (210, 297), "A3": (420, 297), "A2": (594, 420), "A1": (841, 594), "A0": (1189, 841)}
 
@@ -47,6 +48,70 @@ def _ribos(o):
         return None
 
 
+def _f(v):
+    """Skaičius trumpai: 80, 12.5, -3.25."""
+    x = _sk(v, 2)
+    if x is None:
+        return "?"
+    return f"{x:.2f}".rstrip("0").rstrip(".") if x != int(x) else str(int(x))
+
+
+def _taskas(p):
+    try:
+        return f"({_f(p[0])},{_f(p[1])})" + (f",{_f(p[2])}" if abs(float(p[2])) > 1e-6 else "")
+    except Exception:
+        return "?"
+
+
+def _geometrija(o, tipas, r):
+    """Vieno objekto aprašas AI patikrai, pvz. „LINE (0,0)→(80,0) L=80“. None - neaprašoma."""
+    g = lambda v: _gauti(o, v)
+    dydis = ""
+    if r:
+        (x0, y0, z0), (x1, y1, z1) = r
+        if None not in (x0, y0, x1, y1):
+            dydis = f", ribos {_f(x1 - x0)}×{_f(y1 - y0)}"
+    if tipas == "AcDbLine":
+        return f"LINE {_taskas(g('StartPoint'))}→{_taskas(g('EndPoint'))} L={_f(g('Length'))}"
+    if tipas == "AcDbCircle":
+        return f"CIRCLE c{_taskas(g('Center'))} R={_f(g('Radius'))}"
+    if tipas == "AcDbArc":
+        try:
+            kampai = f" {_f(math.degrees(g('StartAngle')))}°→{_f(math.degrees(g('EndAngle')))}°"
+        except Exception:
+            kampai = ""
+        return f"ARC c{_taskas(g('Center'))} R={_f(g('Radius'))}{kampai}"
+    if tipas in ("AcDbPolyline", "AcDb2dPolyline"):
+        k = g("Coordinates") or ()
+        n = len(k) // (2 if tipas == "AcDbPolyline" else 3)
+        lankai = 0
+        for i in range(min(n, 64)):
+            try:
+                if abs(o.GetBulge(i)) > 1e-9:
+                    lankai += 1
+            except Exception:
+                break
+        uzd = bool(g("Closed"))
+        return (f"POLYLINE {'uždara' if uzd else 'atvira'}, {n} virš." + (f", lankų {lankai}" if lankai else "")
+                + f", ilgis {_f(g('Length'))}" + (f", plotas {_f(g('Area'))}" if uzd else "") + dydis)
+    if tipas == "AcDbEllipse":
+        return f"ELLIPSE c{_taskas(g('Center'))} R {_f(g('MajorRadius'))}/{_f(g('MinorRadius'))}"
+    if tipas == "AcDbSpline":
+        return "SPLINE" + dydis
+    if tipas == "AcDbHatch":
+        return f"HATCH {g('PatternName') or ''}, plotas {_f(g('Area'))}"
+    if tipas == "AcDbRegion":
+        return f"REGION plotas {_f(g('Area'))}" + dydis
+    if tipas == "AcDb3dSolid":
+        z = ""
+        if r and None not in (r[0][2], r[1][2]):
+            z = f"×{_f(r[1][2] - r[0][2])}"
+        return f"3DSOLID tūris {_f(g('Volume'))}" + (dydis + z if dydis else "")
+    if tipas == "AcDbBlockReference":
+        return f"BLOCK „{g('EffectiveName') or g('Name') or ''}“ {_taskas(g('InsertionPoint'))}"
+    return None
+
+
 def formatas(plotis, aukstis, tol=6):
     """Kuriam formatui tinka matmenys (bet kuria orientacija) arba None."""
     a, b = sorted((plotis, aukstis))
@@ -60,7 +125,7 @@ def _erdve(talpa, likutis):
     """Vienos erdvės (ModelSpace ar lapo Block) santrauka. Grąžina (santrauka, kiek objektų perskaityta)."""
     s = {"objektai": 0, "tipai": {}, "sluoksniai": {}, "ribos": None, "kunai": 0, "vaizdai": 0,
          "apskritimai": 0, "asiu_linijos": 0, "tekstai": [], "matmenys": [], "staciakampiai": [],
-         "vertikalios": [], "horizontalios": [], "blokai": [], "sutrumpinta": False}
+         "vertikalios": [], "horizontalios": [], "blokai": [], "geometrija": [], "sutrumpinta": False}
     try:
         n = _kartoti(lambda: talpa.Count)
     except Exception:
@@ -87,6 +152,13 @@ def _erdve(talpa, likutis):
             if None not in (x0, y0, x1, y1):
                 mn = [min(mn[0], x0), min(mn[1], y0)]
                 mx = [max(mx[0], x1), max(mx[1], y1)]
+        if len(s["geometrija"]) < MAKS_GEOMETRIJOS and "Dimension" not in tipas and tipas not in ("AcDbText", "AcDbMText", "AcDbViewport"):
+            try:
+                aprasas = _geometrija(o, tipas, r)
+            except Exception:
+                aprasas = None
+            if aprasas:
+                s["geometrija"].append(aprasas + (f" [{sl}]" if sl and sl != "0" else ""))
         if tipas == "AcDb3dSolid":
             s["kunai"] += 1
         elif any(v in tipas for v in VAIZDAI):

@@ -1,12 +1,15 @@
-/* Brėžly 2.0 - AI korepetitorius (rodinys „Korepetitorius“). Naudoja brezly.js pagalbines: $, esc, api, sg,
-   nustatytiRodini, pranesti, INFO. Serverio pusė - korepetitorius.py, destytojo_akis.py, ai_tiekejai.py. */
+/* Brėžly 2.0 - AI korepetitorius, vienintelis programos rodinys (be pamokų). Mokymosi ciklas: tema -> AI paaiškina ir
+   duoda mažą užduotį -> studentas nubraižo -> „Nubraižiau – patikrink“ (ar Ctrl+Alt+T AutoCAD'e) -> AI patikrina pagal brėžinį.
+   Naudoja brezly.js pagalbines: $, esc, api, sg, nustatytiRodini, pranesti, INFO, miniIjungtas, miniPiesti.
+   Serverio pusė - korepetitorius.py, destytojo_akis.py, brezinio_santrauka.py, ai_tiekejai.py. */
 const Kor={
   nust:null, zinutes:[], laukia:false, priedas:null, kont:null, akis:null, tikrina:false,
   rezimas:null,
   REZIMAI:[["mokytis","Mokytis","Veda užuominomis - supranti pats"],
            ["pagalba","Greita pagalba","Trumpai: komanda ir kur spausti"],
            ["atsiskaitymas","Atsiskaitymas","Patikra prieš pateikiant darbą"]],
-  PAVYZDZIAI:["Kaip padaryti kirtinį veleno brėžinyje?","Kodėl VIEWBASE rodo detalę ne iš tos pusės?","Kokio storio turi būti kontūro ir ašių linijos?"],
+  PATIKRINK:"Nubraižiau – patikrink.",
+  GREITI:[["Paaiškink paprasčiau","Paaiškink paprasčiau."],["Kita užduotis","Duok kitą užduotį."]],
   MAKS_FAILAS:10*1024*1024,
 
   async rodyti(){
@@ -14,8 +17,9 @@ const Kor={
     this.rezimas=this.rezimas||sg("kor_rezimas")||"mokytis";
     $("#vidus").innerHTML=`<div class="kor">
       <div class="kor-galva">
-        <div><h1 class="ant1">Korepetitorius</h1><p class="po1">Klausk apie AutoCAD, įkelk užduotį arba patikrink brėžinį prieš atsiskaitymą.</p></div>
-        <button class="btn kor-nust-btn" onclick="Kor.nustatymuLangas()" title="AI nustatymai">AI nustatymai</button>
+        <div><h1 class="ant1">Korepetitorius</h1><p class="po1">Mokykis AutoCAD su AI: paaiškins, duos užduotį ir patikrins, ką nubraižei.</p></div>
+        <div class="kor-galvos-mygt"><button class="btn" id="korNaujas" onclick="Kor.isvalyti()" hidden>Naujas pokalbis</button>
+          <button class="btn kor-nust-btn" onclick="Kor.nustatymuLangas()" title="AI nustatymai">AI nustatymai</button></div>
       </div>
       <div class="skirt kor-rez" role="tablist" aria-label="Režimas">${this.REZIMAI.map(([id,p,a])=>
         `<button role="tab" aria-selected="${this.rezimas===id}" class="${this.rezimas===id?"akt":""}" onclick="Kor.keistiRezima('${id}')" title="${esc(a)}">${esc(p)}</button>`).join("")}</div>
@@ -35,6 +39,7 @@ const Kor={
   keistiRezima(id){
     this.rezimas=id; sg("kor_rezimas",id);
     document.querySelectorAll(".kor-rez button").forEach((b,i)=>{ const ak=this.REZIMAI[i][0]===id; b.classList.toggle("akt",ak); b.setAttribute("aria-selected",ak); });
+    this.piestiZinutes();
     api("/api/kor_nustatymai",{rezimas:id}).catch(()=>{});
   },
 
@@ -61,13 +66,17 @@ const Kor={
 
   piestiZinutes(){
     const z=$("#korZinutes"); if(!z) return;
+    const naujas=$("#korNaujas"); if(naujas) naujas.hidden=!this.zinutes.length||this.laukia;
     if(!this.zinutes.length&&!this.laukia){
+      const temos=(this.nust&&this.nust.temos)||[];
       z.innerHTML=`<div class="kor-tuscia">
-        <h2>Nuo ko pradedam?</h2>
+        <h2>Ką nori išmokti?</h2>
+        <p class="kor-tylu">Pasirink temą: paaiškinsiu esmę, duosiu mažą užduotį AutoCAD'e ir patikrinsiu, ką nubraižei.</p>
+        <ol class="kor-temos" aria-label="Temos eilės tvarka">${temos.map(t=>`<li><button class="kor-tema" onclick="Kor.tema('${esc(t.id)}')">${esc(t.pavadinimas)}</button></li>`).join("")}</ol>
         <div class="kor-pradzios">
+          <button class="kor-pr" onclick="Kor.tema('nulis')"><b>Mokytis nuo nulio</b><span>Niekada nebraižei AutoCAD'e - pradėsim nuo pirmo failo</span></button>
           <button class="kor-pr" onclick="document.querySelector('.kor-prisegti input').click()"><b>Įkelk užduotį</b><span>PDF ar nuotrauka - gausi planą žingsniais</span></button>
           <button class="kor-pr" onclick="Kor.patikrinti(true)"><b>Patikrink mano brėžinį</b><span>Dėstytojo akimis, prieš atsiskaitymą</span></button>
-          <button class="kor-pr" onclick="Kor.siusti(I18N.vertimas(Kor.PAVYZDZIAI[0]))"><b>Paklausk</b><span>${esc(this.PAVYZDZIAI[0])}</span></button>
         </div></div>`;
       return;
     }
@@ -77,8 +86,35 @@ const Kor={
         ? `<div class="kor-z kor-ai"><div class="kor-burb kor-klaida"><b>Nepavyko</b><span>${esc(m.klaida)}</span>
             ${m.kodas==="raktas"||m.kodas==="limitas"||m.kodas==="modelis"?`<button class="btn" onclick="Kor.nustatymuLangas()">AI nustatymai</button>`:`<button class="btn" onclick="Kor.kartoti()">Bandyti dar kartą</button>`}</div></div>`
         : `<div class="kor-z kor-ai"><div class="kor-burb" translate="no">${this.md(m.tekstas)}</div></div>`).join("")
-      + (this.laukia?`<div class="kor-z kor-ai"><div class="kor-burb kor-galvoja" role="status"><i></i><i></i><i></i><span>Galvoju...</span></div></div>`:"");
+      + (this.laukia?`<div class="kor-z kor-ai"><div class="kor-burb kor-galvoja" role="status"><i></i><i></i><i></i><span>Galvoju...</span></div></div>`:"")
+      + this.greitiHtml();
     z.scrollTop=z.scrollHeight;
+  },
+  /* Po AI atsakymo „Mokytis“ režime - mokymosi ciklo mygtukai */
+  greitiHtml(){
+    const pask=this.zinutes[this.zinutes.length-1];
+    if(this.laukia||!pask||pask.role!=="assistant"||pask.klaida||this.rezimas!=="mokytis") return "";
+    return `<div class="kor-greiti"><button class="btn pagr" onclick="Kor.nubraiziau()" title="Arba Ctrl+Alt+T AutoCAD'e">Nubraižiau – patikrink</button>
+      ${this.GREITI.map(([p,t],i)=>`<button class="btn" onclick="Kor.siusti(I18N.vertimas(Kor.GREITI[${i}][1]))">${esc(p)}</button>`).join("")}</div>`;
+  },
+  paskutinisAtsakymas(n){
+    const m=[...this.zinutes].reverse().find(x=>x.role==="assistant"&&!x.klaida); if(!m) return "";
+    const t=String(m.tekstas).replace(/\*\*|`/g,"").replace(/\s+/g," ").trim();
+    return n&&t.length>n?t.slice(0,n-1)+"…":t;
+  },
+  async tema(id){
+    if(!this.turiRakta()){ if(rodinys!=="korepetitorius") await this.rodyti(); pranesti("Pirma prijunk nemokamą AI."); return; }
+    this.keistiRezima("mokytis");
+    const t=((this.nust&&this.nust.temos)||[]).find(x=>x.id===id);
+    this.siusti(id==="nulis"||!t?I18N.vertimas("Noriu išmokti AutoCAD nuo nulio."):I18N.vertimas(`Išmokyk mane: ${t.pavadinimas}.`));
+  },
+  /* „Nubraižiau – patikrink“: mygtukas, mini kortelė ir Ctrl+Alt+T AutoCAD'e */
+  async nubraiziau(){
+    if(rodinys!=="korepetitorius"&&!miniIjungtas()) await this.rodyti();
+    if(!this.nust){ try{ this.nust=await api("/api/kor_nustatymai",{}); }catch(e){} }
+    if(!this.turiRakta()){ if(rodinys!=="korepetitorius") await this.rodyti(); pranesti("Pirma prijunk nemokamą AI."); return; }
+    if(this.laukia) return;
+    this.siusti(I18N.vertimas(this.PATIKRINK));
   },
   /* Saugus mažas markdown: tik **paryškinimas**, `kodas`, sąrašai ir pastraipos */
   md(t){
@@ -124,6 +160,7 @@ const Kor={
     if(ivestis){ ivestis.value=""; this.aukstis(ivestis); }
     this.zinutes.push({role:"user",tekstas,priedas:priedas&&priedas.vardas});
     this.priedas=null; this.piestiPrieda(); this.laukia=true; this.paskutinis={tekstas,priedas}; this.piestiZinutes(); this.mygtukas();
+    if(miniIjungtas()) miniPiesti();
     const k=await this.kontekstas();
     const kontekstas=k&&k.santrauka?{santrauka:k.santrauka,pastabos:k.pastabos}:{santrauka:null};
     let r;
@@ -132,6 +169,7 @@ const Kor={
     this.laukia=false;
     this.zinutes.push(r.ok?{role:"assistant",tekstas:r.atsakymas}:{role:"assistant",klaida:r.klaida||"Nepavyko gauti atsakymo.",kodas:r.kodas});
     if(rodinys==="korepetitorius"){ this.piestiZinutes(); this.mygtukas(); }
+    if(miniIjungtas()) miniPiesti();
   },
   kartoti(){
     const p=this.paskutinis; if(!p) return;
@@ -147,7 +185,7 @@ const Kor={
     const busena=!k?"Dar netikrinta":!k.prisijungta?"AutoCAD neprijungtas":!sa?"Brėžinys neatidarytas":sa.failas;
     const lapai=sa?(sa.lapai||[]).filter(l=>(l.turinys??l.objektai)>0).map(l=>l.vardas):[];
     s.innerHTML=`<h2 class="kor-s-ant">Tavo brėžinys</h2>
-      <p class="kor-busena ${sa?"yra":""}" translate="no">${esc(busena)}</p>
+      <p class="kor-busena ${sa?"yra":""}" ${sa?'translate="no"':""}>${esc(busena)}</p>
       ${sa?`<p class="kor-s-info">${sa.model&&sa.model.kunai?`<span>Tūriniai kūnai: ${sa.model.kunai}</span>`:""}${lapai.length?`<span>Lapai: ${esc(lapai.join(", "))}</span>`:""}</p>`:""}
       <button class="btn pagr kor-tikr" onclick="Kor.patikrinti()" ${this.tikrina?"disabled":""}>${this.tikrina?"Tikrinu...":"Patikrink mano brėžinį"}</button>
       <small class="kor-tylu">„Dėstytojo akis“ veikia be interneto: rėmelis, kampinis įrašas, šriftas, sluoksniai, matmenys, vaizdai lape.</small>
@@ -194,7 +232,7 @@ const Kor={
           <button class="btn pagr" onclick="Kor.issaugotiRakta()">Išsaugoti ir patikrinti</button></div>
           <small id="korRaktoBusena" role="status"></small></li>
       </ol>
-      <p class="kor-tylu">Nemokamo Gemini lygio užklausas Google gali naudoti savo produktams tobulinti. Nesiųsk asmeninių duomenų. Pamokos ir „Dėstytojo akis“ veikia ir be AI.</p>
+      <p class="kor-tylu">Nemokamo Gemini lygio užklausas Google gali naudoti savo produktams tobulinti. Nesiųsk asmeninių duomenų. „Dėstytojo akis“ (dešinėje) veikia ir be AI.</p>
     </div>`;
   },
   async pasirinkti(id){

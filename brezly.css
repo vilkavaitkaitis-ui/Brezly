@@ -1432,7 +1432,7 @@ body.mini-rez #mini{background:transparent}
   backdrop-filter:var(--stiklas-blur);-webkit-backdrop-filter:var(--stiklas-blur);border-radius:var(--spind)!important;color:var(--text)}
 .kor-pokalbis{display:flex;flex-direction:column;min-height:420px}
 .kor-pokalbis>div{display:flex;flex-direction:column;flex:1;min-height:0}
-.kor-zinutes{flex:1;min-height:300px;max-height:calc(100vh - 330px);overflow:auto;padding:18px 18px 8px;display:flex;flex-direction:column;gap:12px}
+.kor-zinutes{flex:1;min-height:280px;max-height:calc(100vh - 410px);overflow:auto;padding:18px 18px 8px;display:flex;flex-direction:column;gap:12px}
 .kor-z{display:flex}
 .kor-man{justify-content:flex-end}
 .kor-burb{max-width:min(640px,88%);padding:11px 15px;border:1px solid var(--line);border-radius:18px!important;background:var(--blyski);font-size:14.5px;line-height:1.55;overflow-wrap:anywhere}
@@ -1466,6 +1466,20 @@ body.mini-rez #mini{background:transparent}
 .kor-eil .btn.pagr{background:var(--cta);border:0;color:var(--cta-tekstas);box-shadow:var(--cta-blyksnis),var(--cta-seselis)}
 .kor-prisegti{cursor:pointer;display:inline-flex;align-items:center}
 .kor-priedas[hidden]{display:none}
+/* 2.0 be pamokų: temų kelias, mokymosi ciklo mygtukai, naujas pokalbis */
+.kor-galva>.kor-galvos-mygt{flex:none;display:flex;gap:8px;align-items:center;margin-top:6px}
+.kor-galvos-mygt .kor-nust-btn{margin-top:0}
+#korNaujas{border-radius:999px!important}
+#korNaujas[hidden]{display:none}
+.kor-tuscia>.kor-tylu{margin:-4px 0 14px}
+.kor-temos{list-style:none;margin:0 0 16px;padding:0;display:flex;flex-wrap:wrap;gap:8px;counter-reset:tema}
+.kor-temos li{counter-increment:tema}
+.kor-tema{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:6px 16px 6px 8px;border:1px solid var(--line);border-radius:999px!important;background:var(--blyski);color:var(--text);font:600 14px var(--font);cursor:pointer}
+.kor-tema::before{content:counter(tema);display:grid;place-items:center;flex:none;width:26px;height:26px;border-radius:50%!important;background:var(--pasirinkta);color:var(--muted);font:600 12px var(--mono)}
+.kor-tema:hover{border-color:var(--geltona);background:var(--accent-soft)}
+.kor-greiti{display:flex;flex-wrap:wrap;gap:8px;margin-top:2px}
+.kor-greiti .btn{border-radius:999px!important;min-height:40px}
+.mi-v .mi-logo{width:30px;height:30px;flex:none}
 .kor-priedas{display:flex;align-items:center;gap:8px;margin-bottom:8px;padding:6px 6px 6px 12px;border:1px dashed var(--line-stipri);border-radius:12px!important;width:max-content;max-width:100%}
 .kor-x{width:32px;height:32px;border:0;border-radius:50%!important;background:var(--card-hi);color:var(--text);cursor:pointer}
 .kor-pastaba{display:block;margin-top:8px;color:var(--muted);font-size:12px}
@@ -1507,7 +1521,8 @@ body.mini-rez #mini{background:transparent}
   .kor-pradzios{grid-template-columns:1fr}
   .kor-zinutes{max-height:none;min-height:240px}
   .kor-galva{flex-direction:column;gap:0}
-  .kor-nust-btn{margin:0 0 10px}
+  .kor-nust-btn{margin:0}
+  .kor-galva>.kor-galvos-mygt{margin:0 0 10px}
   .vidus:has(> .kor){padding:12px}
 }
 @media (prefers-reduced-transparency:reduce){.kor-pokalbis,.kor-sonas{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}}
