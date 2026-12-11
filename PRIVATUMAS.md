@@ -1,8 +1,8 @@
 # Brėžly privatumo politika
 
-*Galioja nuo 2026-11-18.* English version below.
+*Galioja nuo 2026-12-11.* English version below.
 
-Brėžly – nemokama AutoCAD mokymosi programa. Ji sukurta taip, kad apie tave **nieko nesiųstų**.
+Brėžly – nemokama AutoCAD mokymosi programa. Ji sukurta taip, kad apie tave **nieko nesiųstų** – nebent pats įjungsi AI korepetitorių su savo raktu.
 
 ## Programa (Brezly_Setup.exe, Microsoft Store versija, AutoCAD priedas Brezly.lsp)
 
@@ -19,6 +19,13 @@ Brėžly – nemokama AutoCAD mokymosi programa. Ji sukurta taip, kad apie tave 
   Windows ir AutoCAD versijos, aplankų keliai). Jis niekur nesiunčiamas – jį persiųsti gali tik tu pats.
   Prieš siųsdamas gali jį atsidaryti ir peržiūrėti.
 - **Progreso eksportas** sukuria failą `Dokumentai\Brezly\perkelimas` – tik tavo kompiuteryje.
+- **AI korepetitorius** (nebūtinas, nuo 2.0): veikia tik kai pats įvedi savo AI tiekėjo raktą (Google Gemini,
+  Groq arba Anthropic Claude). Raktas saugomas tik tavo kompiuteryje (`Dokumentai\Brezly\ai.json`). Kai klausi,
+  pasirinktam tiekėjui siunčiama: tavo klausimas, atidaryto brėžinio santrauka (lapai, sluoksniai, objektų kiekiai,
+  tekstai, matmenys, failo vardas – be failo kelio) ir tavo pridėtas užduoties failas. Tiekėjas duomenis tvarko pagal
+  savo sąlygas: nemokamo Gemini lygio užklausas Google gali naudoti savo produktams tobulinti, jas gali skaityti žmonės.
+  Todėl nesiųsk asmens duomenų. Brėžly šių duomenų niekur kitur nesiunčia ir nesaugo. Be rakto niekas nesiunčiama;
+  „Dėstytojo akis“ (brėžinio patikra) veikia be interneto.
 - **Brėžly Pilotas AI režimas** (nebūtinas, tik kodo pakete): jei pats įrašai savo Anthropic API raktą, tavo
   įvestas aprašymas ar nuotrauka siunčiami Anthropic, kad būtų sukurtas brėžinys. Be rakto niekas nesiunčiama.
 
@@ -46,9 +53,9 @@ Brėžly – nepriklausoma programa, nesusijusi su Autodesk, Inc. AutoCAD® yra 
 
 # Brėžly privacy policy (English)
 
-*Effective 2026-11-18.*
+*Effective 2026-12-11.*
 
-Brėžly is a free AutoCAD learning app built to **send nothing about you**.
+Brėžly is a free AutoCAD learning app built to **send nothing about you** – unless you turn on the AI tutor with your own key.
 
 **The app** (Brezly_Setup.exe, the Microsoft Store version and the Brezly.lsp AutoCAD add-on) stores your progress,
 practice drawings and a log only on your computer, in `Documents\Brezly`. There are no accounts, ads or usage
@@ -56,7 +63,12 @@ analytics. It reads the drawing open in your AutoCAD only to check it; nothing i
 (installer) version checks GitHub for updates; the Microsoft Store version does not go online – the Store updates it.
 Fonts and images ship inside the app;
 nothing is loaded from other websites. „Report a problem“ (log, progress, Windows/AutoCAD versions and folder paths) and
-progress export create files on your computer only – you decide whether to send them. The optional Brėžly Pilot AI mode sends
+progress export create files on your computer only – you decide whether to send them. The optional AI tutor (2.0) works only if you enter your own
+AI provider key (Google Gemini, Groq or Anthropic Claude), kept on your computer only (`Documents\Brezly\ai.json`). When you ask,
+it sends the chosen provider your question, a summary of the open drawing (sheets, layers, object counts, texts, dimensions,
+file name without its path) and the task file you attach. The provider handles them under its own terms – Google may use
+free-tier Gemini requests to improve its products and people may read them, so don't send personal data. „Tutor's eye“
+(the drawing check) works offline. The optional Brėžly Pilot AI mode sends
 your text or photo to Anthropic only if you enter your own API key.
 
 **Demo sign-up** (website) collects your e-mail address (and anything else you choose to enter) only to tell you when

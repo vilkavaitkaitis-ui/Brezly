@@ -48,6 +48,7 @@
 <header id="galva">
   <button class="logo" onclick="rodytiPradzia()" aria-label="Brėžly - pamokos"><svg class="bh-zenklas" aria-hidden="true"><use href="#bhLogo"/></svg><b>BRĖŽLY</b><em class="v-zyme" id="verZyme">1.3</em><span class="hidden" id="ver"></span></button>
   <nav class="nav" id="nav" aria-label="Meniu">
+    <button data-v="korepetitorius" onclick="rodytiKorepetitoriu()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/><path d="M8.5 10.5h.01M12 10.5h.01M15.5 10.5h.01" stroke-width="2.6" stroke-linecap="round"/></svg>Korepetitorius</button>
     <button data-v="pradzia" onclick="rodytiPradzia()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 10.5 12 4l9 6.5V20H3z"/><path d="M9 20v-6h6v6"/></svg>Pamokos</button>
     <button data-v="praktika" onclick="rodytiPraktika()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 3h11l5 5v13H4z"/><path d="M15 3v5h5"/><path d="M8 17l3-6 3 4 2-2"/></svg>Praktika<span class="taskelis hidden" id="praktikosTaskelis"></span></button>
     <button data-v="spinta" onclick="rodytiSpinta()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M8 4 4 7l2 4 2-1v10h8V10l2 1 2-4-4-3c-1 2-2.5 3-4 3S9 6 8 4z"/></svg>Spinta<span class="taskelis hidden" id="naujiTaskelis"></span></button>
@@ -95,6 +96,7 @@
 <div id="gidas" class="hidden"><div class="g-robot gyvas" id="gidoRobotas"></div><div class="burbulas"><div class="g-tekstas"></div><div class="g-mygt"></div></div><button class="g-x" title="Uždaryti" onclick="Gidas.slepti(true)">✕</button></div>
 
 <script src="mokymas.js"></script>
+<script src="korepetitorius.js"></script>
 <script src="brezly.js"></script>
 </body>
 </html>

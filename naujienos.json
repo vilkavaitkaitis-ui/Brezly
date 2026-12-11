@@ -2,6 +2,31 @@
  "_aprasas": "Brėžly versijų naujienos, naujausia viršuje. Iš čia: langas „Kas naujo“ programoje, AutoCAD priedo versija (irankiai/generuoti.py) ir GitHub Release aprašas, kai paleidžiant surinkimą laukelis „Kas naujo“ paliktas tuščias. Prieš išleidžiant naują versiją - įrašyk ją čia.",
  "versijos": [
   {
+   "versija": "2.0",
+   "pavadinimas": "AI korepetitorius",
+   "aprasas": "Brėžly dabar ne tik pamokos, bet ir AI korepetitorius šalia AutoCAD: mato tavo brėžinį, perskaito užduotį ir padeda ją atlikti pačiam.",
+   "punktai": [
+    "Naujas pagrindinis langas „Korepetitorius“: klausk lietuviškai, o jis atsako pagal tai, kas tavo brėžinyje.",
+    "Trys režimai: Mokytis (veda užuominomis), Greita pagalba (trumpai: komanda ir kur spausti) ir Atsiskaitymas (patikra prieš pateikiant).",
+    "Įkelk užduoties PDF ar nuotrauką - gausi planą žingsniais: formatas, vaizdai, masteliai, nuo ko pradėti.",
+    "„Dėstytojo akis“ patikrina brėžinį be interneto: rėmelis, kampinis įrašas (ir ar netrūksta jo kairės linijos), šriftas, sluoksniai, Defpoints, matmenys, 3D modelis ir vaizdai lape.",
+    "Brėžly lieka nemokamas: AI veikia su tavo paties nemokamu Google Gemini arba Groq raktu, kuris lieka tik tavo kompiuteryje. Raktą įvesi per trijų žingsnių vedlį.",
+    "Pamokos, praktika ir kontrolinis testas niekur nedingo - rasi juos meniu „Pamokos“ ir „Praktika“."
+   ],
+   "en": {
+    "pavadinimas": "AI tutor",
+    "aprasas": "Brėžly is now more than lessons: an AI tutor next to AutoCAD that sees your drawing, reads your task and helps you do it yourself.",
+    "punktai": [
+     "New main screen „Tutor“: ask a question and it answers based on what's in your drawing.",
+     "Three modes: Learn (guides with hints), Quick help (short: the command and where to click) and Hand-in check (a review before you submit).",
+     "Upload your task as a PDF or picture - you get a step-by-step plan: sheet size, views, scales, where to start.",
+     "„Tutor's eye“ checks your drawing offline: border, title block (including a missing left line), font, layers, Defpoints, dimensions, the 3D model and the views on the sheet.",
+     "Brėžly stays free: the AI runs on your own free Google Gemini or Groq key, kept on your computer only. A three-step wizard helps you add it.",
+     "Lessons, practice and the placement test are still here - find them under „Lessons“ and „Practice“."
+    ]
+   }
+  },
+  {
    "versija": "1.6",
    "pavadinimas": "Naujas dizainas ir kontrolinis testas",
    "aprasas": "Brėžly atrodo kitaip: permatomi skydeliai, nauji šriftai ir spalvos. Ir dar keli dalykai, kurių prašėte.",

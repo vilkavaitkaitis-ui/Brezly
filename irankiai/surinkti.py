@@ -17,12 +17,13 @@ SAKNIS = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ISVESTIS = os.path.join(SAKNIS, "isvestis")
 
 # Failai šalia programos (sąsaja, turinys). Aplankas praktika/ - visas.
-DUOMENYS = ["brezly.html", "brezly.css", "brezly.js", "brezly.ico", "pamokos.json", "pamokos_en.json", "sasaja_en.json", "naujienos.json", "mokymas.js", "zinynas.json", "issukiai.json"]
+DUOMENYS = ["brezly.html", "brezly.css", "brezly.js", "brezly.ico", "pamokos.json", "pamokos_en.json", "sasaja_en.json", "naujienos.json", "mokymas.js", "zinynas.json", "issukiai.json", "korepetitorius.js"]
 APLANKAI = ["praktika", "sriftai", "paveiksleliai"]
 # Įrašomi tik GitHub surinkime (versija ir atnaujinimų adresas)
 NEBUTINI = ["versija.txt", "atnaujinimai_url.txt"]
 # Python moduliai (.exe juos randa pats; ZIP atnaujinimui reikia išvardyti)
-MODULIAI = ["brezly.py", "serveris.py", "branduolys.py", "pamokos.py", "praktika.py", "kalba.py", "vertimas.py", "issukiai.py"]
+MODULIAI = ["brezly.py", "serveris.py", "branduolys.py", "pamokos.py", "praktika.py", "kalba.py", "vertimas.py", "issukiai.py",
+            "ai_tiekejai.py", "brezinio_santrauka.py", "destytojo_akis.py", "korepetitorius.py"]
 
 
 def _kelias(v):

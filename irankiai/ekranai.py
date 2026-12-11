@@ -47,6 +47,7 @@ RODINIAI = [
     ("15_kontrolinis", "S.kontrolinis=null;Kontrolinis.rodyti()"),
     ("16_kontrolinis_klausimas", "Kontrolinis.pradeti();Kontrolinis.b.eile.forEach(e=>e.kl=[0,1]);Kontrolinis.atsakyti(-1)"),
     ("17_kontrolinis_rezultatas", "S.kontrolinis={d:'2026-11-28',sustojo:true,rez:Object.fromEntries(INFO.pamokos.map((p,i)=>[p.id,i<4?'moki':i<6?'pakartok':'mokysiesi'])),uzd:{plokstele:true,uzapvalinta:false}};Kontrolinis.rezultatas()"),
+    ("19_korepetitorius", "Kor.nust=null;rodytiKorepetitoriu()"),
     ("18_kontrolinis_uzduotis", "S.kontrolinis={d:'2026-11-28',sustojo:false,rez:Object.fromEntries(INFO.pamokos.map(p=>[p.id,'moki'])),uzd:{plokstele:null,matmenys:null,uzapvalinta:null}};Kontrolinis.ats={teisingai:false,pastabos:['Trūksta: apskritimas ⌀10.']};Kontrolinis.uzduotis('plokstele')"),
 ]
 PRIES_KADRA = """(()=>{ try{ if(!$('#langelis').classList.contains('hidden')) uzdarytiLangeli(); }catch(e){}

@@ -16,6 +16,7 @@ Naujos versijos įsidiegia pačios – Brėžly pasiūlys atnaujinti.
 
 ## Kas viduje
 
+- **AI korepetitorius (2.0):** mato tavo brėžinį AutoCAD'e, perskaito užduoties PDF ar nuotrauką ir veda žingsniais; režimai Mokytis / Greita pagalba / Atsiskaitymas; „Dėstytojo akis“ patikrina brėžinį be interneto. AI - su tavo paties nemokamu Gemini ar Groq raktu, todėl Brėžly lieka nemokamas. Planas - [docs/ROADMAP.md](docs/ROADMAP.md)
 - 15 pamokų (81 žingsnis) – nuo kampinio įrašo ir tikslaus braižymo (OSNAP, sekimas), redagavimo (TRIM, OFFSET, MIRROR, masyvai) ir 2D pjūvio iki 3D detalės, projekcijų, pjūvių ir A3 lapo
 - 8 praktikos užduotys: 2D A4 ir 3D A3 lapuose, su automatiniu tikrinimu
 - Egzamino režimas su laikmačiu, „Mano silpnos vietos“, komandų eilutės treniruoklis
@@ -53,6 +54,7 @@ ir AutoCAD komandų eilutėje įrašyk `(load (getfiled "Brezly" "" "txt" 0))` �
 |---|---|
 | Programa (Windows) | `brezly.py` – veiksmai, `serveris.py` – vietinis serveris, langas, ryšys su AutoCAD (bendras su Pilotu) |
 | Sąsaja | `brezly.html` + `brezly.css` + `brezly.js` |
+| AI korepetitorius | `korepetitorius.py` (režimai, kontekstas), `ai_tiekejai.py` (Gemini, Groq, Claude per urllib), `brezinio_santrauka.py` + `destytojo_akis.py` (brėžinio patikra be AI), `korepetitorius.js` (rodinys); aprašas - `docs/PRD.md` |
 | Pamokų tekstai | `pamokos.json` (naudoja ir programa, ir programėlė); anglų kalba - `pamokos_en.json` |
 | Pamokų tikrinimas AutoCAD'e | `pamokos.py` – žodynas `TIKRINIMAS`: žingsnio id → (tikrinti, parodyti) |
 | Praktikos užduotys ir taisyklės | `praktika/uzduotys.json` (naudoja programa, programėlė ir AutoCAD priedas; anglų tekstai - laukas `en`) |

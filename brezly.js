@@ -1061,7 +1061,7 @@ const Gidas = {
   ],
 
   /* ---- reakcijos ---- */
-  pradzia(){ this.piestiJungikli(); if(!sg("cadet_turas") && sg("vedlys")) setTimeout(()=>this.pradetiTura(this.PRADZIOS_TURAS,"cadet_turas"),2900); },
+  pradzia(){ this.piestiJungikli(); if(!sg("cadet_turas") && sg("vedlys")) setTimeout(()=>{ if(rodinys!=="pradzia") rodytiPradzia(); this.pradetiTura(this.PRADZIOS_TURAS,"cadet_turas"); },2900); },
   zingsnioPradzia(nr){
     clearTimeout(this.nuobodu);
     if(!sg("cadet_turas_zingsnis")){ setTimeout(()=>this.pradetiTura(this.ZINGSNIO_TURAS,"cadet_turas_zingsnis"),450); return; }
@@ -1919,9 +1919,11 @@ function issPerziura(id){
 
 function rodytiNustatymus(){
   nustatytiRodini("nustatymai");
+  setTimeout(()=>Kor.nustatymuBlokas().then(h=>{ const v=$("#korNustVieta"); if(v&&h&&rodinys==="nustatymai") v.outerHTML=h; }),0);
   const t=temosNustatymas(), dyd=sg("dydis")||"auto", komp=langoRez()==="kompaktiskas", lrez=langoRez(), sep=INFO.windows?"\\":"/";
   const pas=(rinkinys,dab,f)=>`<div class="pasir">${rinkinys.map(([v,p])=>`<button aria-pressed="${dab===v}" onclick="${f(v)}">${p}</button>`).join("")}</div>`;
   $("#vidus").innerHTML=`<h1 class="ant1">Nustatymai</h1><p class="po1">Kaip tau patogiau mokytis.</p>
+  <div id="korNustVieta"></div>
   <div class="nust-gr"><h3>Vaizdas</h3>
     <div class="nust-eil"><div><b>Tema</b><small>„Kaip AutoCAD“ - persijungia kartu su AutoCAD tema, o kai AutoCAD uždarytas - kaip Windows.</small></div>${pas([["autocad","◐ Kaip AutoCAD"],["dark","☾ Tamsi"],["light","☀ Šviesi"]],t,v=>`sg('tema','${v}');taikytiTema()`)}</div>
     <div class="nust-eil"><div><b>Kalba / Language</b><small>Brėžly sąsajos ir pamokų kalba. Language of the interface and lessons.</small></div>${pas([["lt","Lietuvių"],["en","English"]],sg("kalba")||"lt",v=>`sg('kalba','${v}');planuotiSaugojima(true);setTimeout(()=>location.reload(),300)`)}</div>
@@ -2432,7 +2434,7 @@ r();<\/script></body></html>`;
   $("#verZyme").textContent=String(INFO.versija).split(" ")[0];
   inicializuotiDaiktus(); piestiZaideja(); setTimeout(tikrintiAtlygius,3200); Egzaminas.ciklas();
   rodytiPatarima(); setInterval(rodytiPatarima,20000); Robotas.pradeti();
-  rodytiPradzia(); tikrintiBusena(); Gidas.pradzia();
+  rodytiKorepetitoriu(); tikrintiBusena(); Gidas.pradzia();
   setInterval(()=>{if(!tikrina)api("/api/ping",{}).catch(()=>{});},3000);
   // būsena ir automatinis tikrinimas: dažnai, kai langas matomas; sumažintas langas AutoCAD netrukdo
   (function busenosCiklas(){ setTimeout(async()=>{ if(!tikrina&&!document.hidden) await tikrintiBusena().catch(()=>{}); busenosCiklas(); },
