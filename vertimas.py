@@ -1,5 +1,5 @@
 """
-Brėžly kalba: lietuvių (numatytoji) arba anglų.
+Monge kalba: lietuvių (numatytoji) arba anglų.
 
 Pranešimai kode rašomi abiem kalbomis vienoje vietoje:  tr("Neradau apskritimo.", "No circle found.")
 Kalbą nustato sąsaja (/api/info?kalba=en) - viena programa, vienas naudotojas, todėl užtenka globalios reikšmės.

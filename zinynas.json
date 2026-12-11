@@ -1,5 +1,5 @@
 {
-  "_aprasas": "Brėžly žinynas: inžinerinės grafikos terminai LT-EN ir standartų atmintinė. Naudoja programa (brezly.js) ir programėlė (app/). Skaičiai - pagal LST EN ISO standartus ir įprastą mokymo praktiką; tikslius reikalavimus visada patikslink pas dėstytoją.",
+  "_aprasas": "Monge žinynas: inžinerinės grafikos terminai LT-EN ir standartų atmintinė. Naudoja programa (brezly.js) ir programėlė (app/). Skaičiai - pagal LST EN ISO standartus ir įprastą mokymo praktiką; tikslius reikalavimus visada patikslink pas dėstytoją.",
   "terminai": [
     {"lt": "brėžinys", "en": "drawing", "ka": "Grafinis dokumentas su vaizdais, matmenimis ir kampiniu įrašu.", "ka_en": "A graphic document with views, dimensions and a title block."},
     {"lt": "darbo brėžinys", "en": "detail drawing (working drawing)", "ka": "Vienos detalės brėžinys su viskuo, ko reikia jai pagaminti.", "ka_en": "A drawing of one part with everything needed to make it."},
@@ -62,8 +62,8 @@
   "atmintine": [
     {"pavadinimas": "Formatai", "pavadinimas_en": "Sheet sizes", "eilutes": [
       ["A4", "210 × 297 mm"], ["A3", "297 × 420 mm"], ["A2", "420 × 594 mm"], ["A1", "594 × 841 mm"], ["A0", "841 × 1189 mm"]],
-     "pastaba": "Kiekvienas didesnis formatas - du mažesni. Rėmelis: kairėje 20 mm (įsegimui), kitur 5 mm (taip Brėžly pamokose; ISO 5457 - 10 mm). Kampinis įrašas - apatiniame dešiniame kampe.",
-     "pastaba_en": "Each larger size equals two smaller ones. Border: 20 mm on the left (for filing), 5 mm elsewhere (as in Brėžly lessons; ISO 5457 - 10 mm). The title block goes in the bottom right corner."},
+     "pastaba": "Kiekvienas didesnis formatas - du mažesni. Rėmelis: kairėje 20 mm (įsegimui), kitur 5 mm (taip Monge pamokose; ISO 5457 - 10 mm). Kampinis įrašas - apatiniame dešiniame kampe.",
+     "pastaba_en": "Each larger size equals two smaller ones. Border: 20 mm on the left (for filing), 5 mm elsewhere (as in Monge lessons; ISO 5457 - 10 mm). The title block goes in the bottom right corner."},
     {"pavadinimas": "Linijos (LST EN ISO 128)", "pavadinimas_en": "Lines (ISO 128)", "eilutes": [
       ["Storoji ištisinė", "matomi kontūrai · 0,5-0,7 mm", "Continuous thick", "visible outlines · 0.5-0.7 mm"],
       ["Plonoji ištisinė", "matmenų, iškeliamosios, brūkšniavimo · 0,25-0,35 mm", "Continuous thin", "dimension, extension, hatching · 0.25-0.35 mm"],

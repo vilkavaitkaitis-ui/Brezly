@@ -1,4 +1,4 @@
-/* Brėžly: žinynas (terminai LT–EN, standartų atmintinė) ir komandų eilutės treniruoklis.
+/* Monge: žinynas (terminai LT–EN, standartų atmintinė) ir komandų eilutės treniruoklis.
    Vienas failas programai (brezly.html) ir programėlei telefone (app/). Be priklausomybių ir be interneto.
    Spalvos - iš --mk-* kintamųjų (kiekviena sąsaja juos nustato pagal savo temą), su tamsiomis atsarginėmis. */
 (function(){
@@ -123,11 +123,11 @@ function atmintineHTML(d){
 }
 function spausdinti(d){
   const w = window.open("", "_blank"); if (!w) return;
-  w.document.write(`<!doctype html><html lang="${kalba}"><head><meta charset="utf-8"><title>Brėžly - ${esc(t("atmintine"))}</title><style>
+  w.document.write(`<!doctype html><html lang="${kalba}"><head><meta charset="utf-8"><title>Monge - ${esc(t("atmintine"))}</title><style>
 body{font:12px/1.4 system-ui,Segoe UI,sans-serif;margin:14mm;color:#111}h1{font-size:18px;margin:0 0 10px}
 .mk-atm{columns:2;column-gap:10mm}.mk-a{break-inside:avoid;margin:0 0 6mm}.mk-a h3{font-size:13px;margin:0 0 4px}
 table{width:100%;border-collapse:collapse}td{border-top:1px solid #ccc;padding:2px 4px 2px 0;vertical-align:top}td:first-child{width:44%;color:#444}
-.mk-a p,.mk-past{color:#444;font-size:11px;margin:4px 0 0}</style></head><body><h1>Brėžly · ${esc(t("atmintine"))}</h1>${atmintineHTML(d)}</body></html>`);
+.mk-a p,.mk-past{color:#444;font-size:11px;margin:4px 0 0}</style></head><body><h1>Monge · ${esc(t("atmintine"))}</h1>${atmintineHTML(d)}</body></html>`);
   w.document.close(); w.focus(); setTimeout(() => w.print(), 250);
 }
 function zinynas(el, o = {}){

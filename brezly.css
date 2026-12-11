@@ -717,6 +717,39 @@ h2{font:600 12px var(--kond);letter-spacing:.14em;text-transform:uppercase;color
   --cmd:var(--anglis-95); --accent-soft:rgba(255,138,76,.16); --blyski:rgba(255,255,255,.08); --pasirinkta:rgba(255,255,255,.16);
   --lango-fonas:rgba(24,36,56,.82); --burbulo-fonas:rgba(24,36,56,.9);
 }
+/* ===================== MONGE: neutralus tema (Monžo epiūras) =====================
+   Paletė: rašalas #17202B, mėlyna #1D3B5E, pilkos #56606E/#B9C3CC/#C9D1D8, popierius #EEF1F3,
+   raudona tik klaidoms ir antspaudui #B8322A. Be stiklo, be perėjimų, be švytėjimų. */
+:root,:root[data-theme="light"]{
+  --monge-melyna:#1D3B5E; --monge-rasalas:#17202B; --monge-raudona:#B8322A;
+  --accent:#1D3B5E; --accent2:#1D3B5E;
+  --bg:#EEF1F3; --fonas:#EEF1F3; --svytis-1:transparent; --svytis-2:transparent;
+  --panel:#FFFFFF; --card:#FFFFFF; --card-hi:#F3F5F7; --line:#C9D1D8; --line-stipri:#B9C3CC;
+  --blyksnis:transparent;
+  --text:#17202B; --muted:#56606E; --ok:#1D3B5E; --err:#B8322A; --cmd:#17202B;
+  --accent-soft:rgba(29,59,94,.09); --blyski:rgba(23,32,43,.04); --pasirinkta:#FFFFFF;
+  --lango-fonas:#FFFFFF; --burbulo-fonas:#FFFFFF;
+  --stiklas-blur:none;
+  --cta:linear-gradient(#1D3B5E,#1D3B5E); --cta-tekstas:#FFFFFF; --cta-seselis:none; --cta-blyksnis:none;
+  --seselis-mazas:none;
+  --gerai-fonas:#E6EDF5; --blogai-fonas:#F7E6E4;
+  --font:"IBM Plex Sans","Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;
+  --kond:"Barlow Condensed","Bahnschrift SemiCondensed","Bahnschrift","Segoe UI Semibold",sans-serif;
+  --mono:"IBM Plex Mono","Cascadia Mono",Consolas,monospace;
+  --r:6px; --spind:8px;
+}
+:root[data-theme="dark"]{
+  --accent:#9DB8D9; --accent2:#9DB8D9;
+  --bg:#141A21; --fonas:#141A21; --svytis-1:transparent; --svytis-2:transparent;
+  --panel:#1B232C; --card:#1F2832; --card-hi:#26303B; --line:#33404D; --line-stipri:#44525F;
+  --blyksnis:transparent;
+  --text:#E6EDF5; --muted:#9AA6B2; --ok:#9DB8D9; --err:#E0786F; --cmd:#0E1318;
+  --accent-soft:rgba(157,184,217,.12); --blyski:rgba(255,255,255,.05); --pasirinkta:#26303B;
+  --lango-fonas:#1F2832; --burbulo-fonas:#1F2832;
+  --cta:linear-gradient(#C9D6E4,#C9D6E4); --cta-tekstas:#17202B;
+  --gerai-fonas:#1E2C3B; --blogai-fonas:#3A2220;
+}
+
 /* == ŽETONŲ PABAIGA == */
 *,*::before,*::after{border-radius:0!important}
 .bh-burb,.pr-ok,.sukasi,#atlygis .apsk,.stebiu .akis,.v-tsk,.taskelis{border-radius:50%!important}
@@ -1526,3 +1559,16 @@ body.mini-rez #mini{background:transparent}
   .vidus:has(> .kor){padding:12px}
 }
 @media (prefers-reduced-transparency:reduce){.kor-pokalbis,.kor-sonas{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}}
+
+/* ===================== MONGE: taisyklės (spalvos tik per žetonus) ===================== */
+/* stiklas ir švytėjimai išjungti */
+*,*::before,*::after{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+body{background:var(--bg)!important}
+/* žodinis ženklas „monge“ */
+.logo b,#uzsklanda h1{font-family:var(--kond)!important;text-transform:none!important;letter-spacing:.01em!important;font-weight:600!important}
+.logo b{font-size:22px}
+#uzsklanda h1{font-size:56px;color:var(--monge-rasalas)}
+:root[data-theme="dark"] #uzsklanda h1{color:var(--text)}
+#uzsklanda{background:var(--bg)!important}
+h1,h2,h3,.ant1{font-family:var(--kond)}
+#apacia .busena.gerai .taskas,.busena.gerai .taskas{background:var(--ok)!important;box-shadow:none!important}

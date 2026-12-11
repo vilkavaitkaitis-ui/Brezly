@@ -1,11 +1,11 @@
 """
-Brėžly - tavo braižymo draugas (bandomoji versija). Veikia su AutoCAD.
+Monge - tavo braižymo draugas (bandomoji versija). Veikia su AutoCAD.
 
-Mokymosi programa: tu braižai AutoCAD'e pats, o Brėžly veda žingsnis po žingsnio,
+Mokymosi programa: tu braižai AutoCAD'e pats, o Monge veda žingsnis po žingsnio,
 tikrina tavo brėžinį, duoda užuominas ir XP taškus.
 
-Paleidimas: BREZLY.bat arba nuoroda "Brėžly".
-Progresas saugomas: Dokumentai\\Brezly\\progresas.json
+Paleidimas: BREZLY.bat arba nuoroda "Monge".
+Progresas saugomas: Dokumentai\\Monge\\progresas.json
 """
 
 import contextlib
@@ -69,7 +69,7 @@ def _versija():
 
 
 VERSIJA_BREZLY = _versija()
-LANGO_PAVADINIMAS = "Brėžly"
+LANGO_PAVADINIMAS = "Monge"
 # Atnaujinimų aprašas (JSON: {"versija","zip","setup","pastabos"}). Tuščias - tikrinimas išjungtas.
 def _atnaujinimu_url():
     if P.SUPAKUOTA:             # Microsoft Store versiją atnaujina pati parduotuvė
@@ -98,17 +98,38 @@ def dokumentu_aplankas():
             import ctypes
             buf = ctypes.create_unicode_buffer(260)
             if ctypes.windll.shell32.SHGetFolderPathW(None, 5, None, 0, buf) == 0 and buf.value:
-                return os.path.join(buf.value, "Brezly")
+                return os.path.join(buf.value, "Monge")
         except Exception:
             pass
-    return os.path.join(os.path.expanduser("~"), "Documents", "Brezly")
+    return os.path.join(os.path.expanduser("~"), "Documents", "Monge")
 
 
 DUOM = dokumentu_aplankas()
+
+
+def _perkelti_is_brezly():
+    """Monge - buvęs Brėžly: pirmą kartą paleidus perkeliami AI nustatymai ir pokalbiai iš Dokumentai\\Brezly
+    (kad nereikėtų iš naujo įvesti rakto). Senas aplankas neliečiamas."""
+    if os.environ.get("BREZLY_DUOMENYS") or os.path.isdir(DUOM):
+        return
+    senas = os.path.join(os.path.dirname(DUOM), "Brezly")
+    if not os.path.isdir(senas):
+        return
+    try:
+        os.makedirs(DUOM, exist_ok=True)
+        import shutil
+        for v in os.listdir(senas):
+            if v.lower().endswith(".json"):
+                shutil.copy2(os.path.join(senas, v), os.path.join(DUOM, v))
+    except Exception:
+        pass
+
+
+_perkelti_is_brezly()
 PROGRESAS = os.path.join(DUOM, "progresas.json")
 ZURNALAS = os.path.join(DUOM, "brezly.log")
 # Kur programa rašo savo failus (klaida.txt, kūrėjo nustatymai): šalia programos, o MSIX pakete
-# (programos aplankas tik skaitomas) - Dokumentai\Brezly
+# (programos aplankas tik skaitomas) - Dokumentai\Monge
 RASOMAS_APLANKAS = DUOM if P.SUPAKUOTA else PROGRAMOS_APLANKAS
 KLAIDOS_FAILAS = os.path.join(RASOMAS_APLANKAS, "klaida.txt")
 
@@ -176,7 +197,7 @@ def _progreso_santrauka(S):
 
 
 def destytojo_ataskaita(duom):
-    """{vardas, html} -> Dokumentai\\Brezly\\ataskaitos\\Brezly_destytojui_<vardas>_<data>.html, atidaroma naršyklėje."""
+    """{vardas, html} -> Dokumentai\\Monge\\ataskaitos\\Brezly_destytojui_<vardas>_<data>.html, atidaroma naršyklėje."""
     html = str(duom.get("html") or "")
     if not html.startswith("<!doctype html>") or len(html) > 2_000_000:
         return {"ok": False, "klaida": "Netinkama ataskaita."}
@@ -195,7 +216,7 @@ def destytojo_ataskaita(duom):
 
 
 def progresas_eksportuoti(_):
-    """Progreso kopija perkėlimui: Dokumentai\\Brezly\\perkelimas\\Brezly_progresas_<vardas>_<data>.json"""
+    """Progreso kopija perkėlimui: Dokumentai\\Monge\\perkelimas\\Brezly_progresas_<vardas>_<data>.json"""
     try:
         with open(PROGRESAS, encoding="utf-8") as f:
             d = json.load(f)
@@ -226,7 +247,7 @@ def progresas_importuoti(duom):
         if not isinstance(S, dict) or "xp" not in S:
             raise ValueError
     except (ValueError, AttributeError):
-        return {"ok": False, "klaida": tr("Tai ne Brėžly progreso failas.", "This is not a Brėžly progress file.")}
+        return {"ok": False, "klaida": tr("Tai ne Monge progreso failas.", "This is not a Monge progress file.")}
     dabar = None
     try:
         with open(PROGRESAS, encoding="utf-8") as f:
@@ -604,7 +625,7 @@ def kur_klaida(duom):
 
 
 def mirkteleti(_):
-    """Brėžly mirkteli užduočių juostoje (kai žingsnis atliktas, o langas už AutoCAD)."""
+    """Monge mirkteli užduočių juostoje (kai žingsnis atliktas, o langas už AutoCAD)."""
     if not WINDOWS:
         return {"ok": False}
     import win32gui
@@ -673,7 +694,7 @@ def _grazinti_acad():
 
 def langas(duom):
     """{rezimas: 'kompaktiskas'|'mini'|'iprastas', acad: bool}
-    kompaktiskas - Brėžly siauras dešinėje, AutoCAD užima likusią vietą kairėje (niekas neuždengta);
+    kompaktiskas - Monge siauras dešinėje, AutoCAD užima likusią vietą kairėje (niekas neuždengta);
     mini - maža plaukiojanti kortelė apačioje dešinėje; iprastas - didelis langas pagal ekraną."""
     if not WINDOWS:
         return {"ok": False, "klaida": "Veikia tik Windows."}
@@ -682,7 +703,7 @@ def langas(duom):
     import win32gui
     h = _rasti_langa()
     if not h:
-        return {"ok": False, "klaida": tr("Neradau Brėžly lango.", "Brėžly window not found.")}
+        return {"ok": False, "klaida": tr("Neradau Monge lango.", "Monge window not found.")}
     mon = win32api.GetMonitorInfo(win32api.MonitorFromWindow(h, win32con.MONITOR_DEFAULTTONEAREST))
     x0, y0, x1, y1 = mon["Work"]
     W, H = x1 - x0, y1 - y0
@@ -765,7 +786,7 @@ def ivykiai(duom):
 
 # ================================================================== pranešimas apie klaidą
 def ataskaita(duom):
-    """Sukuria ZIP su informacija apie klaidą Dokumentai\\Brezly\\ataskaitos ir parodo jį."""
+    """Sukuria ZIP su informacija apie klaidą Dokumentai\\Monge\\ataskaitos ir parodo jį."""
     ap = os.path.join(_aplankas(), "ataskaitos")
     os.makedirs(ap, exist_ok=True)
     kelias = os.path.join(ap, f"Brezly_ataskaita_{datetime.datetime.now():%Y%m%d_%H%M%S}.zip")
@@ -827,15 +848,15 @@ def _leistina_pradzia():
 
 
 def _atsisiusti(url, kelias, sha256=""):
-    """Atsisiunčia failą ir patikrina SHA-256 - sugadintas, pakeistas ar ne iš Brėžly Releases failas nediegiamas."""
+    """Atsisiunčia failą ir patikrina SHA-256 - sugadintas, pakeistas ar ne iš Monge Releases failas nediegiamas."""
     if not (isinstance(url, str) and url.startswith("https://") and url.startswith(_leistina_pradzia())):
         rasyti_zurnala(f"Atnaujinimas atmestas - svetimas adresas: {url!r}")
-        raise ValueError(tr("Atnaujinimo adresas ne iš Brėžly - nediegiu. Atsisiųsk Brėžly iš oficialios svetainės.",
-                            "The update address isn't Brėžly's - not installing. Download Brėžly from the official site."))
+        raise ValueError(tr("Atnaujinimo adresas ne iš Monge - nediegiu. Atsisiųsk Monge iš oficialios svetainės.",
+                            "The update address isn't Monge's - not installing. Download Monge from the official site."))
     if not re.fullmatch(r"[0-9a-fA-F]{64}", sha256 or ""):
         rasyti_zurnala("Atnaujinimas atmestas - nėra kontrolinės sumos")
-        raise ValueError(tr("Atnaujinimas be kontrolinės sumos - nediegiu. Atsisiųsk Brėžly iš oficialios svetainės.",
-                            "The update has no checksum - not installing. Download Brėžly from the official site."))
+        raise ValueError(tr("Atnaujinimas be kontrolinės sumos - nediegiu. Atsisiųsk Monge iš oficialios svetainės.",
+                            "The update has no checksum - not installing. Download Monge from the official site."))
     req = urllib.request.Request(url, headers={"User-Agent": "Brezly/" + VERSIJA_BREZLY})
     h = hashlib.sha256()
     with urllib.request.urlopen(req, timeout=30) as r, open(kelias, "wb") as f:
@@ -870,12 +891,12 @@ def atnaujinti(_):
             return {"ok": False, "klaida": tr("Naujoje versijoje nėra diegimo programos.", "The new version has no installer.")}
         kelias = os.path.join(tempfile.gettempdir(), "Brezly_Setup_naujas.exe")
         _atsisiusti(d["setup"], kelias, d.get("setup_sha256", ""))
-        # /SILENT - rodoma tik eigos juosta; po diegimo Brėžly pasileidžia pats ([Run] skipifnotsilent)
+        # /SILENT - rodoma tik eigos juosta; po diegimo Monge pasileidžia pats ([Run] skipifnotsilent)
         subprocess.Popen([kelias, "/SP-", "/SILENT", "/SUPPRESSMSGBOXES", "/NORESTART", "/CLOSEAPPLICATIONS"])
         P.BUSENA["veikia"] = False
         return {"ok": True, "budas": "setup"}
     if not d.get("zip"):
-        return {"ok": False, "klaida": tr("Šiai versijai reikia įdiegti iš naujo - atsisiųsk Brezly_Setup.exe.", "This version needs a fresh install - download Brezly_Setup.exe.")}
+        return {"ok": False, "klaida": tr("Šiai versijai reikia įdiegti iš naujo - atsisiųsk Monge_Setup.exe.", "This version needs a fresh install - download Monge_Setup.exe.")}
     kelias = os.path.join(tempfile.gettempdir(), "brezly_atnaujinimas.zip")
     _atsisiusti(d["zip"], kelias, d.get("zip_sha256", ""))
     with zipfile.ZipFile(kelias) as z:
@@ -898,7 +919,7 @@ def atnaujinti(_):
 
 
 def perkrauti(_):
-    """Paleidžia Brėžly iš naujo (po atnaujinimo)."""
+    """Paleidžia Monge iš naujo (po atnaujinimo)."""
     exe = sys.executable.replace("python.exe", "pythonw.exe")
     args = [exe] if getattr(sys, "frozen", False) else [exe, os.path.abspath(__file__)]
     env = dict(os.environ, BREZLY_BE_LANGO="1")     # langas jau atidarytas - jis tik persikraus
@@ -1161,7 +1182,7 @@ def k_slaptazodis(duom):
 
 
 def k_nuotrauka(_):
-    """Brėžly lango ekrano nuotrauka -> Dokumentai\\Brezly\\Nuotraukos\\*.png"""
+    """Monge lango ekrano nuotrauka -> Dokumentai\\Monge\\Nuotraukos\\*.png"""
     if not WINDOWS:
         return {"ok": False, "klaida": "Veikia tik Windows."}
     import ctypes
@@ -1172,7 +1193,7 @@ def k_nuotrauka(_):
         pass
     h = _rasti_langa()
     if not h:
-        return {"ok": False, "klaida": tr("Neradau Brėžly lango.", "Brėžly window not found.")}
+        return {"ok": False, "klaida": tr("Neradau Monge lango.", "Monge window not found.")}
     x0, y0, x1, y1 = win32gui.GetWindowRect(h)
     ap = os.path.join(_aplankas(), "Nuotraukos")
     os.makedirs(ap, exist_ok=True)
@@ -1199,7 +1220,7 @@ def k_nuotrauka(_):
 
 # ================================================================== AI korepetitorius (2.0)
 # AI užklausa vyksta lygiagrečiai (ne AutoCAD gijoje): brėžinio santrauką sąsaja pirma gauna per /api/kor_kontekstas,
-# tada siunčia ją kartu su klausimu į /api/kor_klausti. Raktas - tik Dokumentai\Brezly\ai.json, į žurnalą nepatenka.
+# tada siunčia ją kartu su klausimu į /api/kor_klausti. Raktas - tik Dokumentai\Monge\ai.json, į žurnalą nepatenka.
 def _imituota_santrauka():
     """Kūrėjo imitacijos režimui (be AutoCAD): A3 lapas be kairės kampinio įrašo linijos."""
     lapas = {"vardas": "PD4", "popierius": "ISO_full_bleed_A3_(420.00_x_297.00_MM)", "objektai": 42, "turinys": 41,

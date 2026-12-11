@@ -1,5 +1,5 @@
 """
-Bendras Brėžly ir Brėžly Piloto pagrindas.
+Bendras Monge ir Monge Piloto pagrindas.
 
   * mažas vietinis HTTP serveris (tik 127.0.0.1) - sąsaja HTML lange, veiksmai per /api/...;
   * programos langas: Edge/Chrome/Brave... „--app“ režimu (be naršyklės juostų);
@@ -54,7 +54,7 @@ from vertimas import tr         # noqa: E402
 
 class Rysys:
     """AutoCAD ryšio laikiklis: b - branduolys.Braizytojas arba None.
-    Brėžly Pilotas jį pakeičia savo meniu.Darbas (tas pats laukas b + braižymo veiksmai)."""
+    Monge Pilotas jį pakeičia savo meniu.Darbas (tas pats laukas b + braižymo veiksmai)."""
 
     def __init__(self):
         self.b = None
@@ -173,7 +173,7 @@ def _acad_procesai():
 
 
 def pakeltas(pid=None):
-    """Ar procesas (None - pats Brėžly) paleistas „kaip administratorius“. None - nežinoma."""
+    """Ar procesas (None - pats Monge) paleistas „kaip administratorius“. None - nežinoma."""
     if sys.platform != "win32":
         return None
     try:
@@ -234,22 +234,22 @@ def priezastis(klaida):
 def paaiskinimas(kodas):
     """Ką daryti - rodoma po būsena ir prisijungimo klaidoje."""
     return {
-        "pywin32": tr("Trūksta Brėžly dalies, per kurią jungiamasi prie AutoCAD (pywin32). Įdiek Brėžly iš naujo.",
-                      "A part of Brėžly that connects to AutoCAD (pywin32) is missing. Reinstall Brėžly.")
+        "pywin32": tr("Trūksta Monge dalies, per kurią jungiamasi prie AutoCAD (pywin32). Įdiek Monge iš naujo.",
+                      "A part of Monge that connects to AutoCAD (pywin32) is missing. Reinstall Monge.")
         if getattr(sys, "frozen", False) else
         tr("Trūksta pywin32 paketo. Paleisk IDIEGTI.bat arba: python -m pip install pywin32",
            "The pywin32 package is missing. Run IDIEGTI.bat or: python -m pip install pywin32"),
         "neatidarytas": tr("AutoCAD neatidarytas.", "AutoCAD is not open."),
         "uzimtas": tr("AutoCAD užimtas - užbaik komandą arba uždaryk atidarytą langą (Esc).",
                       "AutoCAD is busy - finish the command or close the open dialog (Esc)."),
-        "teises_acad": tr("AutoCAD paleistas „kaip administratorius“, o Brėžly - ne, todėl Windows neleidžia jiems susikalbėti. "
+        "teises_acad": tr("AutoCAD paleistas „kaip administratorius“, o Monge - ne, todėl Windows neleidžia jiems susikalbėti. "
                           "Išsaugok brėžinį, uždaryk AutoCAD ir atidaryk jį įprastai (ne „Run as administrator“).",
-                          "AutoCAD is running as administrator and Brėžly is not, so Windows won't let them talk. "
+                          "AutoCAD is running as administrator and Monge is not, so Windows won't let them talk. "
                           "Save your drawing, close AutoCAD and open it normally (not „Run as administrator“)."),
-        "teises_brezly": tr("Brėžly paleistas „kaip administratorius“, o AutoCAD - ne, todėl Windows neleidžia jiems susikalbėti. "
-                            "Uždaryk Brėžly ir atidaryk jį įprastai.",
-                            "Brėžly is running as administrator and AutoCAD is not, so Windows won't let them talk. "
-                            "Close Brėžly and open it normally."),
+        "teises_brezly": tr("Monge paleistas „kaip administratorius“, o AutoCAD - ne, todėl Windows neleidžia jiems susikalbėti. "
+                            "Uždaryk Monge ir atidaryk jį įprastai.",
+                            "Monge is running as administrator and AutoCAD is not, so Windows won't let them talk. "
+                            "Close Monge and open it normally."),
         "kraunasi": tr("AutoCAD atidarytas, bet dar neatsiliepia. Palauk, kol jis visiškai užsikraus. "
                        "Jei per minutę neprisijungia - uždaryk AutoCAD ir atidaryk jį įprastai (ne „kaip administratorius“).",
                        "AutoCAD is open but not answering yet. Wait until it has fully loaded. "
@@ -339,7 +339,7 @@ TIPAI = {".html": "text/html; charset=utf-8", ".css": "text/css; charset=utf-8",
 # Serveris klausosi tik 127.0.0.1 - kiti tinklo įrenginiai neprisijungia. Bet naršyklėje atidaryta svetima
 # svetainė galėtų siųsti užklausas į http://127.0.0.1:<prievadas>/api/... Todėl:
 #   * Host turi būti 127.0.0.1:<prievadas> arba localhost:<prievadas> (apsauga nuo DNS rebinding);
-#   * /api - tik POST, su sesijos raktu (antraštė X-Brezly-Raktas arba ?r=), kurį žino tik Brėžly puslapis;
+#   * /api - tik POST, su sesijos raktu (antraštė X-Brezly-Raktas arba ?r=), kurį žino tik Monge puslapis;
 #   * svetimas Origin - atmetamas; per didelė užklausa - atmetama;
 #   * puslapio negalima įdėti į svetimą svetainę (frame-ancestors), failai neskaitomi iš kitų svetainių (CORP).
 RAKTAS = secrets.token_urlsafe(32)          # kiekvieną paleidimą - naujas

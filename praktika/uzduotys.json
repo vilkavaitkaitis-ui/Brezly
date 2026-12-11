@@ -1,5 +1,5 @@
 {
- "_aprasas": "Brėžly praktikos užduotys - vienas šaltinis programai (praktika.py), programėlei (app/tikrinimas.js) ir AutoCAD priedui (lisp/Brezly.lsp generuojamas: python irankiai/generuoti.py). tikrinimas: apskritimai {spindulys: kiekis}, tipai {DXF tipas: min. kiekis}, turis mm³, dydis [plotis, aukštis] (tik priedas).",
+ "_aprasas": "Monge praktikos užduotys - vienas šaltinis programai (praktika.py), programėlei (app/tikrinimas.js) ir AutoCAD priedui (lisp/Brezly.lsp generuojamas: python irankiai/generuoti.py). tikrinimas: apskritimai {spindulys: kiekis}, tipai {DXF tipas: min. kiekis}, turis mm³, dydis [plotis, aukštis] (tik priedas).",
  "tolerancija": {
   "spindulys": 0.05,
   "turis": 0.02

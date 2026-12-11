@@ -1,8 +1,8 @@
 """
-AI tiekėjai Brėžly korepetitoriui: Google Gemini, Groq ir Claude.
+AI tiekėjai Monge korepetitoriui: Google Gemini, Groq ir Claude.
 
 Tik standartinė biblioteka (urllib) - jokių naujų paketų, todėl .exe ir MSIX nesikeičia.
-Raktas ateina iš studento nustatymų (Dokumentai\\Brezly\\ai.json) ir niekur neįrašomas.
+Raktas ateina iš studento nustatymų (Dokumentai\\Monge\\ai.json) ir niekur neįrašomas.
 
 Vienoda sąsaja:
     klausti(tiekejas, raktas, sistema, zinutes, modelis=None) -> tekstas

@@ -1,5 +1,5 @@
 """
-Brėžly pamokos: žingsniai, ką daryti AutoCAD'e, užuominos, tikrinimas ir demonstracijos.
+Monge pamokos: žingsniai, ką daryti AutoCAD'e, užuominos, tikrinimas ir demonstracijos.
 
 Tikrinimas skaito tavo brėžinį (MODEL erdvę) per AutoCAD COM:
 3D kūnų ribas (GetBoundingBox), tūrį (Volume) ir sluoksnį, sluoksnių savybes.
@@ -404,7 +404,7 @@ def kintamasis(b, vardas):
 
 
 def mano_aplankas():
-    k = os.path.join(os.path.expanduser("~"), "Documents", "Brėžly")
+    k = os.path.join(os.path.expanduser("~"), "Documents", "Monge")
     os.makedirs(k, exist_ok=True)
     return k
 

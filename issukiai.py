@@ -1,5 +1,5 @@
 """
-Brėžly brėžinio iššūkiai ir brėžinio peržiūra (1.5, bandomoji funkcija - įjungiama Nustatymuose).
+Monge brėžinio iššūkiai ir brėžinio peržiūra (1.5, bandomoji funkcija - įjungiama Nustatymuose).
 
 Iššūkis: rodomas tik detalės brėžinys su matmenimis. Mokinys braižo AutoCAD'e bet kurioje vietoje,
 tikrinimas palygina nubraižytą geometriją (linijas, lankus, apskritimus) su teisinga - nesvarbu, kur

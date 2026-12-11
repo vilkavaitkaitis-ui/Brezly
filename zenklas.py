@@ -1,6 +1,6 @@
 """
 Paleidimo užsklanda: originalus talismanas - robotas braižytojas su žaibais ir skriestuvu,
-po jo užrašas "Brėžly" ir versija. Bet kuris klavišas - praleisti.
+po jo užrašas "Monge" ir versija. Bet kuris klavišas - praleisti.
 """
 
 import os
@@ -118,7 +118,7 @@ def rodyti(versija="1.4"):
         if _laukti(0.06):
             _valyti()
             return
-    print(f"\n{BALTA}{' ' * 22}v{versija}{R}   {PILKA}Brėžly Pilotas · braižo AutoCAD'e už tave{R}")
+    print(f"\n{BALTA}{' ' * 22}v{versija}{R}   {PILKA}Monge Pilotas · braižo AutoCAD'e už tave{R}")
     print(f"\n{PILKA}{' ' * 14}(bet kuris klavišas - tęsti){R}")
     _laukti(2.5)
     _valyti()

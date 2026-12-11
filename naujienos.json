@@ -1,10 +1,10 @@
 {
- "_aprasas": "Brėžly versijų naujienos, naujausia viršuje. Iš čia: langas „Kas naujo“ programoje, AutoCAD priedo versija (irankiai/generuoti.py) ir GitHub Release aprašas, kai paleidžiant surinkimą laukelis „Kas naujo“ paliktas tuščias. Prieš išleidžiant naują versiją - įrašyk ją čia.",
+ "_aprasas": "Monge versijų naujienos, naujausia viršuje. Iš čia: langas „Kas naujo“ programoje, AutoCAD priedo versija (irankiai/generuoti.py) ir GitHub Release aprašas, kai paleidžiant surinkimą laukelis „Kas naujo“ paliktas tuščias. Prieš išleidžiant naują versiją - įrašyk ją čia.",
  "versijos": [
   {
    "versija": "2.0",
-   "pavadinimas": "AI korepetitorius",
-   "aprasas": "Brėžly tapo AI programa: mokaisi AutoCAD pokalbyje su AI, kuris mato tavo brėžinį, duoda užduotis ir patikrina, ką nubraižei.",
+   "pavadinimas": "Monge – AI korepetitorius",
+   "aprasas": "Brėžly dabar vadinasi Monge (pagal Gaspard'ą Monge'ą, projekcijų braižybos pradininką) ir tapo AI programa: mokaisi AutoCAD pokalbyje su AI, kuris mato tavo brėžinį, duoda užduotis ir patikrina, ką nubraižei.",
    "punktai": [
     "Pamokų, praktikos užduočių, lygių ir spintos nebėra - mokaisi tiesiai su AI korepetitoriumi.",
     "Pasirink temą - nuo pirmų žingsnių iki brėžinio iš 3D modelio. AI paaiškina esmę ir duoda mažą užduotį AutoCAD'e.",
@@ -12,11 +12,12 @@
     "Trys režimai: Mokytis (AI veda temą), Greita pagalba (komanda ir kur spausti) ir Atsiskaitymas (patikra prieš pateikiant).",
     "Įkelk užduoties PDF ar nuotrauką - gausi planą žingsniais: formatas, vaizdai, masteliai, nuo ko pradėti.",
     "„Dėstytojo akis“ patikrina brėžinį be interneto: rėmelis, kampinis įrašas (ir jo kairė linija), šriftas, sluoksniai, matmenys, 3D modelis ir vaizdai lape.",
-    "Brėžly lieka nemokamas: AI veikia su tavo paties nemokamu Google Gemini ar Groq raktu, kuris lieka tik tavo kompiuteryje."
+    "Monge lieka nemokamas: AI veikia su tavo paties nemokamu Google Gemini ar Groq raktu, kuris lieka tik tavo kompiuteryje.",
+    "Naujas vardas, logotipas (Monžo epiūras) ir ramesnės, neutralios spalvos. Tavo AI raktas perkeliamas iš Brėžly automatiškai."
    ],
    "en": {
-    "pavadinimas": "AI tutor",
-    "aprasas": "Brėžly is now an AI app: you learn AutoCAD by chatting with an AI that sees your drawing, gives you tasks and checks what you drew.",
+    "pavadinimas": "Monge – AI tutor",
+    "aprasas": "Brėžly is now called Monge (after Gaspard Monge, the father of descriptive geometry) and is an AI app: you learn AutoCAD by chatting with an AI that sees your drawing, gives you tasks and checks what you drew.",
     "punktai": [
      "Lessons, practice tasks, levels and the wardrobe are gone - you learn directly with the AI tutor.",
      "Pick a topic - from first steps to a drawing from a 3D model. The AI explains the basics and gives you a small task in AutoCAD.",
@@ -24,31 +25,32 @@
      "Three modes: Learn (the AI leads the topic), Quick help (the command and where to click) and Hand-in check (a review before you submit).",
      "Upload your task as a PDF or picture - you get a step-by-step plan: sheet size, views, scales, where to start.",
      "„Tutor's eye“ checks your drawing offline: border, title block (and its left line), font, layers, dimensions, the 3D model and the views on the sheet.",
-     "Brėžly stays free: the AI runs on your own free Google Gemini or Groq key, kept on your computer only."
+     "Monge stays free: the AI runs on your own free Google Gemini or Groq key, kept on your computer only.",
+     "New name, logo (Monge's two-view projection) and calmer neutral colours. Your AI key is moved over from Brėžly automatically."
     ]
    }
   },
   {
    "versija": "1.6",
    "pavadinimas": "Naujas dizainas ir kontrolinis testas",
-   "aprasas": "Brėžly atrodo kitaip: permatomi skydeliai, nauji šriftai ir spalvos. Ir dar keli dalykai, kurių prašėte.",
+   "aprasas": "Monge atrodo kitaip: permatomi skydeliai, nauji šriftai ir spalvos. Ir dar keli dalykai, kurių prašėte.",
    "punktai": [
     "Naujas dizainas „Stiklas“: permatomi skydeliai, apvalesnės formos, šriftas Geist.",
-    "Tema pagal AutoCAD: Brėžly persijungia į tamsią ar šviesią kartu su AutoCAD. Pakeisti galima Nustatymuose.",
-    "Kontrolinis testas: atsakyk į klausimus ir atlik 3 užduotis AutoCAD'e - Brėžly parodys, ką jau moki, ir pradėsi nuo spragų. Rasi jį Pamokose, virš pamokų sąrašo.",
-    "Po atnaujinimo senas langas užsidaro pats - nebelieka dviejų Brėžly langų.",
+    "Tema pagal AutoCAD: Monge persijungia į tamsią ar šviesią kartu su AutoCAD. Pakeisti galima Nustatymuose.",
+    "Kontrolinis testas: atsakyk į klausimus ir atlik 3 užduotis AutoCAD'e - Monge parodys, ką jau moki, ir pradėsi nuo spragų. Rasi jį Pamokose, virš pamokų sąrašo.",
+    "Po atnaujinimo senas langas užsidaro pats - nebelieka dviejų Monge langų.",
     "Siaurame lange („Šalia AutoCAD“) langeliai nebeišlenda už krašto.",
     "Nauji patarimai pamokose iš tikrų praktinių darbų: kirtiniai, kaip perkelti pjūvį bet kur, VIEWUPDATE ir visi darbai į vieną PDF su PUBLISH.",
     "Šį langą uždarai tu pats, kai perskaitai. Vėliau jį rasi Nustatymuose → Kas naujo."
    ],
    "en": {
     "pavadinimas": "New design and placement test",
-    "aprasas": "Brėžly looks different: translucent panels, new fonts and colours. Plus a few things you asked for.",
+    "aprasas": "Monge looks different: translucent panels, new fonts and colours. Plus a few things you asked for.",
     "punktai": [
      "New „Glass“ design: translucent panels, softer shapes, the Geist font.",
-     "Theme follows AutoCAD: Brėžly switches to dark or light together with AutoCAD. You can change it in Settings.",
-     "Placement test: answer questions and do 3 tasks in AutoCAD - Brėžly shows what you already know, and you start from your gaps. Find it in Lessons, above the lesson list.",
-     "After an update the old window closes by itself - no more two Brėžly windows.",
+     "Theme follows AutoCAD: Monge switches to dark or light together with AutoCAD. You can change it in Settings.",
+     "Placement test: answer questions and do 3 tasks in AutoCAD - Monge shows what you already know, and you start from your gaps. Find it in Lessons, above the lesson list.",
+     "After an update the old window closes by itself - no more two Monge windows.",
      "In the narrow window („Next to AutoCAD“) dialogs no longer stick out past the edge.",
      "New tips in the lessons from real coursework: removed sections, moving a section anywhere, VIEWUPDATE and all drawings in one PDF with PUBLISH.",
      "You close this window yourself when you're done reading. Later you'll find it in Settings → What's new."
@@ -75,14 +77,14 @@
   {
    "versija": "1.5.2",
    "pavadinimas": "Atnaujinimų pataisa",
-   "aprasas": "Pataisyta 1.5.1 klaida: automatinis atnaujinimas būtų atmetęs tikrą Brėžly atnaujinimą.",
+   "aprasas": "Pataisyta 1.5.1 klaida: automatinis atnaujinimas būtų atmetęs tikrą Monge atnaujinimą.",
    "punktai": [
     "Atnaujinimai skelbiami konkrečios versijos adresu ir veikia iš visų versijų.",
     "Daugiau nieko nepasikeitė."
    ],
    "en": {
     "pavadinimas": "Update fix",
-    "aprasas": "Fixed a 1.5.1 bug: the automatic update would have rejected a genuine Brėžly update.",
+    "aprasas": "Fixed a 1.5.1 bug: the automatic update would have rejected a genuine Monge update.",
     "punktai": [
      "Updates are published at a version-specific address and work from every version.",
      "Nothing else has changed."
@@ -92,20 +94,20 @@
   {
    "versija": "1.5.1",
    "pavadinimas": "Saugumas",
-   "aprasas": "Brėžly dabar atsako tik pati sau - jokia kita naršyklėje atidaryta svetainė negali jos valdyti.",
+   "aprasas": "Monge dabar atsako tik pati sau - jokia kita naršyklėje atidaryta svetainė negali jos valdyti.",
    "punktai": [
-    "<b>Apsaugotas vietinis serveris:</b> kiekvieną kartą paleidus sukuriamas slaptas raktas, kurį žino tik Brėžly langas. Užklausos iš kitų svetainių ar kitų adresų atmetamos.",
+    "<b>Apsaugotas vietinis serveris:</b> kiekvieną kartą paleidus sukuriamas slaptas raktas, kurį žino tik Monge langas. Užklausos iš kitų svetainių ar kitų adresų atmetamos.",
     "Kitos svetainės negali pakeisti tavo progreso, paleisti atnaujinimo ar nieko nubraižyti tavo AutoCAD brėžinyje.",
-    "<b>Atnaujinimai</b> diegiami tik iš oficialios Brėžly vietos ir tik su sutampančia kontroline suma.",
+    "<b>Atnaujinimai</b> diegiami tik iš oficialios Monge vietos ir tik su sutampančia kontroline suma.",
     "Tau nieko keisti nereikia - viskas veikia kaip anksčiau."
    ],
    "en": {
     "pavadinimas": "Security",
-    "aprasas": "Brėžly now only answers to itself - no other website open in your browser can control it.",
+    "aprasas": "Monge now only answers to itself - no other website open in your browser can control it.",
     "punktai": [
-     "<b>Protected local server:</b> every launch creates a secret key that only the Brėžly window knows. Requests from other websites or other addresses are rejected.",
+     "<b>Protected local server:</b> every launch creates a secret key that only the Monge window knows. Requests from other websites or other addresses are rejected.",
      "Other websites can't change your progress, start an update or draw anything in your AutoCAD drawing.",
-     "<b>Updates</b> are installed only from Brėžly's official location and only with a matching checksum.",
+     "<b>Updates</b> are installed only from Monge's official location and only with a matching checksum.",
      "You don't need to change anything - everything works as before."
     ]
    }
@@ -212,7 +214,7 @@
     "<b>🎯 Taip turi atrodyti:</b> 2D žingsniuose - paveikslėlis su rezultatu. Oranžinė - ką braižai dabar, pilka - kas jau nubraižyta.",
     "<b>⏱ Egzamino režimas</b> (Praktika): užduotis su laikmačiu, be užuominų, komandų ir pavyzdžio. Pabaigoje - „Įskaityta“ arba pastabos ir sugaištas laikas.",
     "<b>🎯 Mano silpnos vietos</b> (Kartoti): žingsniai, kur reikėjo užuominų ar „Parodyk man“, komandos, kurias painioji, ir testai, kuriuos verta perlaikyti - su mygtuku „Kartoti“.",
-    "<b>⌨ Komandų eilutės treniruoklis</b> (Kartoti ir programėlėje telefone): įvesk komandas, koordinates ir parinktis kaip AutoCAD'e - Brėžly patikrina iškart.",
+    "<b>⌨ Komandų eilutės treniruoklis</b> (Kartoti ir programėlėje telefone): įvesk komandas, koordinates ir parinktis kaip AutoCAD'e - Monge patikrina iškart.",
     "<b>📖 Žinynas:</b> 57 inžinerinės grafikos terminai lietuviškai ir angliškai bei standartų atmintinė - formatai, linijos, masteliai, šriftai, matmenys (galima atsispausdinti)."
    ],
    "en": {
@@ -222,7 +224,7 @@
      "<b>🎯 What it should look like:</b> 2D steps show a picture of the result. Orange - what you draw now, grey - what's already there.",
      "<b>⏱ Exam mode</b> (Practice): a task with a timer, no hints, commands or sample. At the end - “Passed” or remarks and the time taken.",
      "<b>🎯 My weak spots</b> (Review): steps where you needed hints or “Show me”, commands you mix up and tests worth retaking - with a “Repeat” button.",
-     "<b>⌨ Command-line trainer</b> (Review and the phone app): type commands, coordinates and options as in AutoCAD - Brėžly checks right away.",
+     "<b>⌨ Command-line trainer</b> (Review and the phone app): type commands, coordinates and options as in AutoCAD - Monge checks right away.",
      "<b>📖 Glossary:</b> 57 engineering graphics terms in Lithuanian and English plus a standards cheat sheet - sheet sizes, lines, scales, lettering, dimensions (printable)."
     ]
    }
@@ -230,18 +232,18 @@
   {
    "versija": "1.0.5",
    "pavadinimas": "„Kur klaida?“, garsas ir dienos kartojimas",
-   "aprasas": "Brėžly parodo klaidą AutoCAD'e, praneša apie atliktą žingsnį ir kasdien padeda pakartoti komandas.",
+   "aprasas": "Monge parodo klaidą AutoCAD'e, praneša apie atliktą žingsnį ir kasdien padeda pakartoti komandas.",
    "punktai": [
-    "<b>🔍 Kur klaida?</b> Nepavykus patikrinimui, Brėžly AutoCAD'e priartina ir paryškina, ką nubraižei šiame žingsnyje.",
-    "<b>Garsas ir mirktelėjimas:</b> kai dirbi AutoCAD'e ir žingsnis priimamas, išgirsi „dzin“, o Brėžly mirktels užduočių juostoje (Nustatymai - galima išjungti).",
-    "<b>🧠 Dienos kartojimas:</b> kasdien 5 komandos per ~2 min. Pamirštas Brėžly klausia dažniau, gerai žinomas - rečiau. +XP."
+    "<b>🔍 Kur klaida?</b> Nepavykus patikrinimui, Monge AutoCAD'e priartina ir paryškina, ką nubraižei šiame žingsnyje.",
+    "<b>Garsas ir mirktelėjimas:</b> kai dirbi AutoCAD'e ir žingsnis priimamas, išgirsi „dzin“, o Monge mirktels užduočių juostoje (Nustatymai - galima išjungti).",
+    "<b>🧠 Dienos kartojimas:</b> kasdien 5 komandos per ~2 min. Pamirštas Monge klausia dažniau, gerai žinomas - rečiau. +XP."
    ],
    "en": {
     "pavadinimas": "„Where's the mistake?“, sound and daily review",
-    "aprasas": "Brėžly shows the mistake in AutoCAD, tells you when a step is done and helps you review commands every day.",
+    "aprasas": "Monge shows the mistake in AutoCAD, tells you when a step is done and helps you review commands every day.",
     "punktai": [
-     "<b>🔍 Where's the mistake?</b> When a check fails, Brėžly zooms to and highlights in AutoCAD what you drew in this step.",
-     "<b>Sound and flash:</b> while you work in AutoCAD and a step is accepted, you hear a „ding“ and Brėžly flashes in the taskbar (can be turned off in Settings).",
+     "<b>🔍 Where's the mistake?</b> When a check fails, Monge zooms to and highlights in AutoCAD what you drew in this step.",
+     "<b>Sound and flash:</b> while you work in AutoCAD and a step is accepted, you hear a „ding“ and Monge flashes in the taskbar (can be turned off in Settings).",
      "<b>🧠 Daily review:</b> 5 commands a day in ~2 min. Forgotten ones come back sooner, well-known ones later. +XP."
     ]
    }
@@ -249,25 +251,25 @@
   {
    "versija": "1.0.4",
    "pavadinimas": "Greitesnis ir neužstringa",
-   "aprasas": "Brėžly nebeužšąla, kai AutoCAD užimtas, ir greičiau pastebi atliktą žingsnį.",
+   "aprasas": "Monge nebeužšąla, kai AutoCAD užimtas, ir greičiau pastebi atliktą žingsnį.",
    "punktai": [
-    "<b>Neužstringa:</b> kai AutoCAD'e atidarytas langas ar vyksta komanda, Brėžly mygtukai ir pamokos veikia iškart (anksčiau - iki 10 s laukimo).",
+    "<b>Neužstringa:</b> kai AutoCAD'e atidarytas langas ar vyksta komanda, Monge mygtukai ir pamokos veikia iškart (anksčiau - iki 10 s laukimo).",
     "<b>Greitesnis tikrinimas:</b> atliktą žingsnį pastebi per ~2 s, o nepasikeitusio brėžinio AutoCAD'e be reikalo neskaito.",
     "<b>„Patikrinti“</b> užimtam AutoCAD iškart pasako, ką daryti, užuot laukęs 10 s.",
     "<b>Greitesnis paleidimas:</b> pradžios užsklanda ilgiau rodoma tik pirmą kartą per dieną; praleisti galima bet kuriuo klavišu.",
-    "<b>Klavišai Brėžly lange:</b> Enter - patikrinti arba toliau, H - užuomina.",
-    "Sumažintas Brėžly AutoCAD'o netrukdo - tikrinimas tada sustoja."
+    "<b>Klavišai Monge lange:</b> Enter - patikrinti arba toliau, H - užuomina.",
+    "Sumažintas Monge AutoCAD'o netrukdo - tikrinimas tada sustoja."
    ],
    "en": {
     "pavadinimas": "Faster and no more freezing",
-    "aprasas": "Brėžly no longer freezes when AutoCAD is busy and notices a finished step sooner.",
+    "aprasas": "Monge no longer freezes when AutoCAD is busy and notices a finished step sooner.",
     "punktai": [
-     "<b>No freezing:</b> when a dialog is open or a command is running in AutoCAD, Brėžly's buttons and lessons respond at once (before: up to 10 s wait).",
+     "<b>No freezing:</b> when a dialog is open or a command is running in AutoCAD, Monge's buttons and lessons respond at once (before: up to 10 s wait).",
      "<b>Faster checking:</b> a finished step is noticed in ~2 s, and an unchanged drawing is not re-read from AutoCAD.",
      "<b>„Check“</b> tells you right away what to do when AutoCAD is busy instead of waiting 10 s.",
      "<b>Faster start:</b> the long splash shows only once a day; any key skips it.",
-     "<b>Keys in the Brėžly window:</b> Enter - check or continue, H - hint.",
-     "A minimized Brėžly doesn't disturb AutoCAD - checking pauses."
+     "<b>Keys in the Monge window:</b> Enter - check or continue, H - hint.",
+     "A minimized Monge doesn't disturb AutoCAD - checking pauses."
     ]
    }
   },
@@ -316,28 +318,28 @@
   {
    "versija": "1.0.1",
    "pavadinimas": "Patikimesnis ryšys su AutoCAD",
-   "aprasas": "Brėžly prisijungia ir tada, kai AutoCAD rodo tik pradžios langą, o kai negali - pasako kodėl.",
+   "aprasas": "Monge prisijungia ir tada, kai AutoCAD rodo tik pradžios langą, o kai negali - pasako kodėl.",
    "punktai": [
     "<b>Pradžios langas:</b> atidarius AutoCAD be brėžinio būsena nebe raudona - spausk „Naujas“.",
     "<b>Kelios AutoCAD versijos:</b> randama ta, kuri atidaryta (pvz. 2025 šalia 2026).",
-    "<b>Kodėl neprisijungia?</b> Brėžly pasako priežastį: AutoCAD dar kraunasi, užimtas ar paleistas „kaip administratorius“.",
-    "Atidarytas langas AutoCAD'e nebeatjungia Brėžly."
+    "<b>Kodėl neprisijungia?</b> Monge pasako priežastį: AutoCAD dar kraunasi, užimtas ar paleistas „kaip administratorius“.",
+    "Atidarytas langas AutoCAD'e nebeatjungia Monge."
    ],
    "en": {
     "pavadinimas": "More reliable AutoCAD connection",
-    "aprasas": "Brėžly connects even when AutoCAD only shows its start page, and when it can't, it tells you why.",
+    "aprasas": "Monge connects even when AutoCAD only shows its start page, and when it can't, it tells you why.",
     "punktai": [
      "<b>Start page:</b> AutoCAD open without a drawing no longer shows red - press „New“.",
-     "<b>Several AutoCAD versions:</b> Brėžly finds the one that is open (e.g. 2025 next to 2026).",
-     "<b>Why doesn't it connect?</b> Brėžly tells you the reason: AutoCAD still loading, busy or running „as administrator“.",
-     "An open dialog in AutoCAD no longer disconnects Brėžly."
+     "<b>Several AutoCAD versions:</b> Monge finds the one that is open (e.g. 2025 next to 2026).",
+     "<b>Why doesn't it connect?</b> Monge tells you the reason: AutoCAD still loading, busy or running „as administrator“.",
+     "An open dialog in AutoCAD no longer disconnects Monge."
     ]
    }
   },
   {
    "versija": "1.0",
    "pavadinimas": "Trys naujos pamokos ir anglų kalba",
-   "aprasas": "Didžiausias Brėžly atnaujinimas: 10 pamokų, anglų kalba ir įrankiai dėstytojui.",
+   "aprasas": "Didžiausias Monge atnaujinimas: 10 pamokų, anglų kalba ir įrankiai dėstytojui.",
    "punktai": [
     "<b>Naujos pamokos:</b> pjūviai ir ketvirtinė išpjova, projekcijos iš 3D modelio, aksonometrija.",
     "<b>English:</b> Nustatymai › Kalba / Language - pamokos, užduotys ir patarimai angliškai.",
@@ -347,7 +349,7 @@
    ],
    "en": {
     "pavadinimas": "Three new lessons and English",
-    "aprasas": "The biggest Brėžly update: 10 lessons, English and tools for tutors.",
+    "aprasas": "The biggest Monge update: 10 lessons, English and tools for tutors.",
     "punktai": [
      "<b>New lessons:</b> sections and quarter cut-out, projections from a 3D model, isometric drawing.",
      "<b>English:</b> Settings › Kalba / Language - lessons, tasks and tips in English.",
@@ -360,7 +362,7 @@
   {
    "versija": "0.9",
    "pavadinimas": "Naujas inžinerinis dizainas",
-   "aprasas": "Brėžly dabar atrodo kaip tikra CAD programa - ramiau akims ir rimčiau prie studijų darbų.",
+   "aprasas": "Monge dabar atrodo kaip tikra CAD programa - ramiau akims ir rimčiau prie studijų darbų.",
    "punktai": [
     "<b>Grafito spalvos ir plonos linijos</b> - mažiau blaškymo, daugiau dėmesio brėžiniui.",
     "<b>Skaičiai ir komandos</b> - lygiaplotis šriftas, lengviau perskaityti koordinates.",
@@ -369,7 +371,7 @@
    ],
    "en": {
     "pavadinimas": "New engineering design",
-    "aprasas": "Brėžly now looks like a real CAD program - easier on the eyes and more serious for coursework.",
+    "aprasas": "Monge now looks like a real CAD program - easier on the eyes and more serious for coursework.",
     "punktai": [
      "<b>Graphite colours and thin lines</b> - less distraction, more focus on the drawing.",
      "<b>Numbers and commands</b> - a monospaced font, coordinates are easier to read.",

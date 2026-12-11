@@ -1,5 +1,5 @@
 {
- "_aprasas": "Brėžly lessons in English. Overlay on pamokos.json by lesson and step id: only the texts. Ids, XP, checks and correct test answers (t) come from pamokos.json.",
+ "_aprasas": "Monge lessons in English. Overlay on pamokos.json by lesson and step id: only the texts. Ids, XP, checks and correct test answers (t) come from pamokos.json.",
  "pamokos": {
   "failas": {
    "pavadinimas": "File and formats",
@@ -1494,7 +1494,7 @@
       ["ATTDEF 2:", "tick Invisible · Tag: NUORODA · point 7,-7"]
      ],
      "uzuominos": [
-      "The tag becomes the column name in the parts list. Keep the tags POZ and NUORODA - Brėžly checks them.",
+      "The tag becomes the column name in the parts list. Keep the tags POZ and NUORODA - Monge checks them.",
       "The Invisible tick box is on the left of the dialog (Mode)."
      ],
      "tikslas": "Attributes POZ and NUORODA"

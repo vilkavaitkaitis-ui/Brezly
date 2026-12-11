@@ -1,4 +1,4 @@
-/* Brėžly sąsajos logika (brezly.html). Duomenys ateina iš brezly.py per /api/... */
+/* Monge sąsajos logika (brezly.html). Duomenys ateina iš brezly.py per /api/... */
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 let NUST={}, saugojimoLaikmatis=null;     // nustatymai - saugomi kartu su progresu faile
@@ -14,7 +14,7 @@ function planuotiSaugojima(dabar){
 }
 let DEMO_S=null;     // demo režimas: tikras progresas laikomas čia, rodomas pavyzdinis
 addEventListener("pagehide",()=>{if(NESAUGOTI)return;try{navigator.sendBeacon("/api/progresas?r="+encodeURIComponent(RAKTAS),JSON.stringify(DEMO_S?{nustatymai:NUST}:{S,nustatymai:NUST}));}catch(e){}});
-/* sesijos raktas: serveris jį įdeda tik į Brėžly puslapį; be jo /api neatsako (kitos svetainės jo nežino) */
+/* sesijos raktas: serveris jį įdeda tik į Monge puslapį; be jo /api neatsako (kitos svetainės jo nežino) */
 const RAKTAS=document.querySelector('meta[name="brezly-raktas"]')?.content||"";
 async function api(kelias,duom){const r=await fetch(kelias,{method:"POST",headers:{"Content-Type":"application/json","X-Brezly-Raktas":RAKTAS},body:JSON.stringify(duom===undefined?{}:duom)});return r.json();}
 /* ===== Kalba. Pamokos, užduotys ir tikrinimo pastabos ateina iš serverio jau išverstos;
@@ -61,7 +61,7 @@ const I18N={zod:null,sk:new Map(),sab:[],NUM:/\d+(?:[.,]\d+)?/g,
     const w=document.createTreeWalker(sakn,NodeFilter.SHOW_TEXT); let n; while((n=w.nextNode())) this.mazgas(n); }
 };
 
-/* Sąsajos klaidos -> brezly.log (Dokumentai\Brezly), kad „Pranešti apie klaidą“ ataskaitoje jos būtų */
+/* Sąsajos klaidos -> brezly.log (Dokumentai\Monge), kad „Pranešti apie klaidą“ ataskaitoje jos būtų */
 const JS_KLAIDOS={n:0,matytos:new Set()};
 function uzrasytiKlaida(zinute,vieta,deklas){
   try{
@@ -560,7 +560,7 @@ function rodytiProfili(){
 }
 function kopijuotiTeksta(){
   const p=profilioDuomenys();
-  const t=`Mokausi braižyti su Brėžly! ${p.lyg+1} lygis „${LYGIAI[p.lyg][1]}“, ${p.xp} XP, ${S.zenkleliai.length} ženkleliai. Mano personažas - ${personazoVardas()}.`;
+  const t=`Mokausi braižyti su Monge! ${p.lyg+1} lygis „${LYGIAI[p.lyg][1]}“, ${p.xp} XP, ${S.zenkleliai.length} ženkleliai. Mano personažas - ${personazoVardas()}.`;
   navigator.clipboard?.writeText(t).then(()=>pranesti("Nukopijuota - įklijuok žinutėje draugams"),()=>pranesti(t));
 }
 function atsisiustiKortele(){
@@ -577,13 +577,13 @@ function atsisiustiKortele(){
     `<rect width="${W}" height="${H}" fill="${P}"/><rect x="6" y="6" width="${W-12}" height="${H-12}" fill="none" stroke="${K}" stroke-width="12"/>`+
     `<rect x="36" y="36" width="408" height="528" fill="${fon}"/>${tinklas}${saule}${zvaigzdes}<rect x="36" y="36" width="408" height="528" fill="none" stroke="${K}" stroke-width="6"/>`+
     `${rob}<rect x="36" y="452" width="408" height="112" fill="${K}"/><text x="240" y="504" text-anchor="middle" font-size="36" font-weight="900" fill="${P}">${e(personazoVardas().toUpperCase())}</text>`+
-    `<text x="240" y="536" text-anchor="middle" font-family="${mono}" font-size="15" fill="${BH.Y}">${e((S.savininkas?S.savininkas+" · ":"")+"mano Brėžly")}</text>`+
+    `<text x="240" y="536" text-anchor="middle" font-family="${mono}" font-size="15" fill="${BH.Y}">${e((S.savininkas?S.savininkas+" · ":"")+"mano Monge")}</text>`+
     `<rect x="56" y="56" width="216" height="34" fill="${BH.Y}" stroke="${K}" stroke-width="3"/><text x="70" y="79" font-family="${mono}" font-size="15" font-weight="700" fill="${K}">${p.lyg+1} lygis · ${e(LYGIAI[p.lyg][1])}</text>`+
     `<text x="484" y="98" font-family="${mono}" font-size="15" font-weight="700" letter-spacing="1" fill="${K}">MANO PAŽANGA · ${e(new Date().toLocaleDateString("lt-LT"))}</text>`+
-    `<text x="484" y="150" font-size="38" font-weight="900" fill="${K}">MOKAUSI BRAIŽYTI</text><text x="484" y="194" font-size="38" font-weight="900" fill="${K}">SU BRĖŽLY</text>`+
+    `<text x="484" y="150" font-size="38" font-weight="900" fill="${K}">MOKAUSI BRAIŽYTI</text><text x="484" y="194" font-size="38" font-weight="900" fill="${K}">SU MONGE</text>`+
     `${stat(484,p.xp,"XP")}${stat(624,p.pamokos+"/"+p.visoPamoku,"pamokos")}${stat(764,p.serija+" d.","serija")}${stat(904,p.daiktai+"/"+p.visoDaiktu,"daiktai")}`+
     `${zen}<g transform="translate(484 522)"><circle cx="11" cy="11" r="9" fill="${BH.R}"/><rect x="14" y="14" width="14" height="14" fill="${BH.Y}"/><path d="M2 28 L14 28 L2 16 Z" fill="${BH.B}"/></g>`+
-    `<text x="524" y="549" font-size="24" font-weight="900" fill="${K}">BRĖŽLY</text><text x="640" y="549" font-family="${mono}" font-size="14" fill="#55524b">braižymo mokymosi draugas</text></svg>`;
+    `<text x="524" y="549" font-size="24" font-weight="900" fill="${K}">MONGE</text><text x="640" y="549" font-family="${mono}" font-size="14" fill="#55524b">braižymo mokymosi draugas</text></svg>`;
   const img=new Image();
   img.onload=()=>{ const cv=document.createElement("canvas"); cv.width=W*2; cv.height=H*2; const cx=cv.getContext("2d"); cx.scale(2,2); cx.drawImage(img,0,0);
     cv.toBlob(b=>{ const a=document.createElement("a"); a.href=URL.createObjectURL(b); a.download=`Brezly_${personazoVardas().replace(/[^\wąčęėįšųūž-]/gi,"_")}.png`; document.body.appendChild(a); a.click(); a.remove(); pranesti("Kortelė atsisiųsta"); },"image/png"); };
@@ -794,7 +794,7 @@ function uzdirbtiXP(z){ if(demo) return 0; return Math.max(Math.round(z.xp*(1-0.
 function kopijuoti(t){ navigator.clipboard?.writeText(t).then(()=>pranesti(`Nukopijuota: ${t} - įklijuok AutoCAD'e (Ctrl+V)`),()=>pranesti(t)); }
 function uzuomina(){ uzuominuRodyta++; Silpnos.pazymeti("u"); Gidas.slepti(); piestiZingsni(); }
 async function parodyti(){
-  if(!confirm("Brėžly pats atliks šį žingsnį AutoCAD'e. Už jį XP negausi, bet galėsi pažiūrėti ir tęsti. Rodyti?"))return;
+  if(!confirm("Monge pats atliks šį žingsnį AutoCAD'e. Už jį XP negausi, bet galėsi pažiūrėti ir tęsti. Rodyti?"))return;
   const z=PAM.zingsniai[S.dabartinis[PAM.id]];
   const r=await api("/api/parodyti",{pamoka:PAM.id,zingsnis:S.dabartinis[PAM.id]});
   if(!r.ok){pranesti(r.klaida);return;}
@@ -805,7 +805,7 @@ async function tikrinti(automatinis){
   if(tikrina)return; tikrina=true; Gidas.slepti(); Gidas.veiksmas(); auto.reset(); if(miniIjungtas()) miniPiesti();
   const nr=S.dabartinis[PAM.id], z=PAM.zingsniai[nr], btn=$("#tikrinti");
   btn.innerHTML='<span class="sukasi"></span>Tikrinu brėžinį...'; btn.disabled=true;
-  let r; try{ r=await api("/api/tikrinti",{pamoka:PAM.id,zingsnis:nr}); }catch(e){ r={ok:false,klaida:"Brėžly neatsako"}; }
+  let r; try{ r=await api("/api/tikrinti",{pamoka:PAM.id,zingsnis:nr}); }catch(e){ r={ok:false,klaida:"Monge neatsako"}; }
   tikrina=false; if(!automatinis) bandymai++; else bandymai=Math.max(bandymai,1);
   if(!r.ok){ paskutinisAtsakas=`<div class="atsakas blogai"><b>Nepavyko patikrinti</b>${esc(r.klaida)}</div>`; piestiZingsni(); rodytiAtsaka(); return; }
   if(r.teisingai){
@@ -837,7 +837,7 @@ async function tikrinti(automatinis){
 function toliau(){ const nr=S.dabartinis[PAM.id]; if(nr<PAM.zingsniai.length-1) rodytiZingsni(nr+1); else rodytiTesta(); }
 async function kurKlaida(){
   const btn=$("#kurKlaidaBtn"); if(btn) btn.disabled=true;
-  let r; try{ r=await api("/api/kur_klaida",{pamoka:PAM.id,zingsnis:S.dabartinis[PAM.id]}); }catch(e){ r={ok:false,klaida:"Brėžly neatsako"}; }
+  let r; try{ r=await api("/api/kur_klaida",{pamoka:PAM.id,zingsnis:S.dabartinis[PAM.id]}); }catch(e){ r={ok:false,klaida:"Monge neatsako"}; }
   if(btn) btn.disabled=false;
   if(!r.ok){ pranesti("Nepavyko: "+r.klaida); return; }
   Silpnos.pazymeti("k");
@@ -1043,7 +1043,7 @@ const Gidas = {
     else this.pradetiTura(this.PRADZIOS_TURAS,"cadet_turas");
   },
   PRADZIOS_TURAS:[
-    {tekstas:"<b>Labas! Aš Brėžly</b> - tavo braižymo mokymosi draugas. 🤖<br>Braižysi tu pats, o aš parodysiu, kur ką spausti, ir patikrinsiu tavo darbą."},
+    {tekstas:"<b>Labas! Aš Monge</b> - tavo braižymo mokymosi draugas. 🤖<br>Braižysi tu pats, o aš parodysiu, kur ką spausti, ir patikrinsiu tavo darbą."},
     {taikinys:".zaidejas", tekstas:"Čia tavo <b>lygis ir XP</b>. Už kiekvieną teisingą žingsnį gausi taškų, o už ypatingus pasiekimus - ženklelių 🏆"},
     {taikinys:"#busena", tekstas:"Čia matai, ar esu prisijungęs prie <b>AutoCAD</b>. Žalias taškas - viskas gerai. Jei raudonas - spausk mygtuką šalia, padėsiu."},
     {taikinys:"#kompBtn", tekstas:"Patarimas: spausk <b>📌 Šalia AutoCAD</b> - tapsiu siauru langu dešinėje ir visada būsiu matomas, kol braižai."},
@@ -1096,7 +1096,7 @@ document.addEventListener("scroll",()=>Gidas.atnaujinti(),true);
 let BUS={};
 async function tikrintiBusena(){
   const b=$("#busena"), info=$("#busenaInfo");
-  try{ BUS=await api("/api/busena"); gautaAcadTema(BUS&&BUS.tema_acad); }catch(e){ b.className="busena blogai"; b.querySelector(".txt").textContent="Brėžly neatsako"; $("#vTsk").className="v-tsk blogai"; return; }
+  try{ BUS=await api("/api/busena"); gautaAcadTema(BUS&&BUS.tema_acad); }catch(e){ b.className="busena blogai"; b.querySelector(".txt").textContent="Monge neatsako"; $("#vTsk").className="v-tsk blogai"; return; }
   const r=BUS, mygt=b.querySelector("button");
   const klase=r.prisijungta?(r.be_brezinio||r.uzimtas?"ispejimas":"gerai"):"blogai";
   b.className="busena "+klase; $("#vTsk").className="v-tsk "+klase;
@@ -1112,7 +1112,7 @@ async function tikrintiBusena(){
   const pr=r.priezastis||"";
   if(r.paleidziamas){ txt="Paleidžiamas AutoCAD..."; m="⏳"; pag="Tai gali užtrukti iki minutės."; }
   else if(pr==="pywin32"){ txt="Trūksta pywin32"; m="Kodėl?"; pag=r.paaiskinimas; }
-  else if(r.lt_veikia || (r.lt_idiegtas && !r.pilnas_idiegtas)){ txt="Rastas AutoCAD LT"; m="Kodėl?"; pag="AutoCAD LT neleidžia programoms valdyti brėžinio, todėl Brėžly negali jo patikrinti. Reikia pilno AutoCAD (studentams nemokamas)."; }
+  else if(r.lt_veikia || (r.lt_idiegtas && !r.pilnas_idiegtas)){ txt="Rastas AutoCAD LT"; m="Kodėl?"; pag="AutoCAD LT neleidžia programoms valdyti brėžinio, todėl Monge negali jo patikrinti. Reikia pilno AutoCAD (studentams nemokamas)."; }
   else if(pr==="teises_acad"||pr==="teises_brezly"){ txt="Kitos teisės (admin)"; m="Kodėl?"; pag=r.paaiskinimas; }
   else if(pr==="kraunasi"){ txt="AutoCAD dar neatsiliepia"; m="Jungtis"; pag=r.paaiskinimas; }
   else if(pr==="uzimtas"){ txt="AutoCAD užimtas"; m="Jungtis"; pag=r.paaiskinimas; }
@@ -1132,7 +1132,7 @@ async function busenosVeiksmas(){
     <p>${esc(r.paaiskinimas)}</p>${r.klaida?`<p class="klaidos-kodas">Klaidos kodas: <code>${esc(r.klaida)}</code></p>`:""}
     <div class="eil"><button class="btn pagr" onclick="uzdarytiLangeli();prisijungti()">Bandyti dar kartą</button><button class="btn" onclick="uzdarytiLangeli()">Uždaryti</button></div>`);
   if(r.lt_veikia || (r.lt_idiegtas && !r.pilnas_idiegtas)) return rodytiLangeli(`<h2>AutoCAD LT nepalaikomas</h2>
-    <p>Brėžly tikrina tavo brėžinį per AutoCAD programavimo sąsają (COM). <b>AutoCAD LT</b> jos neturi, todėl su juo Brėžly gali tik rodyti pamokas, bet ne tikrinti.</p>
+    <p>Monge tikrina tavo brėžinį per AutoCAD programavimo sąsają (COM). <b>AutoCAD LT</b> jos neturi, todėl su juo Monge gali tik rodyti pamokas, bet ne tikrinti.</p>
     <p>Studentams <b>pilnas AutoCAD nemokamas</b> - jį gausi per „Autodesk Education“ svetainę su universiteto el. paštu.</p>
     <div class="eil"><button class="btn pagr" onclick="uzdarytiLangeli()">Supratau</button></div>`);
   if(!r.pilnas_idiegtas && !r.pilnas_veikia && !pr.match(/kraunasi|uzimtas|kita/)) return rodytiLangeli(`<h2>AutoCAD nerastas</h2>
@@ -1145,7 +1145,7 @@ async function busenosVeiksmas(){
   }
   prisijungti();
 }
-async function prisijungti(){$("#busena .txt").textContent="Jungiamasi...";let r;try{r=await api("/api/prisijungti",{});}catch(e){r={ok:false,klaida:"Brėžly neatsako"};}if(!r.ok)pranesti("Nepavyko: "+r.klaida);tikrintiBusena();}
+async function prisijungti(){$("#busena .txt").textContent="Jungiamasi...";let r;try{r=await api("/api/prisijungti",{});}catch(e){r={ok:false,klaida:"Monge neatsako"};}if(!r.ok)pranesti("Nepavyko: "+r.klaida);tikrintiBusena();}
 function rodytiPatarima(){ const el=$("#patarimas"); if(el) el.textContent=INFO.patarimai[Math.floor(Math.random()*INFO.patarimai.length)]; }
 
 /* =================== PROGRESAS FAILE =================== */
@@ -1175,7 +1175,7 @@ function rodytiLangeli(html,uzdaromas=true){
 }
 function uzdarytiLangeli(){ const l=$("#langelis"); l.classList.add("hidden"); l.innerHTML=""; }
 addEventListener("keydown",e=>{ if(e.key==="Escape" && !$("#langelis").classList.contains("hidden") && $("#langelis").dataset.uzdaromas==="1") uzdarytiLangeli(); });
-// Pamokoje Brėžly lange: Enter - patikrinti arba eiti toliau, H - užuomina (ne rašant į laukelį ir ne ant mygtuko)
+// Pamokoje Monge lange: Enter - patikrinti arba eiti toliau, H - užuomina (ne rašant į laukelį ir ne ant mygtuko)
 addEventListener("keydown",e=>{
   if(e.ctrlKey||e.altKey||e.metaKey||e.repeat||rodinys!=="pamoka"||!document.querySelector("#korta")) return;
   const t=e.target; if(t&&(["INPUT","TEXTAREA","SELECT","BUTTON","A"].includes(t.tagName)||t.isContentEditable)) return;
@@ -1221,7 +1221,7 @@ async function langoRezimas(rez,tyliai){
   let r; try{ r=await api("/api/langas",{rezimas:rez,acad:sg("acad_isd")!=="0"}); }catch(e){ r={ok:false}; }
   if(!r.ok){ if(!tyliai&&INFO.windows) pranesti(r.klaida||"Nepavyko pakeisti lango"); }
   else if(!tyliai){
-    if(rez==="kompaktiskas") pranesti(r.acad?"📌 Brėžly dešinėje, AutoCAD - kairėje. Niekas neuždengta.":"📌 Būsiu šalia AutoCAD. Kai atidarysi AutoCAD, sutvarkysiu ir jo langą.");
+    if(rez==="kompaktiskas") pranesti(r.acad?"📌 Monge dešinėje, AutoCAD - kairėje. Niekas neuždengta.":"📌 Būsiu šalia AutoCAD. Kai atidarysi AutoCAD, sutvarkysiu ir jo langą.");
     if(rez==="mini") pranesti("▫ Mini kortelė. Tikrinti galima ir iš AutoCAD: Ctrl+Alt+T");
   }
   if(rodinys==="nustatymai") rodytiNustatymus();
@@ -1242,7 +1242,7 @@ function miniPiesti(){
   const el=$("#mini"); if(!el) return;
   const virsus=(t,sub)=>`<div class="mi-v"><svg class="bh-zenklas mi-logo" aria-hidden="true"><use href="#bhLogo"/></svg><div class="t"><b>${esc(t)}</b><small>${esc(sub)}</small></div>
     <button onclick="langoRezimas('kompaktiskas')" title="Šalia AutoCAD" aria-label="Šalia AutoCAD">📌</button><button onclick="langoRezimas('iprastas')" title="Didelis langas" aria-label="Didelis langas">⇱</button></div>`;
-  const pastaba=`<div class="mi-pastaba">Ctrl+Alt+T AutoCAD'e - „Nubraižiau – patikrink“ · Ctrl+Alt+B - parodyti Brėžly</div>`;
+  const pastaba=`<div class="mi-pastaba">Ctrl+Alt+T AutoCAD'e - „Nubraižiau – patikrink“ · Ctrl+Alt+B - parodyti Monge</div>`;
   if(rodinys==="pamoka"&&PAM){
     const nr=S.dabartinis[PAM.id]||0, z=PAM.zingsniai[nr], atl=(S.atlikta[PAM.id]||[]).includes(z.id);
     const kom=(z.komandos||[]).slice(0,4).map(([pr,iv0])=>{const iv=komandosTekstas(pr,iv0);return `<code>${esc(iv)}</code>`;}).join("");
@@ -1271,7 +1271,7 @@ function miniPiesti(){
     return;
   }
   const pask=Kor.paskutinisAtsakymas(220);
-  el.innerHTML=virsus("Brėžly","AI korepetitorius")+`<div class="mi-tikslas">${pask?esc(pask):"Paklausk korepetitoriaus arba pasirink temą - čia matysi paskutinį jo atsakymą."}</div>
+  el.innerHTML=virsus("Monge","AI korepetitorius")+`<div class="mi-tikslas">${pask?esc(pask):"Paklausk korepetitoriaus arba pasirink temą - čia matysi paskutinį jo atsakymą."}</div>
     <div class="mi-veiks"><button class="btn pagr" onclick="Kor.nubraiziau()" ${Kor.laukia?"disabled":""}>${Kor.laukia?'<span class="sukasi"></span>Galvoju...':"Nubraižiau – patikrink"}</button>
       <button class="btn" onclick="langoRezimas('kompaktiskas')">Atidaryti</button></div>`+pastaba;
 }
@@ -1557,7 +1557,7 @@ const Vedlys={
   piesti(){
     const d=this.d, p=(k,v)=>d[k]===v;
     let h="";
-    if(this.nr===0) h=`${this.taskai()}<h2>Labas! Aš Brėžly 🤖</h2><p>Padėsiu išmokti AutoCAD. Keli trumpi klausimai - ir pradedam.</p>
+    if(this.nr===0) h=`${this.taskai()}<h2>Labas! Aš Monge 🤖</h2><p>Padėsiu išmokti AutoCAD. Keli trumpi klausimai - ir pradedam.</p>
       <label for="vVardas">Kaip tave vadinti?</label>
       <input type="text" id="vVardas" maxlength="24" placeholder="Tavo vardas" value="${esc(d.vardas)}" oninput="Vedlys.d.vardas=this.value" onkeydown="if(event.key==='Enter')Vedlys.toliau()">`;
     if(this.nr===1){
@@ -1577,7 +1577,7 @@ const Vedlys={
     if(this.nr===3) h=`${this.taskai()}<h2>Kaip tau patogiau?</h2><p>Visa tai galėsi pakeisti „Nustatymuose“.</p>
       <div class="nust-eil"><div><b>Tema</b></div><div class="pasir">${[["autocad","◐ Kaip AutoCAD"],["dark","☾ Tamsi"],["light","☀ Šviesi"]].map(([v,t])=>`<button aria-pressed="${p("tema",v)}" onclick="Vedlys.d.tema='${v}';sg('tema','${v}');taikytiTema();Vedlys.piesti()">${t}</button>`).join("")}</div></div>
       <div class="nust-eil"><div><b>Teksto dydis</b></div><div class="pasir">${[["1","Įprastas"],["1.15","Didesnis"]].map(([v,t])=>`<button aria-pressed="${p("dydis",v)}" onclick="Vedlys.d.dydis='${v}';sg('dydis','${v}');taikytiDydi();Vedlys.piesti()">${t}</button>`).join("")}</div></div>
-      <div class="nust-eil"><div><b>📌 Šalia AutoCAD</b><small>Siauras Brėžly langas dešinėje, visada virš AutoCAD - nereikės perjunginėti langų.</small></div></div>`;
+      <div class="nust-eil"><div><b>📌 Šalia AutoCAD</b><small>Siauras Monge langas dešinėje, visada virš AutoCAD - nereikės perjunginėti langų.</small></div></div>`;
     h+=`<div class="eil" style="margin-top:20px">${this.nr>0?`<button class="btn" onclick="Vedlys.nr--;Vedlys.piesti()">← Atgal</button>`:""}<span class="tarpas"></span>
       <button class="btn pagr didelis" onclick="Vedlys.toliau()">${this.nr<3?"Toliau →":"Pradedam! 🚀"}</button></div>`;
     rodytiLangeli(h,false);
@@ -1638,7 +1638,7 @@ const Kontrolinis={
     $("#vidus").innerHTML=`<div class="kt">
       <span class="bh-zyme">Kontrolinis testas</span>
       <h1 class="bh-h1">Ką jau moki?</h1>
-      <p class="kt-ivadas">Atsakyk į klausimus iš kiekvienos pamokos. Brėžly nustatys, ką jau moki, ir pradėsi nuo spragų, o ne nuo nulio.</p>
+      <p class="kt-ivadas">Atsakyk į klausimus iš kiekvienos pamokos. Monge nustatys, ką jau moki, ir pradėsi nuo spragų, o ne nuo nulio.</p>
       <ul class="kt-taisykles">
         <li>Po 2 klausimus iš ${INFO.pamokos.length} pamokų, apie 5 minutes.</li>
         <li>Nežinai - spausk „Nežinau“. Spėjimas tik sugadintų rezultatą.</li>
@@ -1924,13 +1924,13 @@ function rodytiNustatymus(){
   <div id="korNustVieta"></div>
   <div class="nust-gr"><h3>Vaizdas</h3>
     <div class="nust-eil"><div><b>Tema</b><small>„Kaip AutoCAD“ - persijungia kartu su AutoCAD tema, o kai AutoCAD uždarytas - kaip Windows.</small></div>${pas([["autocad","◐ Kaip AutoCAD"],["dark","☾ Tamsi"],["light","☀ Šviesi"]],t,v=>`sg('tema','${v}');taikytiTema()`)}</div>
-    <div class="nust-eil"><div><b>Kalba / Language</b><small>Brėžly ir AI atsakymų kalba. Language of the app and the AI answers.</small></div>${pas([["lt","Lietuvių"],["en","English"]],sg("kalba")||"lt",v=>`sg('kalba','${v}');planuotiSaugojima(true);setTimeout(()=>location.reload(),300)`)}</div>
-    <div class="nust-eil"><div><b>Teksto dydis</b><small>Padidina visą Brėžly langą.</small></div>${pas([["auto","Pagal ekraną"],["1","Įprastas"],["1.15","Didesnis"],["1.3","Didelis"]],dyd,v=>v==="auto"?`sg('dydis','');taikytiDydi();rodytiNustatymus()`:`sg('dydis','${v}');taikytiDydi();rodytiNustatymus()`)}</div>
+    <div class="nust-eil"><div><b>Kalba / Language</b><small>Monge ir AI atsakymų kalba. Language of the app and the AI answers.</small></div>${pas([["lt","Lietuvių"],["en","English"]],sg("kalba")||"lt",v=>`sg('kalba','${v}');planuotiSaugojima(true);setTimeout(()=>location.reload(),300)`)}</div>
+    <div class="nust-eil"><div><b>Teksto dydis</b><small>Padidina visą Monge langą.</small></div>${pas([["auto","Pagal ekraną"],["1","Įprastas"],["1.15","Didesnis"],["1.3","Didelis"]],dyd,v=>v==="auto"?`sg('dydis','');taikytiDydi();rodytiNustatymus()`:`sg('dydis','${v}');taikytiDydi();rodytiNustatymus()`)}</div>
   </div>
   <div class="nust-gr"><h3>Darbas su AutoCAD</h3>
-    <div class="nust-eil"><div><b>Brėžly langas</b><small>Nešiojamam kompiuteriui: „Šalia AutoCAD“ padalina ekraną, „Mini“ - maža kortelė virš AutoCAD.</small></div>${pas([["iprastas","⇱ Didelis"],["kompaktiskas","📌 Šalia AutoCAD"],["mini","▫ Mini"]],lrez,v=>`langoRezimas('${v}')`)}</div>
-    <div class="nust-eil"><div><b>Sutvarkyti AutoCAD langą</b><small>„Šalia AutoCAD“ režime AutoCAD sumažinamas iki likusios vietos, kad Brėžly neuždengtų brėžinio.</small></div>${jung(sg("acad_isd")!=="0",`sg('acad_isd',sg('acad_isd')==='0'?'1':'0');rodytiNustatymus()`,"Sutvarkyti AutoCAD langą")}</div>
-    <div class="nust-eil"><div><b>Spartieji klavišai</b><small>Veikia ir kai dirbi AutoCAD'e: <b style="display:inline">Ctrl+Alt+T</b> - „Nubraižiau – patikrink“, <b style="display:inline">Ctrl+Alt+M</b> - mini / šalia, <b style="display:inline">Ctrl+Alt+B</b> - parodyti Brėžly.${(INFO.klavisai&&INFO.klavisai.nepavyko.length)?` Užimti kitos programos: ${esc(INFO.klavisai.nepavyko.join(", "))}.`:""}</small></div></div>
+    <div class="nust-eil"><div><b>Monge langas</b><small>Nešiojamam kompiuteriui: „Šalia AutoCAD“ padalina ekraną, „Mini“ - maža kortelė virš AutoCAD.</small></div>${pas([["iprastas","⇱ Didelis"],["kompaktiskas","📌 Šalia AutoCAD"],["mini","▫ Mini"]],lrez,v=>`langoRezimas('${v}')`)}</div>
+    <div class="nust-eil"><div><b>Sutvarkyti AutoCAD langą</b><small>„Šalia AutoCAD“ režime AutoCAD sumažinamas iki likusios vietos, kad Monge neuždengtų brėžinio.</small></div>${jung(sg("acad_isd")!=="0",`sg('acad_isd',sg('acad_isd')==='0'?'1':'0');rodytiNustatymus()`,"Sutvarkyti AutoCAD langą")}</div>
+    <div class="nust-eil"><div><b>Spartieji klavišai</b><small>Veikia ir kai dirbi AutoCAD'e: <b style="display:inline">Ctrl+Alt+T</b> - „Nubraižiau – patikrink“, <b style="display:inline">Ctrl+Alt+M</b> - mini / šalia, <b style="display:inline">Ctrl+Alt+B</b> - parodyti Monge.${(INFO.klavisai&&INFO.klavisai.nepavyko.length)?` Užimti kitos programos: ${esc(INFO.klavisai.nepavyko.join(", "))}.`:""}</small></div></div>
   </div>
   <div class="nust-gr"><h3>Duomenys</h3><p>AI nustatymai saugomi šiame kompiuteryje, aplanke:</p>
     <code class="kelias">${esc(INFO.duomenys)}</code>
@@ -1938,8 +1938,8 @@ function rodytiNustatymus(){
   </div>
   <div class="nust-gr"><h3>Pagalba</h3>
     <div class="nust-eil"><div><b>Pranešti apie klaidą</b><small>Sukursiu failą su informacija - atsiųsk jį kūrėjui.</small></div><button class="btn" onclick="ataskaitosLangas()">🐞 Pranešti</button></div>
-    ${INFO.atnaujinimai?`<div class="nust-eil"><div><b>Atnaujinimai</b><small>Patikrinsiu, ar yra nauja Brėžly versija.</small></div><button class="btn" onclick="tikrintiAtnaujinimus(true)">↻ Tikrinti</button></div>`:""}
-    <div class="nust-eil"><div><b>Versija</b><small>Brėžly ${esc(INFO.versija)}</small></div>${dabartineNaujiena()?`<button class="btn" onclick="kasNaujo()">Kas naujo</button>`:""}</div>
+    ${INFO.atnaujinimai?`<div class="nust-eil"><div><b>Atnaujinimai</b><small>Patikrinsiu, ar yra nauja Monge versija.</small></div><button class="btn" onclick="tikrintiAtnaujinimus(true)">↻ Tikrinti</button></div>`:""}
+    <div class="nust-eil"><div><b>Versija</b><small>Monge ${esc(INFO.versija)}</small></div>${dabartineNaujiena()?`<button class="btn" onclick="kasNaujo()">Kas naujo</button>`:""}</div>
   </div>
   ${INFO.testavimas?`<div class="nust-gr"><h3>Kūrėjo režimas</h3>${testasAtrakintas?`
     <p>Atrakinta. Užsirakins pati po 30 min. neveiklumo.</p>
@@ -1947,7 +1947,7 @@ function rodytiNustatymus(){
     :`<p>Kūrėjo įrankiai apsaugoti slaptažodžiu.</p><button class="btn" onclick="testoLangas()">🔒 Atrakinti</button>`}</div>`:""}`;
 }
 
-/* ---- ataskaita dėstytojui: spausdinamas HTML (Dokumentai\\Brezly\\ataskaitos) ---- */
+/* ---- ataskaita dėstytojui: spausdinamas HTML (Dokumentai\\Monge\\ataskaitos) ---- */
 function destytojoAtaskaita(){
   rodytiLangeli(`<h2>🎓 Ataskaita dėstytojui</h2>
     <p>Bus sukurta ataskaita su tavo pamokomis, testais ir praktikos užduotimis. Ją atsidarysi naršyklėje ir galėsi atsispausdinti arba išsaugoti PDF (Ctrl+P).</p>
@@ -1963,7 +1963,7 @@ function ataskaitosHTML(st){
   const eilP=pam.map((p,i)=>{ const a=(S.atlikta[p.id]||[]).length, n=p.zingsniai.length, t=ts[p.id];
     return `<tr class="${a>=n?"ok":""}"><td>${i+1}</td><td>${e(p.pavadinimas)}</td><td>${a}/${n}</td><td>${t?`${t.t}/${t.n}`:"-"}</td><td>${e(bg[p.id]||(a>=n?"✓":""))}</td></tr>`; }).join("");
   const eilU=PRAKTIKA.slice().sort((a,b)=>a.nr-b.nr).map(u=>`<tr class="${pr[u.id]?"ok":""}"><td>U${u.nr}</td><td>${e(u.pav)}</td><td>${e(u.fmt)} · ${e(u.d)}</td><td>${pr[u.id]?"✓ "+e(typeof pr[u.id]==="string"?pr[u.id]:""):"-"}</td></tr>`).join("");
-  return `<!doctype html><html lang="lt"><head><meta charset="utf-8"><title>Brėžly ataskaita - ${e(st.vardas)}</title><style>
+  return `<!doctype html><html lang="lt"><head><meta charset="utf-8"><title>Monge ataskaita - ${e(st.vardas)}</title><style>
   @page{size:A4;margin:16mm 14mm}
   body{font:13px/1.5 "Segoe UI",system-ui,sans-serif;color:#111;max-width:780px;margin:24px auto;padding:0 16px}
   h1{font-size:22px;margin:0}.sub{color:#555;margin:2px 0 18px}
@@ -1975,13 +1975,13 @@ function ataskaitosHTML(st){
   .spausd{margin:0 0 16px}@media print{.spausd{display:none}body{margin:0}}
   </style></head><body>
   <button class="spausd" onclick="print()">🖨 Spausdinti / išsaugoti PDF</button>
-  <h1>Brėžly - AutoCAD mokymosi ataskaita</h1><p class="sub">Sugeneruota ${e(dienaStr(d))} ${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")} · Brėžly ${e(INFO.versija)}</p>
+  <h1>Monge - AutoCAD mokymosi ataskaita</h1><p class="sub">Sugeneruota ${e(dienaStr(d))} ${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")} · Monge ${e(INFO.versija)}</p>
   <table class="duom"><tr><td>Studentas</td><td><b>${e(st.vardas||"-")}</b></td></tr><tr><td>Grupė</td><td>${e(st.grupe||"-")}</td></tr>${st.dalykas?`<tr><td>Dalykas</td><td>${e(st.dalykas)}</td></tr>`:""}</table>
   <div class="kort"><div><b>${baigtos}/${pam.length}</b><small>pamokos baigtos</small></div><div><b>${prN}/${PRAKTIKA.length}</b><small>praktikos užduotys</small></div>
     <div><b>${S.xp}</b><small>XP · ${e(LYGIAI[lygis(S.xp)][1])}</small></div><div><b>${(S.zenkleliai||[]).length}</b><small>ženkleliai</small></div></div>
   <h2>Pamokos</h2><table><tr><th>Nr.</th><th>Pamoka</th><th>Žingsniai</th><th>Testas</th><th>Baigta</th></tr>${eilP}</table>
   <h2>Praktikos užduotys</h2><table><tr><th>Nr.</th><th>Užduotis</th><th>Lapas</th><th>Priimta</th></tr>${eilU}</table>
-  <p class="pastaba">Žingsnius ir praktikos užduotis Brėžly patikrino tiesiai AutoCAD brėžinyje. Ataskaita sukurta studento kompiuteryje -
+  <p class="pastaba">Žingsnius ir praktikos užduotis Monge patikrino tiesiai AutoCAD brėžinyje. Ataskaita sukurta studento kompiuteryje -
   dėstytojas gali paprašyti parodyti brėžinius (DWG) ar atlikti užduotį auditorijoje.</p>
   </body></html>`;
 }
@@ -2010,7 +2010,7 @@ async function eksportuotiProgresa(){
 }
 async function importuotiProgresa(inp){
   const f=inp.files&&inp.files[0]; inp.value=""; if(!f) return;
-  if(f.size>5e6){ pranesti("Per didelis failas - tai ne Brėžly progresas."); return; }
+  if(f.size>5e6){ pranesti("Per didelis failas - tai ne Monge progresas."); return; }
   const turinys=await f.text();
   const r=await api("/api/progresas_importuoti",{turinys});
   if(!r.ok){ pranesti(r.klaida); return; }
@@ -2041,7 +2041,7 @@ function testoLangas(){
 }
 async function atrakintiTesta(){
   const b=$("#testBtn"); b.disabled=true;
-  let r; try{ r=await api("/api/testas",{slaptazodis:$("#testSl").value}); }catch(e){ r={ok:false,klaida:"Brėžly neatsako"}; }
+  let r; try{ r=await api("/api/testas",{slaptazodis:$("#testSl").value}); }catch(e){ r={ok:false,klaida:"Monge neatsako"}; }
   b.disabled=false;
   if(!r.ok){ $("#testKl").textContent=r.klaida; $("#testSl").select(); return; }
   testasAtrakintas=true; try{sessionStorage.setItem("testZ",r.zetonas);}catch(e){}
@@ -2068,7 +2068,7 @@ function atstatytiViska(){
 function narsyklesJuosta(){
   const d=document.createElement("div"); d.id="narsJuosta"; d.setAttribute("role","status");
   d.style.cssText="position:fixed;left:50%;top:12px;transform:translateX(-50%);z-index:90;max-width:min(680px,94vw);display:flex;gap:12px;align-items:center;padding:12px 14px;border-radius:14px;background:var(--panel);border:1px solid var(--accent);box-shadow:0 10px 30px #0007;font-size:14px;color:var(--text)";
-  d.innerHTML=`<span style="font-size:22px" aria-hidden="true">🪟</span><div style="flex:1"><b>Brėžly atsidarė naršyklėje.</b> Patogiau - atskirame lange: įdiek <b>Microsoft Edge</b> arba <b>Google Chrome</b> ir paleisk Brėžly iš naujo. Veikia ir taip.</div>
+  d.innerHTML=`<span style="font-size:22px" aria-hidden="true">🪟</span><div style="flex:1"><b>Monge atsidarė naršyklėje.</b> Patogiau - atskirame lange: įdiek <b>Microsoft Edge</b> arba <b>Google Chrome</b> ir paleisk Monge iš naujo. Veikia ir taip.</div>
     <button class="btn" onclick="sg('narsykle_ok','1');this.parentNode.remove()">Supratau</button>`;
   document.body.appendChild(d);
 }
@@ -2077,7 +2077,7 @@ const Kurejas={
   paskVeikla:Date.now(), info:null, isvestis:{},
   zetonas(){ try{return sessionStorage.getItem("testZ");}catch(e){return null;} },
   async api(kelias,d={}){
-    let r; try{ r=await api(kelias,{...d,zetonas:this.zetonas()}); }catch(e){ r={ok:false,klaida:"Brėžly neatsako"}; }
+    let r; try{ r=await api(kelias,{...d,zetonas:this.zetonas()}); }catch(e){ r={ok:false,klaida:"Monge neatsako"}; }
     if(r.uzrakinta){ uzrakintiTesta(true); pranesti("🔒 Kūrėjo režimas užsirakino - atrakink iš naujo."); }
     return r;
   },
@@ -2137,7 +2137,7 @@ const Kurejas={
     const f=inp.files[0]; if(!f) return;
     f.text().then(t=>{
       let d; try{ d=JSON.parse(t); }catch(e){ pranesti("Netinkamas failas"); return; }
-      if(!d.S||typeof d.S.xp!=="number"){ pranesti("Faile nėra Brėžly profilio"); return; }
+      if(!d.S||typeof d.S.xp!=="number"){ pranesti("Faile nėra Monge profilio"); return; }
       if(!confirm(`Pakeisti dabartinį progresą šiuo (${d.S.xp} XP)? Dabartinis bus perrašytas.`)) return;
       if(DEMO_S) this.demo(false);
       S=Object.assign({xp:0,atlikta:{},praktika:{},zenkleliai:[],dabartinis:{},nauji:[],dienos:[]},d.S);
@@ -2210,7 +2210,7 @@ const Kurejas={
     pranesti(r.kompiuteris?`🔑 Slaptažodis pakeistas. Kūrėjo režimas veiks tik kompiuteryje ${r.kompiuteris}.`:"🔑 Slaptažodis pakeistas"); this.info=null; rodytiKureja();
   }
 };
-/* 2.0: Brėžly - AI programa. Pamokų kursas (pamokos, praktika, spinta, lygiai, profilis, kartojimas, žinynas)
+/* 2.0: Monge - AI programa. Pamokų kursas (pamokos, praktika, spinta, lygiai, profilis, kartojimas, žinynas)
    programoje nerodomas; jo kodas ir duomenys lieka svetainei ir AutoCAD priedui. */
 const KURSAS=false, KURSO_RODINIAI=["pradzia","praktika","spinta","lygiai","profilis","kartoti","zinynas"];
 function taikytiFunkcijas(){
@@ -2263,7 +2263,7 @@ async function rodytiKureja(){
     <div class="kur-m"><span style="font-size:13px;align-self:center;color:var(--muted)">Animacijų greitis:</span>${pmyg([[0.5,"×0.5"],[1,"×1"],[2,"×2"]],g,v=>`Kurejas.greitis(${v})`)}</div>
     <div class="nust-eil" style="margin-top:6px"><div><b>🎬 Demo režimas</b><small>TikTok įrašams: pavyzdinis progresas (320 XP, 3 pamokos, 4 užduotys), vardas paslėptas. Niekas neįrašoma; išjungus - grįžta tikras.</small></div>${jung(!!DEMO_S,`Kurejas.demo(${!DEMO_S})`,"Demo režimas")}</div>
     <div class="kur-m"><button onclick="Kurejas.nuotrauka()">📸 Lango nuotrauka (PNG)</button></div>
-    <p class="kur-sm">Nuotraukos: Dokumentai\\Brezly\\Nuotraukos</p></div>
+    <p class="kur-sm">Nuotraukos: Dokumentai\\Monge\\Nuotraukos</p></div>
 
    <div class="nust-gr"><h3>📜 Žurnalas</h3><p>Paskutinės klaidos ir įvykiai (naujausi viršuje).</p>
     <div class="kur-m"><button onclick="Kurejas.zurnalas()">↻ Rodyti</button><button onclick="Kurejas.kopijuoti('kZurn')">📋 Kopijuoti</button><button onclick="ataskaitosLangas()">🐞 Ataskaita ZIP</button></div>
@@ -2272,7 +2272,7 @@ async function rodytiKureja(){
    <div class="nust-gr"><h3>🧩 Funkcijų jungikliai</h3><p>Išjungta funkcija dingsta iš meniu. Įrašoma į <code>funkcijos.json</code> programos aplanke - nukopijavus aplanką draugams, jie irgi jos nematys.</p>
     ${[["praktika","📐 Praktika"],["spinta","👕 Spinta"],["lygiai","📊 Lygiai"],["profilis","🪪 Profilis"],["kartoti","🃏 Kartoti"]].map(([k,t])=>`<div class="nust-eil"><div><b>${t}</b></div>${jung(f[k]!==false,`Kurejas.funkcija('${k}',${f[k]===false})`,t)}</div>`).join("")}</div>
 
-   <div class="nust-gr"><h3>🔑 Saugumas</h3><p>${K.susietas?`Kūrėjo režimas susietas su kompiuteriu <b>${esc(K.susietas)}</b> - kituose jo nebus.`:"Kūrėjo režimas veikia bet kuriame kompiuteryje, kur yra testavimas.json."} Diegimo failuose draugams (Brezly_Setup) testavimas.json nėra.</p>
+   <div class="nust-gr"><h3>🔑 Saugumas</h3><p>${K.susietas?`Kūrėjo režimas susietas su kompiuteriu <b>${esc(K.susietas)}</b> - kituose jo nebus.`:"Kūrėjo režimas veikia bet kuriame kompiuteryje, kur yra testavimas.json."} Diegimo failuose draugams (Monge_Setup) testavimas.json nėra.</p>
     <form onsubmit="event.preventDefault();Kurejas.slaptazodis()">
     <div class="kur-m"><input type="password" id="kSl0" placeholder="Senas slaptažodis" autocomplete="current-password" style="flex:1"></div>
     <div class="kur-m"><input type="password" id="kSl1" placeholder="Naujas (≥ 8)" autocomplete="new-password" style="flex:1"><input type="password" id="kSl2" placeholder="Pakartok" autocomplete="new-password" style="flex:1"></div>
@@ -2287,14 +2287,14 @@ async function rodytiKureja(){
 
 /* ---- pranešimas apie klaidą ---- */
 function ataskaitosLangas(){
-  rodytiLangeli(`<h2>🐞 Pranešti apie klaidą</h2><p>Aprašyk, kas nutiko. Sukursiu failą su informacija apie Brėžly ir AutoCAD - jį galėsi atsiųsti kūrėjui.</p>
+  rodytiLangeli(`<h2>🐞 Pranešti apie klaidą</h2><p>Aprašyk, kas nutiko. Sukursiu failą su informacija apie Monge ir AutoCAD - jį galėsi atsiųsti kūrėjui.</p>
     <label for="atsAp">Kas nutiko?</label><textarea id="atsAp" placeholder="Pvz.: 3 pamokos 4 žingsnis sako „ne taip“, nors nubraižiau teisingai."></textarea>
     <div class="eil" style="margin-top:14px"><button class="btn pagr" id="atsBtn" onclick="kurtiAtaskaita()">Sukurti failą</button><button class="btn" onclick="uzdarytiLangeli()">Atšaukti</button></div>`);
 }
 async function kurtiAtaskaita(){
   $("#atsBtn").disabled=true;
   let r; try{ r=await api("/api/ataskaita",{aprasymas:$("#atsAp").value,busena:{rodinys,pamoka:PAM&&PAM.id,zingsnis:PAM&&S.dabartinis[PAM.id],xp:S.xp,autocad:BUS,ekranas:[innerWidth,innerHeight]}}); }
-  catch(e){ r={ok:false,klaida:"Brėžly neatsako"}; }
+  catch(e){ r={ok:false,klaida:"Monge neatsako"}; }
   if(!r.ok){ pranesti(r.klaida); $("#atsBtn").disabled=false; return; }
   rodytiLangeli(`<h2>Failas paruoštas ✓</h2><p>Atidariau aplanką su failu. Atsiųsk jį kūrėjui el. paštu ar žinute.</p><code class="kelias">${esc(r.kelias)}</code>
     <div class="eil" style="margin-top:14px"><button class="btn pagr" onclick="uzdarytiLangeli()">Gerai</button></div>`);
@@ -2304,7 +2304,7 @@ async function kurtiAtaskaita(){
 async function tikrintiAtnaujinimus(rankinis){
   let r; try{ r=await api("/api/atnaujinimai"); }catch(e){ r={ok:false}; }
   if(!r.ok){ if(rankinis) pranesti("Nepavyko patikrinti - ar yra internetas?"); return; }
-  if(!r.yra){ if(rankinis) pranesti(r.parduotuve?"Brėžly atnaujina Microsoft Store ✓":"Turi naujausią versiją ✓"); return; }
+  if(!r.yra){ if(rankinis) pranesti(r.parduotuve?"Monge atnaujina Microsoft Store ✓":"Turi naujausią versiją ✓"); return; }
   rodytiLangeli(`<h2>Nauja versija ${esc(r.versija)} 🎉</h2><p>${esc(r.pastabos||"Pataisymai ir patobulinimai.")}</p><p>Tavo progresas išliks.</p>
     <div class="eil"><button class="btn pagr" id="atnBtn" onclick="atnaujinti()">Atnaujinti dabar</button><button class="btn" onclick="uzdarytiLangeli()">Vėliau</button></div>`);
 }
@@ -2313,13 +2313,13 @@ async function atnaujinti(){
   await api("/api/progresas",{S,nustatymai:NUST}).catch(()=>{});
   let r; try{ r=await api("/api/atnaujinti",{}); }catch(e){ r={ok:false,klaida:"Ryšio klaida"}; }
   if(!r.ok){ b.disabled=false; b.textContent="Bandyti dar kartą"; pranesti(r.klaida); return; }
-  if(r.budas==="setup"){ rodytiLangeli(`<h2>Diegiama nauja versija...</h2><p>Brėžly užsidarys ir netrukus atsidarys iš naujo.</p>`,false); lauktiNaujosVersijos(); return; }
+  if(r.budas==="setup"){ rodytiLangeli(`<h2>Diegiama nauja versija...</h2><p>Monge užsidarys ir netrukus atsidarys iš naujo.</p>`,false); lauktiNaujosVersijos(); return; }
   rodytiLangeli(`<h2>Perkraunama...</h2><p>Palauk kelias sekundes.</p>`,false);
   api("/api/perkrauti",{}).catch(()=>{});
   setTimeout(()=>location.reload(),5000);
 }
 
-// Diegimo programa paleidžia naują Brėžly su savo langu. Šis (senas) langas laukia, kol atsiras naujas serveris
+// Diegimo programa paleidžia naują Monge su savo langu. Šis (senas) langas laukia, kol atsiras naujas serveris
 // (kitas sesijos raktas), ir užsidaro - kad neliktų dviejų langų. Seno lango į naują serverį neperkrauname:
 // tada būtų du veikiantys langai, rašantys tą patį progresą.
 function lauktiNaujosVersijos(){
@@ -2331,12 +2331,12 @@ function lauktiNaujosVersijos(){
       const m=h.match(/name="brezly-raktas" content="([^"]+)"/);
       if(m&&m[1]!==RAKTAS){
         window.close();          // pavyksta, jei langas atidarytas kaip programa (--app)
-        setTimeout(()=>rodytiLangeli(`<h2>Nauja versija atidaryta</h2><p>Brėžly veikia naujame lange - šį gali uždaryti.</p>${uzdarytiMygtukas}`,false),800);
+        setTimeout(()=>rodytiLangeli(`<h2>Nauja versija atidaryta</h2><p>Monge veikia naujame lange - šį gali uždaryti.</p>${uzdarytiMygtukas}`,false),800);
         return;
       }
     }catch(e){ /* kol diegiama, serverio nėra */ }
     if(Date.now()-pradzia>180000){
-      rodytiLangeli(`<h2>Diegimas užtrunka</h2><p>Jei Brėžly jau atsidarė kitame lange - šį langą uždaryk. Jei ne - atidaryk Brėžly iš naujo.</p>${uzdarytiMygtukas}`,false);
+      rodytiLangeli(`<h2>Diegimas užtrunka</h2><p>Jei Monge jau atsidarė kitame lange - šį langą uždaryk. Jei ne - atidaryk Monge iš naujo.</p>${uzdarytiMygtukas}`,false);
       return;
     }
     setTimeout(tikrinti,1500);
@@ -2388,7 +2388,7 @@ function kartAtsakyti(i,j,el){
 function atsisiustiTelefonui(){
   const kl=[]; INFO.pamokos.forEach(p=>p.testas.forEach(q=>kl.push({k:q.k,v:q.v,t:q.t,p:q.p,pam:p.pavadinimas})));
   const duom=JSON.stringify({korteles:INFO.korteles,klausimai:kl}).replace(/</g,"\\u003c");
-  const html=`<!doctype html><html lang="lt"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Brėžly kortelės</title>
+  const html=`<!doctype html><html lang="lt"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Monge kortelės</title>
 <style>*{box-sizing:border-box}body{margin:0;background:#0a0f1d;color:#eaf0fa;font:16px/1.5 system-ui,sans-serif;padding:16px;max-width:560px;margin:auto}
 h1{font-size:24px;margin:6px 0 2px}h1 span{color:#f59e0b}.m{color:#8d9cb9;font-size:14px}.sk{display:flex;gap:6px;margin:16px 0}
 .sk button,.b{flex:1;border:1px solid #24304e;background:#151e35;color:inherit;border-radius:12px;padding:12px;font:inherit;font-weight:600}
@@ -2434,7 +2434,7 @@ r();<\/script></body></html>`;
     if(n){ const u=$("#uNauja"); if(u){ u.textContent="Nauja "+n.versija+" · "+n.pavadinimas; u.hidden=false; } } }
   { const lr=langoRez(), ekr=INFO.ekranas||[0,0,1920,1040];
     if(sg("langas_rez")===null&&sg("kompakt")===null&&INFO.windows&&ekr[2]<1700){     // mažas ekranas - pirmą kartą pats
-      setTimeout(()=>{ langoRezimas("kompaktiskas",true); pranesti("💻 Mažas ekranas: Brėžly dešinėje, AutoCAD kairėje. Pakeisti - Nustatymai › Brėžly langas."); },1500);
+      setTimeout(()=>{ langoRezimas("kompaktiskas",true); pranesti("💻 Mažas ekranas: Monge dešinėje, AutoCAD kairėje. Pakeisti - Nustatymai › Monge langas."); },1500);
     } else if(lr!=="iprastas") setTimeout(()=>langoRezimas(lr,true),1200);
   }
   setInterval(tikrintiIvykius,700);

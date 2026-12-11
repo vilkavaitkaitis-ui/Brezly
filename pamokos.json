@@ -1,5 +1,5 @@
 {
- "_aprasas": "Brėžly pamokų turinys. Šį failą naudoja ir programa (pamokos.py), ir programėlė (app/). Žingsnio tikrinimas ir demonstracija - pamokos.py, žodyne TIKRINIMAS pagal žingsnio id.",
+ "_aprasas": "Monge pamokų turinys. Šį failą naudoja ir programa (pamokos.py), ir programėlė (app/). Žingsnio tikrinimas ir demonstracija - pamokos.py, žodyne TIKRINIMAS pagal žingsnio id.",
  "pamokos": [
   {
    "id": "failas",

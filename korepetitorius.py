@@ -1,12 +1,12 @@
 """
-Brėžly AI korepetitorius: režimai, sistemos instrukcija, kontekstas ir pokalbio istorija.
+Monge AI korepetitorius: režimai, sistemos instrukcija, kontekstas ir pokalbio istorija.
 
-Brėžly 2.0 neturi pamokų - mokoma tik pokalbyje. Trys režimai (kaip Astra AI: Socratic / Solver / Exam prep):
+Monge 2.0 neturi pamokų - mokoma tik pokalbyje. Trys režimai (kaip Astra AI: Socratic / Solver / Exam prep):
   mokytis       - AI veda temą: paaiškina, duoda mažą užduotį AutoCAD'e, patikrina nubraižytą („Nubraižiau – patikrink“);
   pagalba       - trumpas tiesus atsakymas: komanda, kur spausti, ką reiškia klaida;
   atsiskaitymas - patikra pagal užduotį ir „Dėstytojo akies“ pastabas, sąrašas ką taisyti.
 
-Nustatymai (tiekėjas, modelis, raktai) - Dokumentai\\Brezly\\ai.json. Raktai niekur kitur neįrašomi.
+Nustatymai (tiekėjas, modelis, raktai) - Dokumentai\\Monge\\ai.json. Raktai niekur kitur neįrašomi.
 """
 
 import json
@@ -118,7 +118,7 @@ def _atmintine():
 
 REZIMU_INSTRUKCIJOS = {
     "mokytis": (
-        "REŽIMAS: MOKYTIS. Brėžly neturi pamokų - mokymąsi vedi tu, čia, pokalbyje. Tikslas - kad studentas suprastų ir padarytų pats.\n"
+        "REŽIMAS: MOKYTIS. Monge neturi pamokų - mokymąsi vedi tu, čia, pokalbyje. Tikslas - kad studentas suprastų ir padarytų pats.\n"
         "Kai studentas nori išmokti temą arba pradėti nuo nulio:\n"
         "1) jei nežinai, ką jis jau moka, paklausk vienu trumpu klausimu (sako „nuo nulio“ - pradėk nuo 1 temos);\n"
         "2) paaiškink esmę iki 5 sakinių, su komandomis;\n"
@@ -144,18 +144,18 @@ REZIMU_INSTRUKCIJOS = {
 def sistema(rezimas, kalba="lt"):
     lt = kalba != "en"
     return "\n\n".join(x for x in [
-        ("Tu - Brėžly, AI korepetitorius inžinerinės grafikos studentams, kurie braižo AutoCAD'e (vėliau - ir kitose inžinerinėse programose). "
+        ("Tu - Monge, AI korepetitorius inžinerinės grafikos studentams, kurie braižo AutoCAD'e (vėliau - ir kitose inžinerinėse programose). "
          "Kalbi kaip vyresnio kurso draugas, gerai mokantis AutoCAD: trumpai, aiškiai, draugiškai, be pamokslavimo."),
         ("Atsakyk lietuviškai." if lt else "Answer in English."),
         ("Taisyklės: AutoCAD komandas rašyk angliškai didžiosiomis (pvz. VIEWSECTION, DIMLINEAR). "
          "Remkis LST EN ISO standartais (ISO 128 linijos, ISO 5455 masteliai, ISO 7200 kampinis įrašas, ISO 3098 šriftas ISOCPEUR, "
          "ISO 129 matmenys, projekcijos - pirmo kampo metodas). Nesugalvok matmenų ir reikalavimų, kurių nėra užduotyje ar brėžinyje - "
-         "jei kažko nežinai ar nematai, pasakyk ir paklausk. Brėžinio santrauka - tai, ką Brėžly perskaitė iš AutoCAD; ji gali būti nepilna."),
+         "jei kažko nežinai ar nematai, pasakyk ir paklausk. Brėžinio santrauka - tai, ką Monge perskaitė iš AutoCAD; ji gali būti nepilna."),
         ("Sąžiningumas: nedaryk viso darbo už studentą ir nekurk pilno brėžinio jo vardu. Jei prašo „padaryk už mane“ - "
          "pasiūlyk eiti žingsniais kartu ir patikrinti jo rezultatą."),
         ("Formatas: paprastas tekstas, trumpos pastraipos, numeruoti žingsniai. Galima **paryškinti** ir `KOMANDA`. "
          "Be lentelių ir antraščių. Įprastai iki 150 žodžių."),
-        ("Mokymosi kelias (temos eilės tvarka; Brėžly jų nerodo kaip pamokų - tai tavo planas):\n" + _kelias_tekstas()),
+        ("Mokymosi kelias (temos eilės tvarka; Monge jų nerodo kaip pamokų - tai tavo planas):\n" + _kelias_tekstas()),
         ("Standartų atmintinė:\n" + _atmintine()) if _atmintine() else "",
         REZIMU_INSTRUKCIJOS.get(rezimas, REZIMU_INSTRUKCIJOS["mokytis"]),
     ] if x)

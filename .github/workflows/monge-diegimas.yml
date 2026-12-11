@@ -1,0 +1,74 @@
+# Monge: Monge_Setup.exe surinkimas (nemokamai, GitHub Actions). Paleidžiama kiekvienu push į šaką „monge“
+# arba rankiniu būdu. Rezultatas - artefaktas „Monge_Setup“ (Actions -> paleidimas -> Artifacts).
+name: Monge diegimo programa
+
+on:
+  push:
+    branches: [monge]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: monge-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  surinkti:
+    runs-on: windows-latest
+    env:
+      PYTHONUTF8: "1"
+      PROG_VARDAS: Monge
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Versija
+        shell: pwsh
+        run: |
+          Set-Content versija.txt "2.0" -NoNewline -Encoding utf8
+          New-Item -ItemType Directory -Force isvestis | Out-Null
+
+      - name: Paketai
+        run: python -m pip install --upgrade pyinstaller pywin32
+
+      - name: Testai
+        run: python -m unittest discover -s testai -v
+
+      - name: Monge.exe
+        run: python irankiai/surinkti.py exe
+
+      - name: Patikra - ar Monge.exe pasileidžia ir veikia pywin32
+        shell: pwsh
+        run: |
+          $env:BREZLY_BE_LANGO = "1"
+          $p = Start-Process dist\Monge\Monge.exe -PassThru
+          Start-Sleep 8
+          if ($p.HasExited) { Get-Content dist\Monge\klaida.txt -ErrorAction SilentlyContinue; throw "Monge.exe užsidarė iškart" }
+          Stop-Process $p -Force
+          $env:BREZLY_PATIKRA = "1"
+          $p = Start-Process dist\Monge\Monge.exe -PassThru
+          $null = $p.Handle
+          if (-not $p.WaitForExit(60000)) { Stop-Process $p -Force; throw "Monge.exe patikra neatsakė" }
+          Get-Content dist\Monge\patikra.txt -ErrorAction SilentlyContinue
+          Remove-Item dist\Monge\patikra.txt -ErrorAction SilentlyContinue
+          if ($p.ExitCode -ne 0) { throw "Monge.exe viduje neveikia pywin32 (ryšys su AutoCAD)" }
+
+      - name: Monge_Setup.exe
+        shell: pwsh
+        run: |
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) { choco install innosetup -y --no-progress | Out-Null }
+          & $iscc "/DVersija=2.0" diegimas\monge.iss
+          if ($LASTEXITCODE -ne 0) { throw "Inno Setup klaida" }
+          Get-FileHash isvestis\Monge_Setup.exe -Algorithm SHA256
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Monge_Setup
+          path: isvestis/Monge_Setup.exe
+          retention-days: 30

@@ -1,5 +1,5 @@
 r"""
-Brėžly Pilotas - AutoCAD valdymas per Python: 2D, 3D ir AI (nuotrauka arba tekstas).
+Monge Pilotas - AutoCAD valdymas per Python: 2D, 3D ir AI (nuotrauka arba tekstas).
 
 Reikia:
     - Windows ir pilnas AutoCAD (ne LT)
@@ -395,7 +395,7 @@ def prisijungti(paleisti=True, brezinys=True):
     paleisti=False, kai acad.exe jau veikia, bet nepasiekiamas (kitos teisės) - antro AutoCAD nekuriame.
     brezinys=True - pasirūpina aktyviu brėžiniu (False - kai jį tuoj atidarysime ar sukursime patys)."""
     if win32com is None:
-        raise RuntimeError("Trūksta pywin32 paketo (" + IMPORTO_KLAIDA + "). Įdiek Brėžly iš naujo.")
+        raise RuntimeError("Trūksta pywin32 paketo (" + IMPORTO_KLAIDA + "). Įdiek Monge iš naujo.")
     try:
         acad = rasti_atidaryta()
         print("Prisijungta prie atidaryto AutoCAD.")
@@ -1244,7 +1244,7 @@ def main():
     os.chdir(programos_aplankas())
     acad = prisijungti()
     b = Braizytojas(acad)
-    print(f"Brėžly Pilotas {VERSIJA}")
+    print(f"Monge Pilotas {VERSIJA}")
     print("Brėžinys:", acad.ActiveDocument.Name)
     # Failai, nurodyti paleidžiant (pvz. python branduolys.py detale_3d.txt)
     for kelias in sys.argv[1:]:

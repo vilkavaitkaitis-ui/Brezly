@@ -1,5 +1,5 @@
 """
-Brėžly praktikos užduotys (0.8): 2D - A4, 3D - A3.
+Monge praktikos užduotys (0.8): 2D - A4, 3D - A3.
 
 Kiekvienai užduočiai aplanke praktika/ yra:
   <id>.svg / .pdf      - brėžinys peržiūrai ir spausdinimui
@@ -80,7 +80,7 @@ def darbo_aplankas(dokai):
 
 
 def paruosti(uid, kas, dokai):
-    """Nukopijuoja DXF į Dokumentai\\Brezly\\Praktika (originalas lieka nepaliestas)."""
+    """Nukopijuoja DXF į Dokumentai\\Monge\\Praktika (originalas lieka nepaliestas)."""
     if kas == "pavyzdys":
         src, vardas = os.path.join(APLANKAS, uid + ".dxf"), uid + "_PAVYZDYS.dxf"
     else:

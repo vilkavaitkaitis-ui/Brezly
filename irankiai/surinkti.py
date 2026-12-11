@@ -33,7 +33,7 @@ def _kelias(v):
 def exe():
     duomenys = DUOMENYS + APLANKAI + [v for v in NEBUTINI if os.path.exists(_kelias(v))]
     sep = ";" if os.name == "nt" else ":"
-    kom = [sys.executable, "-m", "PyInstaller", "--noconfirm", "--clean", "--windowed", "--name", "Brezly",
+    kom = [sys.executable, "-m", "PyInstaller", "--noconfirm", "--clean", "--windowed", "--name", os.environ.get("PROG_VARDAS", "Brezly"),
            "--icon", "brezly.ico", "--contents-directory", ".", "--hidden-import", "win32timezone"]
     for v in duomenys:
         kom += ["--add-data", f"{v}{sep}{v if os.path.isdir(_kelias(v)) else '.'}"]

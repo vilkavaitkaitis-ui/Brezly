@@ -1,4 +1,4 @@
-/* Brėžly 2.0 - AI korepetitorius, vienintelis programos rodinys (be pamokų). Mokymosi ciklas: tema -> AI paaiškina ir
+/* Monge 2.0 - AI korepetitorius, vienintelis programos rodinys (be pamokų). Mokymosi ciklas: tema -> AI paaiškina ir
    duoda mažą užduotį -> studentas nubraižo -> „Nubraižiau – patikrink“ (ar Ctrl+Alt+T AutoCAD'e) -> AI patikrina pagal brėžinį.
    Naudoja brezly.js pagalbines: $, esc, api, sg, nustatytiRodini, pranesti, INFO, miniIjungtas, miniPiesti.
    Serverio pusė - korepetitorius.py, destytojo_akis.py, brezinio_santrauka.py, ai_tiekejai.py. */
@@ -57,7 +57,7 @@ const Kor={
             onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();Kor.siusti();}" oninput="Kor.aukstis(this)"></textarea>
           <button class="btn pagr" id="korSiusti" onclick="Kor.siusti()">Siųsti</button>
         </div>
-        <small class="kor-pastaba">Atsako ${esc(this.tiekejoVardas())}. Brėžly AI siunčia tik tavo klausimą, brėžinio santrauką ir pridėtą failą.</small>
+        <small class="kor-pastaba">Atsako ${esc(this.tiekejoVardas())}. Monge AI siunčia tik tavo klausimą, brėžinio santrauką ir pridėtą failą.</small>
       </div>`;
     this.piestiZinutes(); this.piestiPrieda();
     setTimeout(()=>$("#korIvestis")?.focus(),50);
@@ -165,7 +165,7 @@ const Kor={
     const kontekstas=k&&k.santrauka?{santrauka:k.santrauka,pastabos:k.pastabos}:{santrauka:null};
     let r;
     try{ r=await api("/api/kor_klausti",{tekstas,rezimas:this.rezimas,kontekstas,priedas,kalba:INFO.kalba}); }
-    catch(e){ r={ok:false,kodas:"tinklas",klaida:"Ryšio su Brėžly klaida. Pabandyk dar kartą."}; }
+    catch(e){ r={ok:false,kodas:"tinklas",klaida:"Ryšio su Monge klaida. Pabandyk dar kartą."}; }
     this.laukia=false;
     this.zinutes.push(r.ok?{role:"assistant",tekstas:r.atsakymas}:{role:"assistant",klaida:r.klaida||"Nepavyko gauti atsakymo.",kodas:r.kodas});
     if(rodinys==="korepetitorius"){ this.piestiZinutes(); this.mygtukas(); }
@@ -204,7 +204,7 @@ const Kor={
     let r; try{ r=await api("/api/akis",{kalba:INFO.kalba}); }catch(e){ r=null; }
     this.tikrina=false;
     if(r){ this.kont=r; this.akis=r.pastabos||[]; }
-    else this.akis=[{lygis:"klaida",tekstas:"Nepavyko patikrinti.",kaip:"Patikrink, ar Brėžly prisijungęs prie AutoCAD (apačioje kairėje)."}];
+    else this.akis=[{lygis:"klaida",tekstas:"Nepavyko patikrinti.",kaip:"Patikrink, ar Monge prisijungęs prie AutoCAD (apačioje kairėje)."}];
     this.piestiSona();
     if(irPokalbi&&innerWidth<900) $("#korSonas")?.scrollIntoView({behavior:"smooth",block:"start"});
   },
@@ -219,7 +219,7 @@ const Kor={
     const t=T.find(x=>x.id===dab)||T[0]||{id:"gemini",pavadinimas:"Google Gemini",rakto_url:"https://aistudio.google.com/apikey",nemokamas:true};
     return `<div class="kor-vedlys">
       <h2>Prijunk nemokamą AI</h2>
-      <p>Brėžly nemokamas, todėl AI naudoja tavo paties raktą. Jis lieka tik tavo kompiuteryje.</p>
+      <p>Monge nemokamas, todėl AI naudoja tavo paties raktą. Jis lieka tik tavo kompiuteryje.</p>
       <ol class="kor-zingsniai">
         <li><b>Pasirink tiekėją</b>
           <div class="pasir">${T.map(x=>`<button aria-pressed="${x.id===dab}" onclick="Kor.pasirinkti('${x.id}')">${esc(x.pavadinimas)}${x.nemokamas?"":" · mokamas"}</button>`).join("")}</div>
@@ -258,7 +258,7 @@ const Kor={
     if(!this.nust){ try{ this.nust=await api("/api/kor_nustatymai",{}); }catch(e){ return ""; } }
     const n=this.nust, T=n.tiekejai||[], t=T.find(x=>x.id===n.tiekejas)||{};
     return `<div class="nust-gr" id="korNust"><h3>AI korepetitorius</h3>
-      <p>Raktas saugomas tik šiame kompiuteryje (Dokumentai\\Brezly\\ai.json) ir siunčiamas tik pasirinktam tiekėjui.</p>
+      <p>Raktas saugomas tik šiame kompiuteryje (Dokumentai\\Monge\\ai.json) ir siunčiamas tik pasirinktam tiekėjui.</p>
       <div class="nust-eil"><div><b>Tiekėjas</b><small>Gemini ir Groq - nemokami, Claude - mokamas.</small></div>
         <div class="pasir">${T.map(x=>`<button aria-pressed="${x.id===n.tiekejas}" onclick="Kor.pasirinkti('${x.id}')">${esc(x.pavadinimas)}</button>`).join("")}</div></div>
       <div class="nust-eil"><div><b>Raktas</b><small>${n.turi_rakta?`Įvestas (…${esc(n.rakto_pabaiga||"")}).`:`Neįvestas. <a href="${esc(t.rakto_url||"#")}" target="_blank" rel="noopener">Gauti raktą</a>`}</small></div>

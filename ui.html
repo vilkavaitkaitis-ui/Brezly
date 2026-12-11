@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Brėžly Pilotas</title>
+<title>Monge Pilotas</title>
 <link rel="icon" href="/robotas.ico">
 <style>
 :root{
@@ -175,7 +175,7 @@ textarea:focus,input:focus,select:focus{border-color:var(--accent)}
 <div id="uzsklanda" title="Spausk, kad praleistum">
 <pre id="robotas"></pre>
 <pre id="uzrasas" class="s-zal"></pre>
-<div class="ver">v<span id="ver1"></span><span>Brėžly Pilotas · braižo AutoCAD'e už tave</span></div>
+<div class="ver">v<span id="ver1"></span><span>Monge Pilotas · braižo AutoCAD'e už tave</span></div>
 <div style="position:fixed;bottom:14px;left:0;right:0;text-align:center;font:12px system-ui,sans-serif;color:#64748b">Nepriklausoma programa, nesusijusi su Autodesk, Inc. AutoCAD® yra Autodesk, Inc. prekės ženklas.</div>
 </div>
 
@@ -192,7 +192,7 @@ textarea:focus,input:focus,select:focus{border-color:var(--accent)}
       <path d="M38 60 Q50 68 62 60" fill="none" stroke="#22d3ee" stroke-width="3.5" stroke-linecap="round"/>
       <path d="M50 75 L42 88 M50 75 L58 88" stroke="#60a5fa" stroke-width="3.5" stroke-linecap="round"/>
     </svg>
-    <div><b>Brėžly Pilotas</b><small>versija <span id="ver2"></span></small></div>
+    <div><b>Monge Pilotas</b><small>versija <span id="ver2"></span></small></div>
   </div>
   <ol class="zingsniai" id="zingsniai"></ol>
   <div class="apacia">
@@ -551,7 +551,7 @@ async function prisijungti(){
   taikytiIsvaizda(); uzsklanda();
   INFO = await api("/api/info");
   $("#ver1").textContent=INFO.versija; $("#ver2").textContent=INFO.versija;
-  document.title=`Brėžly Pilotas ${INFO.versija}`;
+  document.title=`Monge Pilotas ${INFO.versija}`;
   piesti(); tikrintiBusena();
   setInterval(()=>{ if(!dirba) api("/api/ping",{}).catch(()=>{}); }, 3000);
   setInterval(()=>{ if(!dirba) tikrintiBusena(); }, 8000);
