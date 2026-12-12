@@ -774,7 +774,7 @@ function lapoSVG(pam,dab,atl,fn){
 /* apatinė juosta: AutoCAD būsena, dabartinė komanda, KITA → */
 function piestiApacia(){
   const k=$("#apKom"), kb=$("#apKita"), kb2=$("#kompBtn"); if(!k||!kb||!INFO) return;
-  if(kb2) kb2.textContent=langoRez()==="kompaktiskas"?"Didelis langas":"Šalia AutoCAD";
+  if(kb2) kb2.textContent=langoRez()==="kompaktiskas"?"Didelis langas":`Šalia ${Kor.progVardas()}`;
   let kom="", kita=null, veiks=null;
   if(PAM){
     const pnr=INFO.pamokos.indexOf(PAM), kitaPam=kitaPamoka(PAM);
@@ -1095,6 +1095,7 @@ document.addEventListener("scroll",()=>Gidas.atnaujinti(),true);
 /* ---------- ryšys ---------- */
 let BUS={};
 async function tikrintiBusena(){
+  if(typeof Kor!=="undefined"&&Kor.programa()!=="autocad"){ await Kor.atnaujintiProgramas(); return; }   // 2.1: kita programa
   const b=$("#busena"), info=$("#busenaInfo");
   try{ BUS=await api("/api/busena"); gautaAcadTema(BUS&&BUS.tema_acad); }catch(e){ b.className="busena blogai"; b.querySelector(".txt").textContent="Monge neatsako"; $("#vTsk").className="v-tsk blogai"; return; }
   const r=BUS, mygt=b.querySelector("button");
@@ -1218,11 +1219,12 @@ async function langoRezimas(rez,tyliai){
   sg("langas_rez",rez); sg("kompakt",rez==="kompaktiskas"?"1":"0");
   document.body.classList.toggle("mini-rez",rez==="mini");
   if(rez==="mini") miniPiesti(); else taikytiDydi();
-  let r; try{ r=await api("/api/langas",{rezimas:rez,acad:sg("acad_isd")!=="0"}); }catch(e){ r={ok:false}; }
+  let r; try{ r=await api("/api/langas",{rezimas:rez,acad:sg("acad_isd")!=="0",programa:Kor.programa()}); }catch(e){ r={ok:false}; }
   if(!r.ok){ if(!tyliai&&INFO.windows) pranesti(r.klaida||"Nepavyko pakeisti lango"); }
   else if(!tyliai){
-    if(rez==="kompaktiskas") pranesti(r.acad?"📌 Monge dešinėje, AutoCAD - kairėje. Niekas neuždengta.":"📌 Būsiu šalia AutoCAD. Kai atidarysi AutoCAD, sutvarkysiu ir jo langą.");
-    if(rez==="mini") pranesti("▫ Mini kortelė. Tikrinti galima ir iš AutoCAD: Ctrl+Alt+T");
+    const P=Kor.progVardas();
+    if(rez==="kompaktiskas") pranesti(r.acad?`Monge dešinėje, ${P} - kairėje. Niekas neuždengta.`:`Būsiu šalia ${P}. Kai atidarysi ${P}, sutvarkysiu ir jo langą.`);
+    if(rez==="mini") pranesti(`Mini kortelė. Iš ${P}: Ctrl+Alt+K - paklausk apie langą, Ctrl+Alt+T - patikrink.`);
   }
   if(rodinys==="nustatymai") rodytiNustatymus();
   piestiApacia();
@@ -1231,7 +1233,7 @@ async function kompaktiskas(on,tyliai){ return langoRezimas(on?"kompaktiskas":"i
 /* AutoCAD atsidarė vėliau - sutvarkom ir jo langą */
 let buvoPrisijungta=false;
 function poBusenos(){
-  if(BUS.prisijungta&&!buvoPrisijungta&&langoRez()==="kompaktiskas"&&sg("acad_isd")!=="0") api("/api/langas",{rezimas:"kompaktiskas",acad:true}).catch(()=>{});
+  if(BUS.prisijungta&&!buvoPrisijungta&&langoRez()==="kompaktiskas"&&sg("acad_isd")!=="0") api("/api/langas",{rezimas:"kompaktiskas",acad:true,programa:"autocad"}).catch(()=>{});
   buvoPrisijungta=!!BUS.prisijungta;
 }
 
@@ -1241,8 +1243,8 @@ function tekstasIsHtml(h){ const d=document.createElement("div"); d.innerHTML=h|
 function miniPiesti(){
   const el=$("#mini"); if(!el) return;
   const virsus=(t,sub)=>`<div class="mi-v"><svg class="bh-zenklas mi-logo" aria-hidden="true"><use href="#bhLogo"/></svg><div class="t"><b>${esc(t)}</b><small>${esc(sub)}</small></div>
-    <button onclick="langoRezimas('kompaktiskas')" title="Šalia AutoCAD" aria-label="Šalia AutoCAD">📌</button><button onclick="langoRezimas('iprastas')" title="Didelis langas" aria-label="Didelis langas">⇱</button></div>`;
-  const pastaba=`<div class="mi-pastaba">Ctrl+Alt+T AutoCAD'e - „Nubraižiau – patikrink“ · Ctrl+Alt+B - parodyti Monge</div>`;
+    <button onclick="langoRezimas('kompaktiskas')" title="Šalia programos" aria-label="Šalia programos">📌</button><button onclick="langoRezimas('iprastas')" title="Didelis langas" aria-label="Didelis langas">⇱</button></div>`;
+  const pastaba=`<div class="mi-pastaba">Ctrl+Alt+K - paklausk apie langą · Ctrl+Alt+T - „${Kor.patikrink()}“ · Ctrl+Alt+B - parodyti Monge</div>`;
   if(rodinys==="pamoka"&&PAM){
     const nr=S.dabartinis[PAM.id]||0, z=PAM.zingsniai[nr], atl=(S.atlikta[PAM.id]||[]).includes(z.id);
     const kom=(z.komandos||[]).slice(0,4).map(([pr,iv0])=>{const iv=komandosTekstas(pr,iv0);return `<code>${esc(iv)}</code>`;}).join("");
@@ -1287,6 +1289,8 @@ async function tikrintiIvykius(){
   for(const e of r.ivykiai){
     if(e.veiksmas==="tikrinti") Kor.nubraiziau();          // 2.0: Ctrl+Alt+T AutoCAD'e - „Nubraižiau – patikrink“
     if(e.veiksmas==="mini") langoRezimas(miniIjungtas()?"kompaktiskas":"mini",true);
+    if(e.veiksmas==="ekranas") Kor.isKlaviso(e.ekranas);         // 2.1: Ctrl+Alt+K - lango nuotrauka iš bet kurios programos
+    if(e.veiksmas==="ekranas_klaida") pranesti(e.klaida||"Nepavyko nufotografuoti lango.");
   }
 }
 
@@ -1928,8 +1932,8 @@ function rodytiNustatymus(){
     <div class="nust-eil"><div><b>Teksto dydis</b><small>Padidina visą Monge langą.</small></div>${pas([["auto","Pagal ekraną"],["1","Įprastas"],["1.15","Didesnis"],["1.3","Didelis"]],dyd,v=>v==="auto"?`sg('dydis','');taikytiDydi();rodytiNustatymus()`:`sg('dydis','${v}');taikytiDydi();rodytiNustatymus()`)}</div>
   </div>
   <div class="nust-gr"><h3>Darbas su AutoCAD</h3>
-    <div class="nust-eil"><div><b>Monge langas</b><small>Nešiojamam kompiuteriui: „Šalia AutoCAD“ padalina ekraną, „Mini“ - maža kortelė virš AutoCAD.</small></div>${pas([["iprastas","⇱ Didelis"],["kompaktiskas","📌 Šalia AutoCAD"],["mini","▫ Mini"]],lrez,v=>`langoRezimas('${v}')`)}</div>
-    <div class="nust-eil"><div><b>Sutvarkyti AutoCAD langą</b><small>„Šalia AutoCAD“ režime AutoCAD sumažinamas iki likusios vietos, kad Monge neuždengtų brėžinio.</small></div>${jung(sg("acad_isd")!=="0",`sg('acad_isd',sg('acad_isd')==='0'?'1':'0');rodytiNustatymus()`,"Sutvarkyti AutoCAD langą")}</div>
+    <div class="nust-eil"><div><b>Monge langas</b><small>Nešiojamam kompiuteriui: „Šalia programos“ padalina ekraną, „Mini“ - maža kortelė virš programos.</small></div>${pas([["iprastas","Didelis"],["kompaktiskas","Šalia programos"],["mini","Mini"]],lrez,v=>`langoRezimas('${v}')`)}</div>
+    <div class="nust-eil"><div><b>Sutvarkyti programos langą</b><small>„Šalia programos“ režime programos langas (AutoCAD, SOLIDWORKS, Inventor, Revit, Fusion) sumažinamas iki likusios vietos, kad Monge neuždengtų darbo.</small></div>${jung(sg("acad_isd")!=="0",`sg('acad_isd',sg('acad_isd')==='0'?'1':'0');rodytiNustatymus()`,"Sutvarkyti programos langą")}</div>
     <div class="nust-eil"><div><b>Spartieji klavišai</b><small>Veikia ir kai dirbi AutoCAD'e: <b style="display:inline">Ctrl+Alt+T</b> - „Nubraižiau – patikrink“, <b style="display:inline">Ctrl+Alt+M</b> - mini / šalia, <b style="display:inline">Ctrl+Alt+B</b> - parodyti Monge.${(INFO.klavisai&&INFO.klavisai.nepavyko.length)?` Užimti kitos programos: ${esc(INFO.klavisai.nepavyko.join(", "))}.`:""}</small></div></div>
   </div>
   <div class="nust-gr"><h3>Duomenys</h3><p>AI nustatymai saugomi šiame kompiuteryje, aplanke:</p>

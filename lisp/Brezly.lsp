@@ -1,6 +1,6 @@
 ;;; ============================================================
 ;;;  Brezly.lsp - Brezly praktika tiesiai AutoCAD viduje
-;;;  Versija 2.0
+;;;  Versija 2.1
 ;;;
 ;;;  Idiegimas: nutempk si faila i AutoCAD langa
 ;;;  (arba APPLOAD -> pasirink Brezly.lsp -> Load).
@@ -12,7 +12,7 @@
 ;;;    BRLAPAS  - nubraizo lapo remeli su spaudu
 ;;; ============================================================
 
-(setq *br:ver* "2.0")
+(setq *br:ver* "2.1")
 
 ;;; Uzduotis: (id pav fmt d min xp aprasas komandos zingsniai taisykles)
 ;;; Taisykles: ("R" spindulys kiek) ("T" tipas kiek) ("DYDIS" plotis aukstis) ("TURIS" mm3 proc)

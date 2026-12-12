@@ -2,6 +2,33 @@
  "_aprasas": "Monge versijų naujienos, naujausia viršuje. Iš čia: langas „Kas naujo“ programoje, AutoCAD priedo versija (irankiai/generuoti.py) ir GitHub Release aprašas, kai paleidžiant surinkimą laukelis „Kas naujo“ paliktas tuščias. Prieš išleidžiant naują versiją - įrašyk ją čia.",
  "versijos": [
   {
+   "versija": "2.1",
+   "pavadinimas": "Monge mato tavo ekraną",
+   "aprasas": "Monge dabar moko ne tik AutoCAD, bet ir SOLIDWORKS, Inventor, Revit ir Fusion. Paspausk Ctrl+Alt+K bet kurioje programoje - Monge pažiūri į jos langą ir parodo, kur spausti.",
+   "punktai": [
+    "Pasirink programą korepetitoriaus viršuje: AutoCAD, SOLIDWORKS, Inventor, Revit arba Fusion. Kiekviena turi savo mokymosi kelią nuo pirmų žingsnių iki brėžinio ir PDF. Atidarytą programą Monge atpažįsta pats.",
+    "Mygtukas „Ekranas“ arba Ctrl+Alt+K programoje: Monge nufotografuoja tik tos programos langą, o AI paaiškina, kas jame matyti.",
+    "AI pažymi, kur spausti: žymės matomos nuotraukoje pokalbyje, o ekrane prie mygtuko trumpam atsiranda raudonas žiedas su numeriu.",
+    "SOLIDWORKS ir Inventor darbą Monge skaito tiesiai iš programos: ar eskizai pilnai apibrėžti, ar elementai be klaidų, ar priskirta medžiaga, ar brėžinyje pirmo kampo projekcija, kampinis įrašas ir matmenys.",
+    "Revit ir Fusion darbą AI tikrina pagal lango nuotrauką („Patikrink pagal ekraną“). Modelio skaitymas šioms programoms - kitose versijose.",
+    "„Šalia programos“: Monge dešinėje, o pasirinkta programa (ne tik AutoCAD) - kairėje, niekas neuždengta.",
+    "Lango nuotrauka siunčiama tik tavo pasirinktam AI kartu su tuo klausimu ir niekur neišsaugoma."
+   ],
+   "en": {
+    "pavadinimas": "Monge sees your screen",
+    "aprasas": "Monge now teaches SOLIDWORKS, Inventor, Revit and Fusion as well as AutoCAD. Press Ctrl+Alt+K in any program - Monge looks at its window and shows you where to click.",
+    "punktai": [
+     "Pick the program at the top of the tutor: AutoCAD, SOLIDWORKS, Inventor, Revit or Fusion. Each has its own learning path from first steps to a drawing and a PDF. Monge recognises the program you have open.",
+     "The „Screen“ button or Ctrl+Alt+K in the program: Monge captures only that program's window and the AI explains what is on it.",
+     "The AI marks where to click: the marks show on the screenshot in the chat, and a red numbered ring briefly appears next to the button on your screen.",
+     "Monge reads SOLIDWORKS and Inventor work straight from the program: fully defined sketches, features without errors, material, first-angle projection, title block and dimensions on the drawing.",
+     "Revit and Fusion work is checked by the AI from a window screenshot („Check from the screen“). Reading their models comes in later versions.",
+     "„Next to the program“: Monge on the right and the chosen program (not just AutoCAD) on the left, nothing covered.",
+     "The window screenshot is sent only to the AI you chose, with that question, and is never saved."
+    ]
+   }
+  },
+  {
    "versija": "2.0",
    "pavadinimas": "Monge – AI korepetitorius",
    "aprasas": "Brėžly dabar vadinasi Monge (pagal Gaspard'ą Monge'ą, projekcijų braižybos pradininką) ir tapo AI programa: mokaisi AutoCAD pokalbyje su AI, kuris mato tavo brėžinį, duoda užduotis ir patikrina, ką nubraižei.",

@@ -30,9 +30,20 @@ Kiekvienas žingsnis su patikros kriterijumi. Nuorodos – į `docs/PRD.md` skyr
 - [ ] Pokalbis išsaugomas tarp paleidimų
 - [ ] Užduoties planas išsaugomas kaip kontrolinis sąrašas (žymimi atlikti punktai)
 
-## Fazė 3 – daugiau programų
-- [ ] Inventor jungtis (COM): dalies santrauka, eskizai, ypatybės, brėžinio lapai
-- [ ] Bendra `programa` sąsaja santraukai, kad korepetitorius nežinotų, kuri programa atidaryta
+## Fazė 3 – pagalbininkas inžinerinėms programoms (Monge 2.1, Viliaus sprendimas 2026-12-12)
+Tikslas: Monge padeda mokytis AutoCAD, SOLIDWORKS, Inventor, Revit ir Fusion. Du būdai: „Mato ekraną“ (veikia su bet kuria programa)
+ir „Tikrina darbą“ (skaito modelį per programos jungtį).
+- [x] `programos.py` – vienas programų sąrašas: procesai, mokymosi kelias (7–10 temų), taisyklės AI, užduoties pavyzdys – testai
+- [x] Programos pasirinkimas korepetitoriuje; atidaryta programa atpažįstama pati; apatinė juosta ir „Šalia programos“ – pagal ją
+- [x] „Mato ekraną“: mygtukas „Ekranas“ ir Ctrl+Alt+K bet kurioje programoje – tik to lango nuotrauka (iki 1600 px, JPEG), siunčiama AI tik su tuo klausimu, neišsaugoma
+- [x] AI žymės `[[rodyk y x | pavadinimas]]` → numeriai nuotraukoje pokalbyje ir raudoni žiedai ekrane (permatomas langas, pro kurį galima spausti, dingsta po 8 s)
+- [x] SOLIDWORKS ir Inventor jungtis (COM, `jungtys.py`): eskizų būsena, elementų klaidos, medžiaga, masė, parametrai, surinkimo ryšiai, brėžinio lapai (formatas, projekcija, vaizdai, matmenys, kampinis įrašas) + „Dėstytojo akis“ – testai su netikrais COM objektais
+- [x] Revit ir Fusion – patikra pagal lango nuotrauką („Patikrink pagal ekraną“)
+- [x] Windows patikra GitHub'e: Notepad lango nuotrauka ir žiedas ekrane (`irankiai/windows_ekrano_patikra.py`)
+- [ ] Išbandyti Viliaus kompiuteryje su tikrais SOLIDWORKS ir Inventor failais (aplinkoje, kur kuriama, šių programų nėra)
+- [ ] Fusion jungtis: Python priedas Fusion viduje, kuris siunčia modelio santrauką į Monge (localhost)
+- [ ] Revit jungtis: pyRevit plėtinys arba .NET priedas – modelio santrauka (lygiai, sienos, patalpos, lapai)
+- [ ] Balsu: klausimas balsu ir atsakymas balsu (nemokamai, Windows kalbos atpažinimas)
 
 ## Fazė 4 – B2C augimas ir „Plus“ (tik kai bus naudotojų)
 - [ ] Svetainė: korepetitorius kaip pagrindinė žinutė

@@ -1,8 +1,8 @@
 """
-Monge - tavo braižymo draugas (bandomoji versija). Veikia su AutoCAD.
+Monge - AI korepetitorius inžinerinėms programoms: AutoCAD, SOLIDWORKS, Inventor, Revit, Fusion.
 
-Mokymosi programa: tu braižai AutoCAD'e pats, o Monge veda žingsnis po žingsnio,
-tikrina tavo brėžinį, duoda užuominas ir XP taškus.
+Tu dirbi programoje pats, o Monge paaiškina, duoda užduotis, mato programos langą (Ctrl+Alt+K)
+ir tikrina tavo darbą: AutoCAD brėžinį, SOLIDWORKS ir Inventor modelį, kitur - pagal ekrano nuotrauką.
 
 Paleidimas: BREZLY.bat arba nuoroda "Monge".
 Progresas saugomas: Dokumentai\\Monge\\progresas.json
@@ -41,6 +41,8 @@ import ai_tiekejai              # noqa: E402
 import brezinio_santrauka       # noqa: E402
 import destytojo_akis           # noqa: E402
 import korepetitorius           # noqa: E402
+import programos                # noqa: E402
+import jungtys                  # noqa: E402
 
 
 
@@ -715,7 +717,8 @@ def langas(duom):
         plotis = max(360, min(460, round(W * 0.3)))
         win32gui.SetWindowPos(h, win32con.HWND_TOPMOST, x1 - plotis, y0, plotis, H, win32con.SWP_SHOWWINDOW)
         if duom.get("acad", True):
-            a = _rasti_acad()
+            prog = duom.get("programa") if duom.get("programa") in programos.PROGRAMOS else "autocad"
+            a = _rasti_acad() if prog == "autocad" else programos.lango_h(prog)
             if a:
                 if _ACAD_ISDESTYTAS["h"] != a:
                     _ACAD_ISDESTYTAS.update(h=a, buvo_max=win32gui.GetWindowPlacement(a)[1] == win32con.SW_SHOWMAXIMIZED)
@@ -738,12 +741,13 @@ def langas(duom):
 # ================================================================== spartieji klavišai (veikia ir kai aktyvus AutoCAD)
 IVYKIAI = {"n": 0, "sar": []}
 KLAVISAI = {"veikia": [], "nepavyko": []}
-_KLAVISU_SARASAS = [(1, "T", "tikrinti", "Ctrl+Alt+T"), (2, "M", "mini", "Ctrl+Alt+M"), (3, "B", "rodyti", "Ctrl+Alt+B")]
+_KLAVISU_SARASAS = [(1, "T", "tikrinti", "Ctrl+Alt+T"), (2, "M", "mini", "Ctrl+Alt+M"), (3, "B", "rodyti", "Ctrl+Alt+B"),
+                    (4, "K", "ekranas", "Ctrl+Alt+K")]
 
 
-def _ivykis(veiksmas):
+def _ivykis(veiksmas, **duom):
     IVYKIAI["n"] += 1
-    IVYKIAI["sar"] = (IVYKIAI["sar"] + [{"id": IVYKIAI["n"], "veiksmas": veiksmas}])[-20:]
+    IVYKIAI["sar"] = (IVYKIAI["sar"] + [{**duom, "id": IVYKIAI["n"], "veiksmas": veiksmas}])[-20:]
 
 
 def _rodyti_langa():
@@ -775,6 +779,8 @@ def klavisu_gija():
             veiksmas = {nr: v for nr, _, v, _ in _KLAVISU_SARASAS}.get(msg.wParam)
             if veiksmas == "rodyti":
                 _rodyti_langa()
+            elif veiksmas == "ekranas":
+                _klaviso_ekranas()
             elif veiksmas:
                 _ivykis(veiksmas)
 
@@ -1253,7 +1259,7 @@ def _santrauka():
 
 def kor_nustatymai(duom):
     duom = duom or {}
-    pakeitimai = {k: duom[k] for k in ("tiekejas", "raktas", "modelis", "rezimas") if k in duom}
+    pakeitimai = {k: duom[k] for k in ("tiekejas", "raktas", "modelis", "rezimas", "programa") if k in duom}
     n = korepetitorius.issaugoti(DUOM, **pakeitimai) if pakeitimai else korepetitorius.nustatymai(DUOM)
     return {"ok": True, **korepetitorius.viesi(n)}
 
@@ -1292,9 +1298,15 @@ def kor_klausti(duom):
     kont = duom.get("kontekstas")
     if kont is not None and not isinstance(kont, dict):
         kont = None
+    ekr = None
+    if duom.get("ekranas_id"):
+        ekr = _ekranas_pagal_id(duom["ekranas_id"])
+        if not ekr:
+            return {"ok": False, "kodas": "priedas", "klaida": tr("Ekrano nuotrauka nebeprieinama - nufotografuok dar kartą.",
+                                                                  "The screenshot is no longer available - take it again.")}
     try:
         rez = korepetitorius.klausti(DUOM, duom.get("tekstas", ""), rezimas=duom.get("rezimas"), kontekstas=kont,
-                                     priedas=duom.get("priedas"), kalba=kalba)
+                                     priedas=duom.get("priedas"), kalba=kalba, programa=duom.get("programa"), ekranas=ekr)
     except ai_tiekejai.AIKlaida as e:
         if e.techninis:
             rasyti_zurnala(f"AI ({e.kodas}): {e.techninis[:300]}")
@@ -1305,6 +1317,144 @@ def kor_klausti(duom):
 def kor_isvalyti(_):
     korepetitorius.isvalyti()
     return {"ok": True}
+
+
+# ================================================================== kitos programos ir „Mato ekraną“ (2.1)
+# Ekrano nuotraukos laikomos tik atmintyje (paskutinės kelios) - į diską ir žurnalą nepatenka.
+EKRANAI = {"n": 0, "sar": {}}
+_EKRANU_UZRAKTAS = threading.Lock()
+MAKS_EKRANU = 6
+
+
+def _isiminti_ekrana(e):
+    with _EKRANU_UZRAKTAS:
+        EKRANAI["n"] += 1
+        e = {**e, "id": EKRANAI["n"]}
+        EKRANAI["sar"][e["id"]] = e
+        for k in sorted(EKRANAI["sar"])[:-MAKS_EKRANU]:
+            EKRANAI["sar"].pop(k, None)
+    return e
+
+
+def _ekranas_pagal_id(i):
+    try:
+        i = int(i)
+    except (TypeError, ValueError):
+        return None
+    with _EKRANU_UZRAKTAS:
+        return EKRANAI["sar"].get(i)
+
+
+def _viesas_ekranas(e):
+    return {k: v for k, v in e.items() if k != "h"}
+
+
+def _pasirinkta_programa():
+    return korepetitorius.nustatymai(DUOM)["programa"]
+
+
+def programos_sarasas(_=None):
+    """Kurios programos atidarytos (taškas prie pavadinimo) ir kuri viršuje."""
+    if KUREJAS["imitacija"]:
+        veikia, virsuje = {"autocad", "solidworks"}, "solidworks"
+    elif WINDOWS:
+        veikia, virsuje = programos.veikiancios()
+    else:
+        veikia, virsuje = set(), None
+    return {"ok": True, "programos": programos.sarasas(veikia), "virsuje": virsuje}
+
+
+def _imituotas_ekranas(prog):
+    d, w, h = programos.paruosti(programos.imituota_nuotrauka(prog))
+    return {"programa": prog, "pavadinimas": programos.pavadinimas(prog), "lango_pavadinimas": f"{programos.pavadinimas(prog)} - [Part1]",
+            "h": None, "ribos": [0, 0, w, h], "tipas": "image/jpeg", "duomenys": d, "plotis": w, "aukstis": h}
+
+
+def ekranas(duom):
+    """Programos lango nuotrauka (mygtukas „Ekranas“ sąsajoje)."""
+    duom = duom or {}
+    vertimas.nustatyti(duom.get("kalba") or vertimas.kalba())
+    prog = duom.get("programa") if duom.get("programa") in programos.PROGRAMOS else _pasirinkta_programa()
+    if KUREJAS["imitacija"]:
+        e = _imituotas_ekranas(prog)
+    elif not WINDOWS:
+        return {"ok": False, "klaida": tr("Veikia tik Windows.", "Windows only.")}
+    else:
+        try:
+            e = programos.nufotografuoti(programa=prog, monge_h=_rasti_langa())
+        except programos.Klaida as k:
+            return {"ok": False, "klaida": str(k)}
+        except ImportError:
+            rasyti_zurnala("Ekranas: " + traceback.format_exc())
+            return {"ok": False, "klaida": tr("Trūksta nuotraukų modulio - atnaujink Monge.", "The screenshot module is missing - update Monge.")}
+    return {"ok": True, **_viesas_ekranas(_isiminti_ekrana(e))}
+
+
+def _klaviso_ekranas():
+    """Ctrl+Alt+K: nufotografuoja langą, kuriame studentas dirba, ir parodo Monge su ta nuotrauka."""
+    try:
+        langas_ = programos.aktyvus_langas()
+        e = programos.nufotografuoti(langas=langas_, programa=None if langas_ else _pasirinkta_programa(), monge_h=_rasti_langa())
+        _ivykis("ekranas", ekranas=_isiminti_ekrana(e)["id"])
+    except programos.Klaida as k:
+        _ivykis("ekranas_klaida", klaida=str(k))
+    except Exception:
+        rasyti_zurnala("Ctrl+Alt+K: " + traceback.format_exc())
+        _ivykis("ekranas_klaida", klaida=tr("Nepavyko nufotografuoti lango.", "Couldn't capture the window."))
+    _rodyti_langa()
+
+
+def ekranas_gauti(duom):
+    e = _ekranas_pagal_id((duom or {}).get("id"))
+    if not e:
+        return {"ok": False, "klaida": tr("Nuotrauka nebeprieinama.", "The screenshot is no longer available.")}
+    return {"ok": True, **_viesas_ekranas(e)}
+
+
+def ekranas_rodyti(duom):
+    """AI žymės ekrane - žiedai ties mygtukais programos lange."""
+    duom = duom or {}
+    vertimas.nustatyti(duom.get("kalba") or vertimas.kalba())
+    e = _ekranas_pagal_id(duom.get("id"))
+    zymes = []
+    for i, z in enumerate((duom.get("zymes") or [])[:programos.MAKS_ZYMIU]):
+        try:
+            zymes.append({"nr": int(z.get("nr") or i + 1), "x": max(0, min(1000, int(z["x"]))), "y": max(0, min(1000, int(z["y"]))),
+                          "pavadinimas": str(z.get("pavadinimas") or "")[:60]})
+        except (AttributeError, KeyError, TypeError, ValueError):
+            continue
+    if not e or not zymes:
+        return {"ok": False, "klaida": tr("Nėra ką parodyti.", "Nothing to show.")}
+    if not WINDOWS or not e.get("h"):
+        return {"ok": False, "klaida": tr("Žymės ekrane rodomos tik Windows.", "On-screen marks work on Windows only.")}
+    try:
+        taskai = programos.rodyti_zymes(e["h"], e["ribos"], zymes)
+    except programos.Klaida as k:
+        return {"ok": False, "klaida": str(k)}
+    return {"ok": True, "taskai": len(taskai)}
+
+
+def jungtis(duom):
+    """SOLIDWORKS ar Inventor modelio santrauka ir „Dėstytojo akis“ (savo gijoje, ne AutoCAD eilėje)."""
+    duom = duom or {}
+    vertimas.nustatyti(duom.get("kalba") or vertimas.kalba())
+    prog = duom.get("programa") if duom.get("programa") in programos.PROGRAMOS else _pasirinkta_programa()
+    rez = {"ok": True, "programa": prog, "prisijungta": False, "santrauka": None, "pastabos": []}
+    if prog not in jungtys.SKAITOMOS:
+        return {**rez, "neskaito": True}
+    if KUREJAS["imitacija"]:
+        s = jungtys.imituota(prog)
+    else:
+        try:
+            s = jungtys.santrauka(prog)
+        except jungtys.Klaida as k:
+            return {**rez, "klaida": str(k)}
+        except Exception:
+            rasyti_zurnala(f"Jungtis {prog}: " + traceback.format_exc())
+            return {**rez, "klaida": tr("Nepavyko perskaityti modelio.", "Couldn't read the model.")}
+    if s is None:
+        return {**rez, "prisijungta": True}
+    return {**rez, "prisijungta": True, "santrauka": s, "pastabos": jungtys.patikrinti(s)}
 
 
 # ================================================================== serveris
@@ -1329,10 +1479,10 @@ class BrezlyTvarkykle(P.Tvarkykle):
         "/api/ivykiai", "/api/ataskaita", "/api/duomenys", "/api/js_klaida", "/api/progresas_eksportuoti",
         "/api/progresas_importuoti", "/api/destytojo_ataskaita", "/api/atnaujinimai", "/api/aplinka",
         "/api/langas", "/api/praktika_aplankas", "/api/paleisti_autocad", "/api/mirkteleti", "/api/issukis_baigti",
-        "/api/kor_nustatymai", "/api/kor_isvalyti"})
+        "/api/kor_nustatymai", "/api/kor_isvalyti", "/api/programos", "/api/ekranas_gauti", "/api/ekranas_rodyti"})
     # AI užklausos ilgos (iki ~1 min.) ir be AutoCAD - savo gijose, kad nieko neužlaikytų
     LYGIAGRETUS = frozenset({"/api/ping", "/api/ivykiai", "/api/atnaujinimai", "/api/js_klaida",
-                             "/api/kor_klausti", "/api/kor_tikrinti_rakta"})
+                             "/api/kor_klausti", "/api/kor_tikrinti_rakta", "/api/ekranas", "/api/jungtis"})
 
     def nelaukti(self, kelias, duom):
         if kelias == "/api/tikrinti" and duom.get("tyliai"):
@@ -1372,7 +1522,8 @@ class BrezlyTvarkykle(P.Tvarkykle):
         "/api/kt_uzduotis_pradeti": kt_uzduotis_pradeti, "/api/kt_uzduotis_tikrinti": kt_uzduotis_tikrinti,
         "/api/kor_nustatymai": kor_nustatymai, "/api/kor_tikrinti_rakta": kor_tikrinti_rakta,
         "/api/kor_kontekstas": kor_kontekstas, "/api/akis": akis, "/api/kor_klausti": kor_klausti,
-        "/api/kor_isvalyti": kor_isvalyti,
+        "/api/kor_isvalyti": kor_isvalyti, "/api/programos": programos_sarasas, "/api/ekranas": ekranas,
+        "/api/ekranas_gauti": ekranas_gauti, "/api/ekranas_rodyti": ekranas_rodyti, "/api/jungtis": jungtis,
         **{f"/api/k_{f.__name__[2:]}": _kurejui(f) for f in (k_busena, k_imitacija, k_funkcijos, k_zurnalas,
                                                            k_acad, k_slaptazodis, k_nuotrauka)},
     }.items()}
@@ -1381,10 +1532,16 @@ class BrezlyTvarkykle(P.Tvarkykle):
 if __name__ == "__main__":
     if os.environ.get("BREZLY_PATIKRA"):         # surinkimo patikra: ar .exe viduje veikia ryšio su AutoCAD dalis
         kur = os.environ["BREZLY_PATIKRA"]          # "1" - šalia programos, kitaip - failo kelias (MSIX patikrai)
+        try:
+            from PIL import Image, ImageGrab     # noqa: F401  „Mato ekraną“ (2.1)
+            pil = ""
+        except Exception as e:
+            pil = str(e)[:200] or "nėra"
         with open(os.path.join(PROGRAMOS_APLANKAS, "patikra.txt") if kur == "1" else kur, "w", encoding="utf-8") as f:
             f.write("pywin32: " + ("gerai" if P.A.win32com else "KLAIDA - " + P.A.IMPORTO_KLAIDA)
+                    + "\npillow: " + ("gerai" if not pil else "KLAIDA - " + pil)
                     + "\nsupakuota: " + ("taip" if P.SUPAKUOTA else "ne") + f"\nversija: {VERSIJA_BREZLY}\n")
-        sys.exit(0 if P.A.win32com else 3)
+        sys.exit(0 if P.A.win32com and not pil else 3)
     if WINDOWS:
         threading.Thread(target=lambda: _saugiai(klavisu_gija), daemon=True).start()
     try:

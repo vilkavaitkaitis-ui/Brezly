@@ -23,7 +23,7 @@ APLANKAI = ["praktika", "sriftai", "paveiksleliai"]
 NEBUTINI = ["versija.txt", "atnaujinimai_url.txt"]
 # Python moduliai (.exe juos randa pats; ZIP atnaujinimui reikia išvardyti)
 MODULIAI = ["brezly.py", "serveris.py", "branduolys.py", "pamokos.py", "praktika.py", "kalba.py", "vertimas.py", "issukiai.py",
-            "ai_tiekejai.py", "brezinio_santrauka.py", "destytojo_akis.py", "korepetitorius.py"]
+            "ai_tiekejai.py", "brezinio_santrauka.py", "destytojo_akis.py", "korepetitorius.py", "programos.py", "jungtys.py"]
 
 
 def _kelias(v):

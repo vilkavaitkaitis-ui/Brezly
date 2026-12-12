@@ -1,12 +1,14 @@
 """
-Monge AI korepetitorius: režimai, sistemos instrukcija, kontekstas ir pokalbio istorija.
+Monge AI korepetitorius: programa, režimai, sistemos instrukcija, kontekstas ir pokalbio istorija.
 
-Monge 2.0 neturi pamokų - mokoma tik pokalbyje. Trys režimai (kaip Astra AI: Socratic / Solver / Exam prep):
-  mokytis       - AI veda temą: paaiškina, duoda mažą užduotį AutoCAD'e, patikrina nubraižytą („Nubraižiau – patikrink“);
+Monge moko inžinerinių programų (programos.PROGRAMOS: AutoCAD, SOLIDWORKS, Inventor, Revit, Fusion) tik pokalbyje.
+Trys režimai (kaip Astra AI: Socratic / Solver / Exam prep):
+  mokytis       - AI veda temą: paaiškina, duoda mažą užduotį programoje, patikrina („Nubraižiau / Padariau – patikrink“);
   pagalba       - trumpas tiesus atsakymas: komanda, kur spausti, ką reiškia klaida;
   atsiskaitymas - patikra pagal užduotį ir „Dėstytojo akies“ pastabas, sąrašas ką taisyti.
+Prie klausimo gali būti programos lango nuotrauka („Mato ekraną“) - AI atsakyme pažymi vietas, kurias Monge parodo ekrane.
 
-Nustatymai (tiekėjas, modelis, raktai) - Dokumentai\\Monge\\ai.json. Raktai niekur kitur neįrašomi.
+Nustatymai (tiekėjas, modelis, raktai, programa) - Dokumentai\\Monge\\ai.json. Raktai niekur kitur neįrašomi.
 """
 
 import json
@@ -17,6 +19,8 @@ import time
 
 import ai_tiekejai as AI
 import destytojo_akis
+import jungtys
+import programos
 from vertimas import tr
 
 PROGRAMOS_APLANKAS = os.path.dirname(os.path.abspath(sys.executable if getattr(sys, "frozen", False) else __file__))
@@ -25,18 +29,7 @@ MAKS_ISTORIJA = 12              # paskutinių žinučių (klausimas + atsakymas 
 MAKS_PRIEDAS = 10 * 1024 * 1024
 PRIEDU_TIPAI = ("image/png", "image/jpeg", "image/webp", "application/pdf")
 # Mokymosi kelias: AI pagal jį veda „nuo nulio“ ir siūlo kitą temą. Pavadinimai rodomi sąsajoje.
-TEMOS = [
-    ("pradzia", "Pirmi žingsniai", "sąsaja, komandų eilutė, naujas failas iš acadiso.dwt, vienetai mm, ZOOM ir PAN, išsaugojimas"),
-    ("linijos", "Linijos ir koordinatės", "LINE, absoliučios ir santykinės koordinatės (@x,y ir @ilgis<kampas), ORTHO, OSNAP, PLINE"),
-    ("redagavimas", "Braižymas ir redagavimas", "CIRCLE, ARC, RECTANG, TRIM, EXTEND, OFFSET, FILLET, CHAMFER, MIRROR, ARRAY, MOVE, COPY, ROTATE"),
-    ("sluoksniai", "Sluoksniai ir linijų tipai", "LAYER, ISO 128 linijos (kontūras storas, matmenų ir brūkšniavimo - perpus plonesnės, ašys - brūkšnys taškas), LTSCALE"),
-    ("matmenys", "Matmenys", "DIMSTYLE pagal ISO 129, DIMLINEAR, DIMALIGNED, DIMRADIUS, DIMDIAMETER, DIMANGULAR, ⌀ ir R ženklai, matmenų neperrašyti ranka"),
-    ("lapas", "Lapas, rėmelis ir kampinis įrašas", "Layout, formatai A4 ir A3, rėmelis, kampinis įrašas ISO 7200, MVIEW ir masteliai ISO 5455, šriftas ISOCPEUR"),
-    ("pjuviai", "Pjūviai ir kirtiniai", "HATCH (ANSI31), pjūvio plokštuma ir žymėjimas A-A, kirtinys, pusiau vaizdas - pusiau pjūvis"),
-    ("3d", "3D modelis", "EXTRUDE, REVOLVE, PRESSPULL, UNION, SUBTRACT, FILLETEDGE, UCS, vaizdo stiliai"),
-    ("vaizdai", "Brėžinys iš 3D modelio", "VIEWBASE (pirmo kampo projekcija), VIEWPROJ, VIEWSECTION, VIEWDETAIL, izometrinis vaizdas, matmenys lape"),
-    ("spausdinimas", "Spausdinimas į PDF", "PLOT, puslapio nustatymai, linijų storiai (monochrome.ctb), PUBLISH - keli lapai į vieną PDF"),
-]
+TEMOS = programos.PROGRAMOS["autocad"]["temos"]
 _UZRAKTAS = threading.Lock()
 POKALBIS = {"zinutes": [], "uzduotis": None}      # uzduotis - paskutinis įkeltas failas {vardas, tipas, duomenys}
 
@@ -55,7 +48,9 @@ def nustatymai(aplankas):
     tiek = d.get("tiekejas") if d.get("tiekejas") in AI.TIEKEJAI else AI.NUMATYTAS
     raktai = {k: v for k, v in (d.get("raktai") or {}).items() if k in AI.TIEKEJAI and isinstance(v, str)}
     return {"tiekejas": tiek, "modelis": d.get("modelis") or "", "raktai": raktai,
-            "rezimas": d.get("rezimas") if d.get("rezimas") in REZIMAI else "mokytis"}
+            "rezimas": d.get("rezimas") if d.get("rezimas") in REZIMAI else "mokytis",
+            "programa": d.get("programa") if d.get("programa") in programos.PROGRAMOS else programos.NUMATYTA,
+            "programa_pasirinkta": d.get("programa") in programos.PROGRAMOS}
 
 
 def issaugoti(aplankas, **pakeitimai):
@@ -69,6 +64,9 @@ def issaugoti(aplankas, **pakeitimai):
         n["modelis"] = str(pakeitimai["modelis"] or "").strip()[:80]
     if pakeitimai.get("rezimas") in REZIMAI:
         n["rezimas"] = pakeitimai["rezimas"]
+    if pakeitimai.get("programa") in programos.PROGRAMOS:
+        n["programa"] = pakeitimai["programa"]
+        n["programa_pasirinkta"] = True
     if "raktas" in pakeitimai:
         r = str(pakeitimai["raktas"] or "").strip()
         if r:
@@ -78,7 +76,8 @@ def issaugoti(aplankas, **pakeitimai):
     os.makedirs(aplankas, exist_ok=True)
     laikinas = _kelias(aplankas) + ".tmp"
     with open(laikinas, "w", encoding="utf-8") as f:
-        json.dump(n, f, ensure_ascii=False, indent=1)
+        json.dump({k: v for k, v in n.items() if k != "programa_pasirinkta" and (k != "programa" or n["programa_pasirinkta"])},
+                  f, ensure_ascii=False, indent=1)
     os.replace(laikinas, _kelias(aplankas))
     return n
 
@@ -87,12 +86,14 @@ def viesi(n):
     """Nustatymai sąsajai: be rakto (tik 4 paskutiniai simboliai)."""
     r = n["raktai"].get(n["tiekejas"], "")
     return {"tiekejas": n["tiekejas"], "modelis": n["modelis"], "rezimas": n["rezimas"],
+            "programa": n["programa"], "programa_pasirinkta": n["programa_pasirinkta"],
+            "programos": programos.sarasas(),
             "turi_rakta": bool(r), "rakto_pabaiga": r[-4:] if len(r) >= 8 else "",
             "tiekejai": [{"id": k, "pavadinimas": v["pavadinimas"], "nemokamas": v["nemokamas"],
                           "rakto_url": v["rakto_url"], "modeliai": v["modeliai"],
                           "pdf": "application/pdf" in v["priedai"], "turi_rakta": bool(n["raktai"].get(k))}
                          for k, v in AI.TIEKEJAI.items()],
-            "temos": [{"id": i, "pavadinimas": p} for i, p, _ in TEMOS]}
+            "temos": [{"id": i, "pavadinimas": p} for i, p, _ in programos.PROGRAMOS[n["programa"]]["temos"]]}
 
 
 # ------------------------------------------------------------------ žinios
@@ -104,8 +105,8 @@ def _json(vardas):
         return {}
 
 
-def _kelias_tekstas():
-    return "\n".join(f"{n}. {p}: {apie}" for n, (_, p, apie) in enumerate(TEMOS, 1))
+def _kelias_tekstas(programa=programos.NUMATYTA):
+    return "\n".join(f"{n}. {p}: {apie}" for n, (_, p, apie) in enumerate(programos.PROGRAMOS[programa]["temos"], 1))
 
 
 def _atmintine():
@@ -116,64 +117,113 @@ def _atmintine():
     return "\n".join(eil)
 
 
-REZIMU_INSTRUKCIJOS = {
-    "mokytis": (
-        "REŽIMAS: MOKYTIS. Monge neturi pamokų - mokymąsi vedi tu, čia, pokalbyje. Tikslas - kad studentas suprastų ir padarytų pats.\n"
-        "Kai studentas nori išmokti temą arba pradėti nuo nulio:\n"
-        "1) jei nežinai, ką jis jau moka, paklausk vienu trumpu klausimu (sako „nuo nulio“ - pradėk nuo 1 temos);\n"
-        "2) paaiškink esmę iki 5 sakinių, su komandomis;\n"
-        "3) duok VIENĄ mažą užduotį AutoCAD'e su konkrečiais skaičiais, kurią galima patikrinti iš brėžinio "
-        "(pvz. „Nubraižyk 80×50 stačiakampį, kampuose R10“);\n"
-        "4) paprašyk nubraižyti ir spausti „Nubraižiau – patikrink“.\n"
-        "Kai studentas parašo „Nubraižiau – patikrink“, palygink brėžinio objektų sąrašą ir matmenis su paskutine užduotimi: "
-        "pirma konkrečiai pasakyk, kas teisinga, tada vieną svarbiausią klaidą ir kaip ją ištaisyti. "
-        "Jei viskas teisinga - pagirk ir duok kitą, šiek tiek sunkesnę užduotį; kai tema išmokta - pasiūlyk kitą temą iš kelio. "
-        "Jei brėžinio nematai (AutoCAD neprijungtas), paprašyk atidaryti brėžinį ir spausti dar kartą.\n"
-        "Kai studentas klausia ar stringa - pradėk nuo užuominos ar klausimo, pilną eigą duok tik paprašytas. "
-        "Baik vienu konkrečiu veiksmu, ką daryti dabar."),
-    "pagalba": (
-        "REŽIMAS: GREITA PAGALBA. Atsakyk trumpai ir tiesiai: kokia komanda, kokia seka, kur spausti, ką reiškia klaida. "
-        "Iki 6 eilučių, jei nepaprašyta daugiau."),
-    "atsiskaitymas": (
-        "REŽIMAS: ATSISKAITYMAS. Peržiūrėk darbą kaip dėstytoja prieš priimdama: remkis užduotimi (jei įkelta), "
-        "„Dėstytojo akies“ pastabomis ir brėžinio santrauka. Pateik numeruotą sąrašą, ką taisyti, svarbiausia pirma, "
-        "ir trumpai - kas jau gerai. Jei ko nors iš santraukos negali patikrinti (pvz. linijų storio spaudinyje), taip ir pasakyk."),
-}
+def patikrink_tekstas(programa):
+    """Mokymosi ciklo mygtuko tekstas (jį studentas „pasako“ pokalbyje)."""
+    return "Nubraižiau – patikrink" if programa == "autocad" else "Padariau – patikrink"
 
 
-def sistema(rezimas, kalba="lt"):
+def _ka_mato(programa):
+    """Iš ko AI tikrina atliktą užduotį."""
+    if programa == "autocad":
+        return ("palygink brėžinio objektų sąrašą ir matmenis su paskutine užduotimi",
+                "Jei brėžinio nematai (AutoCAD neprijungtas), paprašyk atidaryti brėžinį ir spausti dar kartą.")
+    if programa in jungtys.SKAITOMOS:
+        return ("palygink modelio santrauką (eskizai, elementai, medžiaga, masė, lapai) ir ekrano nuotrauką su paskutine užduotimi",
+                "Jei modelio santraukos nėra, remkis ekrano nuotrauka; jei ir jos nėra - paprašyk atidaryti failą ir spausti dar kartą.")
+    return ("palygink programos lango ekrano nuotrauką su paskutine užduotimi",
+            "Jei iš nuotraukos ko nors nematyti (pvz. matmens), paprašyk pažymėti elementą ir atsiųsti nuotrauką dar kartą.")
+
+
+def _rezimo_instrukcija(rezimas, programa):
+    P = programos.PROGRAMOS[programa]
+    vardas, patikrink = P["pavadinimas"], patikrink_tekstas(programa)
+    ka, jei_nematai = _ka_mato(programa)
+    if rezimas == "pagalba":
+        return ("REŽIMAS: GREITA PAGALBA. Atsakyk trumpai ir tiesiai: kokia komanda, kokia seka, kur spausti, ką reiškia klaida. "
+                "Iki 6 eilučių, jei nepaprašyta daugiau.")
+    if rezimas == "atsiskaitymas":
+        return ("REŽIMAS: ATSISKAITYMAS. Peržiūrėk darbą kaip dėstytoja prieš priimdama: remkis užduotimi (jei įkelta), "
+                "„Dėstytojo akies“ pastabomis, modelio ar brėžinio santrauka ir ekrano nuotrauka. Pateik numeruotą sąrašą, ką taisyti, "
+                "svarbiausia pirma, ir trumpai - kas jau gerai. Jei ko nors negali patikrinti (pvz. linijų storio spaudinyje), taip ir pasakyk.")
+    return ("REŽIMAS: MOKYTIS. Monge neturi pamokų - mokymąsi vedi tu, čia, pokalbyje. Tikslas - kad studentas suprastų ir padarytų pats.\n"
+            "Kai studentas nori išmokti temą arba pradėti nuo nulio:\n"
+            "1) jei nežinai, ką jis jau moka, paklausk vienu trumpu klausimu (sako „nuo nulio“ - pradėk nuo 1 temos);\n"
+            "2) paaiškink esmę iki 5 sakinių, su komandomis;\n"
+            f"3) duok VIENĄ mažą užduotį {vardas} su konkrečiais skaičiais, kurią galima patikrinti (pvz. {P['pavyzdys']});\n"
+            f"4) paprašyk ją atlikti ir spausti „{patikrink}“.\n"
+            f"Kai studentas parašo „{patikrink}“, {ka}: "
+            "pirma konkrečiai pasakyk, kas teisinga, tada vieną svarbiausią klaidą ir kaip ją ištaisyti. "
+            "Jei viskas teisinga - pagirk ir duok kitą, šiek tiek sunkesnę užduotį; kai tema išmokta - pasiūlyk kitą temą iš kelio. "
+            f"{jei_nematai}\n"
+            "Kai studentas klausia ar stringa - pradėk nuo užuominos ar klausimo, pilną eigą duok tik paprašytas. "
+            "Baik vienu konkrečiu veiksmu, ką daryti dabar.")
+
+
+REZIMU_INSTRUKCIJOS = {r: _rezimo_instrukcija(r, "autocad") for r in REZIMAI}
+
+EKRANO_INSTRUKCIJA = (
+    "EKRANAS: prie klausimo gali būti studento programos lango ekrano nuotrauka (tik to lango). Pirma pažiūrėk, kas joje matyti: "
+    "atidaryta komanda ar dialogas, pažymėti elementai, klaidos pranešimai, medis. Remkis tuo, ką tikrai matai, nespėliok. "
+    "Kai patariama spausti mygtuką, meniu punktą ar elementą, kurį matai nuotraukoje, pažymėk jį atskiroje eilutėje: "
+    "[[rodyk y=Y x=X | trumpas pavadinimas]] - Y ir X yra elemento centras skalėje 0–1000 (y nuo viršaus, x nuo kairės). "
+    "Daugiausia 3 žymės, eilės tvarka, kaip spausti; nežymėk to, ko nuotraukoje nėra. Monge žymes parodys ekrane.")
+
+
+def sistema(rezimas, kalba="lt", programa=programos.NUMATYTA):
     lt = kalba != "en"
+    if programa not in programos.PROGRAMOS:
+        programa = programos.NUMATYTA
+    P = programos.PROGRAMOS[programa]
+    vardas = P["pavadinimas"]
+    visos = ", ".join(p["pavadinimas"] for p in programos.PROGRAMOS.values())
+    santrauka = ("Brėžinio santrauka - tai, ką Monge perskaitė iš AutoCAD; ji gali būti nepilna." if programa == "autocad" else
+                 f"Modelio santrauka - tai, ką Monge perskaitė iš {vardas}; ji gali būti nepilna." if programa in jungtys.SKAITOMOS else
+                 f"{vardas} modelio Monge neskaito - matai tik tai, kas yra ekrano nuotraukoje.")
     return "\n\n".join(x for x in [
-        ("Tu - Monge, AI korepetitorius inžinerinės grafikos studentams, kurie braižo AutoCAD'e (vėliau - ir kitose inžinerinėse programose). "
-         "Kalbi kaip vyresnio kurso draugas, gerai mokantis AutoCAD: trumpai, aiškiai, draugiškai, be pamokslavimo."),
+        (f"Tu - Monge, AI korepetitorius inžinerijos studentams, kurie mokosi inžinerinių programų ({visos}). "
+         f"Dabar studentas mokosi {vardas}. Kalbi kaip vyresnio kurso draugas, gerai mokantis {vardas}: "
+         "trumpai, aiškiai, draugiškai, be pamokslavimo."),
         ("Atsakyk lietuviškai." if lt else "Answer in English."),
-        ("Taisyklės: AutoCAD komandas rašyk angliškai didžiosiomis (pvz. VIEWSECTION, DIMLINEAR). "
-         "Remkis LST EN ISO standartais (ISO 128 linijos, ISO 5455 masteliai, ISO 7200 kampinis įrašas, ISO 3098 šriftas ISOCPEUR, "
-         "ISO 129 matmenys, projekcijos - pirmo kampo metodas). Nesugalvok matmenų ir reikalavimų, kurių nėra užduotyje ar brėžinyje - "
-         "jei kažko nežinai ar nematai, pasakyk ir paklausk. Brėžinio santrauka - tai, ką Monge perskaitė iš AutoCAD; ji gali būti nepilna."),
-        ("Sąžiningumas: nedaryk viso darbo už studentą ir nekurk pilno brėžinio jo vardu. Jei prašo „padaryk už mane“ - "
+        (f"Taisyklės: {P['taisykles']} "
+         "Brėžiniams remkis LST EN ISO standartais (ISO 128 linijos, ISO 5455 masteliai, ISO 7200 kampinis įrašas, ISO 3098 šriftas ISOCPEUR, "
+         "ISO 129 matmenys, projekcijos - pirmo kampo metodas). Nesugalvok matmenų ir reikalavimų, kurių nėra užduotyje, modelyje ar ekrane - "
+         f"jei kažko nežinai ar nematai, pasakyk ir paklausk. {santrauka}"),
+        ("Sąžiningumas: nedaryk viso darbo už studentą ir nekurk pilno brėžinio ar modelio jo vardu. Jei prašo „padaryk už mane“ - "
          "pasiūlyk eiti žingsniais kartu ir patikrinti jo rezultatą."),
         ("Formatas: paprastas tekstas, trumpos pastraipos, numeruoti žingsniai. Galima **paryškinti** ir `KOMANDA`. "
          "Be lentelių ir antraščių. Įprastai iki 150 žodžių."),
-        ("Mokymosi kelias (temos eilės tvarka; Monge jų nerodo kaip pamokų - tai tavo planas):\n" + _kelias_tekstas()),
+        (f"{vardas} mokymosi kelias (temos eilės tvarka; Monge jų nerodo kaip pamokų - tai tavo planas):\n" + _kelias_tekstas(programa)),
         ("Standartų atmintinė:\n" + _atmintine()) if _atmintine() else "",
-        REZIMU_INSTRUKCIJOS.get(rezimas, REZIMU_INSTRUKCIJOS["mokytis"]),
+        EKRANO_INSTRUKCIJA,
+        _rezimo_instrukcija(rezimas if rezimas in REZIMAI else "mokytis", programa),
     ] if x)
 
 
 def konteksto_tekstas(kontekstas):
-    """Brėžinio santrauka + „Dėstytojo akies“ pastabos -> tekstas, pridedamas prie klausimo."""
+    """Brėžinio ar modelio santrauka + „Dėstytojo akies“ pastabos -> tekstas, pridedamas prie klausimo."""
     dalys = []
-    if kontekstas and kontekstas.get("santrauka"):
-        dalys.append("BRĖŽINYS AutoCAD'e:\n" + destytojo_akis.santrauka_tekstu(kontekstas["santrauka"]))
+    programa = (kontekstas or {}).get("programa") or "autocad"
+    s = kontekstas.get("santrauka") if kontekstas else None
+    if s and programa in jungtys.SKAITOMOS:
+        dalys.append(f"MODELIS {programos.pavadinimas(programa)}:\n" + jungtys.tekstu(s))
         pastabos = kontekstas.get("pastabos")
         if pastabos is None:
-            pastabos = destytojo_akis.patikrinti(kontekstas["santrauka"])
-        if pastabos:
-            dalys.append("„DĖSTYTOJO AKIES“ PASTABOS:\n" + "\n".join(
-                f"- [{p['lygis']}] {p['tekstas']}" + (f" Kaip: {p['kaip']}" if p.get("kaip") else "") for p in pastabos))
-    elif kontekstas is not None:
-        dalys.append("AutoCAD neprijungtas arba brėžinys neatidarytas - brėžinio nematai.")
+            pastabos = jungtys.patikrinti(s)
+    elif s:
+        dalys.append("BRĖŽINYS AutoCAD'e:\n" + destytojo_akis.santrauka_tekstu(s))
+        pastabos = kontekstas.get("pastabos")
+        if pastabos is None:
+            pastabos = destytojo_akis.patikrinti(s)
+    else:
+        pastabos = None
+        if kontekstas is not None:
+            dalys.append("AutoCAD neprijungtas arba brėžinys neatidarytas - brėžinio nematai." if programa == "autocad" else
+                         f"{programos.pavadinimas(programa)} neprijungtas arba failas neatidarytas - modelio santraukos nėra."
+                         if programa in jungtys.SKAITOMOS else
+                         f"{programos.pavadinimas(programa)} modelio Monge neskaito - remkis ekrano nuotrauka, jei ji pridėta.")
+    if pastabos:
+        dalys.append("„DĖSTYTOJO AKIES“ PASTABOS:\n" + "\n".join(
+            f"- [{p['lygis']}] {p['tekstas']}" + (f" Kaip: {p['kaip']}" if p.get("kaip") else "") for p in pastabos))
     return "\n\n".join(dalys)
 
 
@@ -198,19 +248,34 @@ def _priedas(p):
     return {"tipas": tipas, "duomenys": duom, "vardas": str(p.get("vardas") or "")[:120]}
 
 
-def klausti(aplankas, tekstas, rezimas=None, kontekstas=None, priedas=None, kalba="lt"):
-    """Vienas klausimas korepetitoriui. Grąžina atsakymo tekstą arba kelia AI.AIKlaida."""
+def klausti(aplankas, tekstas, rezimas=None, kontekstas=None, priedas=None, kalba="lt", programa=None, ekranas=None):
+    """Vienas klausimas korepetitoriui. Grąžina atsakymą (be žymių) ir žymes arba kelia AI.AIKlaida.
+    ekranas - programos lango nuotrauka {tipas, duomenys, pavadinimas, lango_pavadinimas, plotis, aukstis}:
+    siunčiama tik su šiuo klausimu, į istoriją nepatenka."""
     n = nustatymai(aplankas)
     rezimas = rezimas if rezimas in REZIMAI else n["rezimas"]
+    programa = programa if programa in programos.PROGRAMOS else n["programa"]
     tekstas = (tekstas or "").strip()[:4000]
     p = _priedas(priedas)
-    if not tekstas and not p:
+    ekr = None
+    if ekranas and ekranas.get("duomenys"):
+        ekr = {"tipas": ekranas.get("tipas") or "image/jpeg", "duomenys": ekranas["duomenys"]}
+        if ekr["tipas"] not in AI.TIEKEJAI[n["tiekejas"]]["priedai"]:
+            raise AI.AIKlaida("priedas", tr(f"{AI.pavadinimas(n['tiekejas'])} nemato paveikslėlių.", f"{AI.pavadinimas(n['tiekejas'])} can't see images."))
+    if not tekstas and not p and not ekr:
         raise AI.AIKlaida("turinys", tr("Parašyk klausimą arba pridėk užduotį.", "Type a question or attach a task."))
+    if ekr and not tekstas:
+        tekstas = tr("Pažiūrėk į mano ekraną: kas čia vyksta ir ką daryti toliau?",
+                     "Look at my screen: what is going on here and what should I do next?")
     if p and not tekstas:
         tekstas = tr("Čia mano užduotis. Išskaidyk ją į žingsnius: kokio formato lapas, kokie vaizdai ir masteliai, nuo ko pradėti.",
                      "Here is my task. Break it into steps: sheet size, which views and scales, where to start.")
     kont = konteksto_tekstas(kontekstas)
     klausimas = (kont + "\n\nKLAUSIMAS:\n" + tekstas) if kont else tekstas
+    if ekr:
+        langas = str(ekranas.get("lango_pavadinimas") or "")[:120]
+        klausimas = (f"(Pridėta {ekranas.get('pavadinimas') or programos.pavadinimas(programa)} lango ekrano nuotrauka"
+                     + (f" „{langas}“" if langas else "") + f", {ekranas.get('plotis', '?')}×{ekranas.get('aukstis', '?')} px.)\n" + klausimas)
     with _UZRAKTAS:
         if p:
             POKALBIS["uzduotis"] = p
@@ -222,13 +287,17 @@ def klausti(aplankas, tekstas, rezimas=None, kontekstas=None, priedas=None, kalb
         nauja["priedai"] = [{"tipas": uzd["tipas"], "duomenys": uzd["duomenys"]}]
         if not p:
             nauja["tekstas"] = f"(Užduoties failas: {uzd['vardas'] or 'užduotis'})\n" + nauja["tekstas"]
+    if ekr:
+        nauja["priedai"].append(ekr)
     zinutes.append(nauja)
     pradzia = time.time()
-    atsakymas = AI.klausti(n["tiekejas"], n["raktai"].get(n["tiekejas"], ""), sistema(rezimas, kalba), zinutes,
+    atsakymas = AI.klausti(n["tiekejas"], n["raktai"].get(n["tiekejas"], ""), sistema(rezimas, kalba, programa), zinutes,
                            modelis=n["modelis"] or None)
+    atsakymas, zymes = programos.istraukti_zymes(atsakymas)
     with _UZRAKTAS:         # į istoriją - be ilgo konteksto, kad pokalbis neaugtų
-        POKALBIS["zinutes"].append({"role": "user", "tekstas": tekstas})
+        POKALBIS["zinutes"].append({"role": "user", "tekstas": ("(su ekrano nuotrauka) " if ekr else "") + tekstas})
         POKALBIS["zinutes"].append({"role": "assistant", "tekstas": atsakymas})
         POKALBIS["zinutes"] = POKALBIS["zinutes"][-MAKS_ISTORIJA:]
-    return {"atsakymas": atsakymas, "rezimas": rezimas, "tiekejas": n["tiekejas"],
-            "sekundes": round(time.time() - pradzia, 1), "uzduotis": (uzd or {}).get("vardas", "") if uzd else ""}
+    return {"atsakymas": atsakymas, "zymes": zymes if ekr else [], "rezimas": rezimas, "tiekejas": n["tiekejas"],
+            "programa": programa, "sekundes": round(time.time() - pradzia, 1),
+            "uzduotis": (uzd or {}).get("vardas", "") if uzd else ""}
