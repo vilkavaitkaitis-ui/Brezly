@@ -45,6 +45,16 @@ ir „Tikrina darbą“ (skaito modelį per programos jungtį).
 - [ ] Revit jungtis: pyRevit plėtinys arba .NET priedas – modelio santrauka (lygiai, sienos, patalpos, lapai)
 - [ ] Balsu: klausimas balsu ir atsakymas balsu (nemokamai, Windows kalbos atpažinimas)
 
+## Fazė 3b – Monge telefonui (Viliaus prašymas 2026-12-14)
+Tikslas: Monge korepetitorius ir telefone (iPhone ir Android), nemokamai. Telefonas nesusijęs su kompiuterio programa,
+todėl „mato“ per telefonu padarytą ekrano ar brėžinio nuotrauką.
+- [x] `telefonas/` – programėlė (PWA) futuristine „Epiūras iš šviesos“ tema; AI tiesiai iš telefono su studento raktu
+- [x] Tos pačios temos ir AI instrukcijos kaip kompiuteryje (`korepetitorius.sistema(..., telefonas=True)`), duomenys surenkami `irankiai/telefonas.py`
+- [x] Nuotrauka kamera → AI žymės ant nuotraukos; „Padariau – patikrink“ atidaro kamerą; užduoties PDF; standartų atmintinė be interneto
+- [x] Android APK per GitHub Actions (Capacitor, `monge-telefonas.yml`) – nemokamai, diegiama iš failo
+- [ ] Paskelbti programėlę viešu adresu (iPhone diegiama tik per Safari „Į pradžios ekraną“) – laukia Viliaus sutikimo
+- [ ] App Store / Google Play – mokami kūrėjo mokesčiai (Apple 99 $/m., Google 25 $ vienkart.), todėl kol kas ne
+
 ## Fazė 4 – B2C augimas ir „Plus“ (tik kai bus naudotojų)
 - [ ] Svetainė: korepetitorius kaip pagrindinė žinutė
 - [ ] „Brėžly Plus“: savas AI serveris, mokėjimai, privatumo politika – tik po atskiro Viliaus sprendimo

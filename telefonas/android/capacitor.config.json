@@ -1,0 +1,14 @@
+{
+  "appId": "lt.monge.korepetitorius",
+  "appName": "Monge",
+  "webDir": "www",
+  "backgroundColor": "#06142A",
+  "android": {
+    "backgroundColor": "#06142A"
+  },
+  "plugins": {
+    "CapacitorHttp": {
+      "enabled": true
+    }
+  }
+}

@@ -117,13 +117,16 @@ def _atmintine():
     return "\n".join(eil)
 
 
-def patikrink_tekstas(programa):
+def patikrink_tekstas(programa, telefonas=False):
     """Mokymosi ciklo mygtuko tekstas (jį studentas „pasako“ pokalbyje)."""
-    return "Nubraižiau – patikrink" if programa == "autocad" else "Padariau – patikrink"
+    return "Nubraižiau – patikrink" if programa == "autocad" and not telefonas else "Padariau – patikrink"
 
 
-def _ka_mato(programa):
+def _ka_mato(programa, telefonas=False):
     """Iš ko AI tikrina atliktą užduotį."""
+    if telefonas:          # telefone nėra ryšio su programa - tik nuotrauka
+        return ("palygink telefonu padarytą ekrano ar brėžinio nuotrauką su paskutine užduotimi",
+                "Jei nuotraukos nėra arba ji neįskaitoma, paprašyk nufotografuoti ekraną arčiau, tiesiai ir be atspindžių.")
     if programa == "autocad":
         return ("palygink brėžinio objektų sąrašą ir matmenis su paskutine užduotimi",
                 "Jei brėžinio nematai (AutoCAD neprijungtas), paprašyk atidaryti brėžinį ir spausti dar kartą.")
@@ -134,10 +137,10 @@ def _ka_mato(programa):
             "Jei iš nuotraukos ko nors nematyti (pvz. matmens), paprašyk pažymėti elementą ir atsiųsti nuotrauką dar kartą.")
 
 
-def _rezimo_instrukcija(rezimas, programa):
+def _rezimo_instrukcija(rezimas, programa, telefonas=False):
     P = programos.PROGRAMOS[programa]
-    vardas, patikrink = P["pavadinimas"], patikrink_tekstas(programa)
-    ka, jei_nematai = _ka_mato(programa)
+    vardas, patikrink = P["pavadinimas"], patikrink_tekstas(programa, telefonas)
+    ka, jei_nematai = _ka_mato(programa, telefonas)
     if rezimas == "pagalba":
         return ("REŽIMAS: GREITA PAGALBA. Atsakyk trumpai ir tiesiai: kokia komanda, kokia seka, kur spausti, ką reiškia klaida. "
                 "Iki 6 eilučių, jei nepaprašyta daugiau.")
@@ -168,8 +171,16 @@ EKRANO_INSTRUKCIJA = (
     "[[rodyk y=Y x=X | trumpas pavadinimas]] - Y ir X yra elemento centras skalėje 0–1000 (y nuo viršaus, x nuo kairės). "
     "Daugiausia 3 žymės, eilės tvarka, kaip spausti; nežymėk to, ko nuotraukoje nėra. Monge žymes parodys ekrane.")
 
+TELEFONO_INSTRUKCIJA = (
+    "TELEFONAS: studentas rašo iš Monge telefono programėlės. Ji nesusijusi su kompiuterio programa ir modelio neskaito - "
+    "matai tik tai, kas parašyta, ir nuotraukas. Nuotrauka dažniausiai padaryta telefonu: kompiuterio ekranas (gali būti kampu, "
+    "su atspindžiais ar moiré), atspausdintas ar ranka braižytas brėžinys, užduoties lapas. Pirma įvardink, kas nuotraukoje. "
+    "Žymes [[rodyk y=Y x=X | pavadinimas]] dėk pagal šią nuotrauką (0–1000) - Monge jas parodys ant nuotraukos telefone. "
+    "Atsakymai telefonui - dar trumpesni: iki 120 žodžių, žingsniai po vieną eilutę.")
 
-def sistema(rezimas, kalba="lt", programa=programos.NUMATYTA):
+
+def sistema(rezimas, kalba="lt", programa=programos.NUMATYTA, telefonas=False):
+    """telefonas=True - Monge telefono programėlei: be ryšio su programa, tik nuotraukos."""
     lt = kalba != "en"
     if programa not in programos.PROGRAMOS:
         programa = programos.NUMATYTA
@@ -179,6 +190,8 @@ def sistema(rezimas, kalba="lt", programa=programos.NUMATYTA):
     santrauka = ("Brėžinio santrauka - tai, ką Monge perskaitė iš AutoCAD; ji gali būti nepilna." if programa == "autocad" else
                  f"Modelio santrauka - tai, ką Monge perskaitė iš {vardas}; ji gali būti nepilna." if programa in jungtys.SKAITOMOS else
                  f"{vardas} modelio Monge neskaito - matai tik tai, kas yra ekrano nuotraukoje.")
+    if telefonas:
+        santrauka = "Telefone Monge modelio neskaito - matai tik tai, kas yra nuotraukoje."
     return "\n\n".join(x for x in [
         (f"Tu - Monge, AI korepetitorius inžinerijos studentams, kurie mokosi inžinerinių programų ({visos}). "
          f"Dabar studentas mokosi {vardas}. Kalbi kaip vyresnio kurso draugas, gerai mokantis {vardas}: "
@@ -194,8 +207,8 @@ def sistema(rezimas, kalba="lt", programa=programos.NUMATYTA):
          "Be lentelių ir antraščių. Įprastai iki 150 žodžių."),
         (f"{vardas} mokymosi kelias (temos eilės tvarka; Monge jų nerodo kaip pamokų - tai tavo planas):\n" + _kelias_tekstas(programa)),
         ("Standartų atmintinė:\n" + _atmintine()) if _atmintine() else "",
-        EKRANO_INSTRUKCIJA,
-        _rezimo_instrukcija(rezimas if rezimas in REZIMAI else "mokytis", programa),
+        TELEFONO_INSTRUKCIJA if telefonas else EKRANO_INSTRUKCIJA,
+        _rezimo_instrukcija(rezimas if rezimas in REZIMAI else "mokytis", programa, telefonas),
     ] if x)
 
 

@@ -1,0 +1,90 @@
+# Monge telefonui: programėlė (iPhone ir Android naršyklei, PWA) ir Android APK.
+# Paleidžiama pati, kai monge šakoje pasikeičia telefono programėlė ar jos šaltiniai. Rankiniu būdu: Actions -> „Monge telefonui“ -> Run workflow.
+# Rezultatai (Actions -> šis paleidimas -> Artifacts): Monge_Android (Monge.apk) ir Monge_telefonas_web (programėlės failai).
+name: Monge telefonui
+
+on:
+  push:
+    branches: [monge]
+    paths:
+      - "telefonas/**"
+      - "irankiai/telefonas.py"
+      - "programos.py"
+      - "korepetitorius.py"
+      - "ai_tiekejai.py"
+      - "zinynas.json"
+      - "sasaja_en.json"
+      - "testai/test_telefonas.py"
+      - "testai/telefonas.test.js"
+      - ".github/workflows/monge-telefonas.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: monge-telefonas
+  cancel-in-progress: true
+
+jobs:
+  surinkti:
+    runs-on: ubuntu-latest
+    env:
+      PYTHONUTF8: "1"
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Priklausomybės
+        run: python -m pip install --upgrade pillow
+
+      - name: Testai
+        run: |
+          python -m unittest discover -s testai -v
+          node --test testai/tikrinimas.test.js testai/telefonas.test.js
+
+      - name: Programėlė (PWA)
+        run: python irankiai/telefonas.py
+
+      - name: Android projektas (Capacitor)
+        working-directory: telefonas/android
+        run: |
+          npm install --no-audit --no-fund
+          rm -rf www android
+          cp -r ../../isvestis/telefonas www
+          npx cap add android
+          python ../../irankiai/telefonas.py --android android
+          npx cap sync android
+
+      - name: Monge.apk
+        working-directory: telefonas/android/android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon --stacktrace
+          mkdir -p ../../../isvestis/apk
+          cp app/build/outputs/apk/debug/app-debug.apk ../../../isvestis/apk/Monge.apk
+          ls -la ../../../isvestis/apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Monge_Android
+          path: isvestis/apk/Monge.apk
+          retention-days: 30
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Monge_telefonas_web
+          path: isvestis/telefonas
+          retention-days: 30

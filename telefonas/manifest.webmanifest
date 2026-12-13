@@ -1,0 +1,19 @@
+{
+  "name": "Monge – AI korepetitorius",
+  "short_name": "Monge",
+  "description": "AI korepetitorius AutoCAD, SOLIDWORKS, Inventor, Revit ir Fusion studentams. Nufotografuok ekraną – Monge parodys, kur spausti.",
+  "lang": "lt",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#06142A",
+  "theme_color": "#06142A",
+  "categories": ["education", "productivity"],
+  "icons": [
+    {"src": "ikonos/ikona-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "ikonos/ikona-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "ikonos/ikona-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}
