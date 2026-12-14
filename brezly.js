@@ -1579,7 +1579,7 @@ const Vedlys={
         <button aria-pressed="${p("patirtis","testas")}" onclick="Vedlys.d.patirtis='testas';Vedlys.piesti()"><b>Jau moku - pasitikrinti</b><small>Kontrolinis testas (~5 min) parodys, ką jau moki. Pradėsi nuo spragų, o ne nuo nulio.</small></button>
       </div>`;
     if(this.nr===3) h=`${this.taskai()}<h2>Kaip tau patogiau?</h2><p>Visa tai galėsi pakeisti „Nustatymuose“.</p>
-      <div class="nust-eil"><div><b>Tema</b></div><div class="pasir">${[["autocad","◐ Kaip AutoCAD"],["dark","☾ Tamsi"],["light","☀ Šviesi"]].map(([v,t])=>`<button aria-pressed="${p("tema",v)}" onclick="Vedlys.d.tema='${v}';sg('tema','${v}');taikytiTema();Vedlys.piesti()">${t}</button>`).join("")}</div></div>
+      <div class="nust-eil"><div><b>Tema</b></div><div class="pasir">${[["autocad","Kaip AutoCAD"],["dark","Naktinė braižykla"],["light","Šviesus popierius"]].map(([v,t])=>`<button aria-pressed="${p("tema",v)}" onclick="Vedlys.d.tema='${v}';sg('tema','${v}');taikytiTema();Vedlys.piesti()">${t}</button>`).join("")}</div></div>
       <div class="nust-eil"><div><b>Teksto dydis</b></div><div class="pasir">${[["1","Įprastas"],["1.15","Didesnis"]].map(([v,t])=>`<button aria-pressed="${p("dydis",v)}" onclick="Vedlys.d.dydis='${v}';sg('dydis','${v}');taikytiDydi();Vedlys.piesti()">${t}</button>`).join("")}</div></div>
       <div class="nust-eil"><div><b>📌 Šalia AutoCAD</b><small>Siauras Monge langas dešinėje, visada virš AutoCAD - nereikės perjunginėti langų.</small></div></div>`;
     h+=`<div class="eil" style="margin-top:20px">${this.nr>0?`<button class="btn" onclick="Vedlys.nr--;Vedlys.piesti()">← Atgal</button>`:""}<span class="tarpas"></span>
@@ -1927,7 +1927,7 @@ function rodytiNustatymus(){
   $("#vidus").innerHTML=`<h1 class="ant1">Nustatymai</h1><p class="po1">Kaip tau patogiau mokytis.</p>
   <div id="korNustVieta"></div>
   <div class="nust-gr"><h3>Vaizdas</h3>
-    <div class="nust-eil"><div><b>Tema</b><small>„Kaip AutoCAD“ - persijungia kartu su AutoCAD tema, o kai AutoCAD uždarytas - kaip Windows.</small></div>${pas([["autocad","◐ Kaip AutoCAD"],["dark","☾ Tamsi"],["light","☀ Šviesi"]],t,v=>`sg('tema','${v}');taikytiTema()`)}</div>
+    <div class="nust-eil"><div><b>Tema</b><small>„Kaip AutoCAD“ - persijungia kartu su AutoCAD tema, o kai AutoCAD uždarytas - kaip Windows.</small></div>${pas([["autocad","Kaip AutoCAD"],["dark","Naktinė braižykla"],["light","Šviesus popierius"]],t,v=>`sg('tema','${v}');taikytiTema()`)}</div>
     <div class="nust-eil"><div><b>Kalba / Language</b><small>Monge ir AI atsakymų kalba. Language of the app and the AI answers.</small></div>${pas([["lt","Lietuvių"],["en","English"]],sg("kalba")||"lt",v=>`sg('kalba','${v}');planuotiSaugojima(true);setTimeout(()=>location.reload(),300)`)}</div>
     <div class="nust-eil"><div><b>Teksto dydis</b><small>Padidina visą Monge langą.</small></div>${pas([["auto","Pagal ekraną"],["1","Įprastas"],["1.15","Didesnis"],["1.3","Didelis"]],dyd,v=>v==="auto"?`sg('dydis','');taikytiDydi();rodytiNustatymus()`:`sg('dydis','${v}');taikytiDydi();rodytiNustatymus()`)}</div>
   </div>

@@ -407,7 +407,7 @@ def lango_h(programa):
 
 
 # ------------------------------------------------------------------ Windows: žiedai ekrane
-# Permatomas, pro kurį galima spausti, visada viršuje esantis langas kiekvienai žymei: baltas ir raudonas žiedas,
+# Permatomas, pro kurį galima spausti, visada viršuje esantis langas kiekvienai žymei: šviesus ir vermiliono žiedas,
 # numeris ir trumpas pavadinimas. Dingsta po kelių sekundžių. Spalva #FF00FF - permatoma (color key).
 _ZIEDAI = {"klase": False, "langai": {}}
 _ZIEDU_UZRAKTAS = threading.Lock()
@@ -426,7 +426,7 @@ def _ziedo_piesimas(h):
         win32gui.DeleteObject(fonas)
         cx, cy = _R + 14, _R + 14
         tuscias = win32gui.GetStockObject(win32con.NULL_BRUSH)
-        for storis, spalva in ((12, win32api.RGB(255, 255, 255)), (6, win32api.RGB(184, 50, 42))):
+        for storis, spalva in ((12, win32api.RGB(239, 232, 216)), (6, win32api.RGB(242, 100, 58))):   # popierius + vermilionas (2.2)
             pie = win32gui.CreatePen(win32con.PS_SOLID, storis, spalva)
             sena_p, sena_b = win32gui.SelectObject(hdc, pie), win32gui.SelectObject(hdc, tuscias)
             win32gui.Ellipse(hdc, cx - _R, cy - _R, cx + _R, cy + _R)
@@ -439,13 +439,13 @@ def _ziedo_piesimas(h):
         senas_s = win32gui.SelectObject(hdc, sriftas)
         win32gui.SetBkMode(hdc, win32con.TRANSPARENT)
         tekstas = f"{info.get('nr', 1)}  {info.get('pavadinimas', '')}".strip()
-        tamsi = win32gui.CreateSolidBrush(win32api.RGB(29, 59, 94))
+        tamsi = win32gui.CreateSolidBrush(win32api.RGB(14, 21, 29))       # naktis #0E151D
         x, y = cx + _R - 6, cy + _R - 2
         _, (_, _, tw, th) = win32gui.DrawText(hdc, tekstas, -1, (0, 0, _PLOTIS, 40), win32con.DT_CALCRECT | win32con.DT_SINGLELINE)
         tw = min(tw, _PLOTIS - x - 12)
         win32gui.FillRect(hdc, (x, y, x + tw + 18, y + th + 8), tamsi)
         win32gui.DeleteObject(tamsi)
-        win32gui.SetTextColor(hdc, win32api.RGB(255, 255, 255))
+        win32gui.SetTextColor(hdc, win32api.RGB(239, 232, 216))
         win32gui.DrawText(hdc, tekstas, -1, (x + 9, y + 4, x + 9 + tw, y + 4 + th),
                           win32con.DT_SINGLELINE | win32con.DT_END_ELLIPSIS | win32con.DT_NOPREFIX)
         win32gui.SelectObject(hdc, senas_s)

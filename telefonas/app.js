@@ -348,7 +348,7 @@ if (typeof document !== "undefined") (() => {
       if (m.role === "user") return `<div class="zin man">${m.img ? `<img src="${esc(m.img)}" alt="${esc(t("Nuotrauka"))}">` : ""}${m.failas ? `<span class="failas-zyma">${esc(m.failas)}</span>` : ""}<div class="burb">${esc(m.tekstas)}</div></div>`;
       if (m.klaida) return `<div class="zin"><div class="klaida"><b>${esc(t("Nepavyko"))}</b><span>${esc(m.klaida)}</span>${m.kodas === "raktas" ? `<a class="mygt" href="#nustatymai">${esc(t("AI nustatymai"))}</a>` : i === M.zinutes.length - 1 ? `<button type="button" class="mygt" data-kartoti="1">${esc(t("Bandyti dar kartą"))}</button>` : ""}</div></div>`;
       const fig = m.img && (m.zymes || []).length ? `<figure class="nuotr"><div class="nuotr-v"><img src="${esc(m.img)}" alt="${esc(t("Nuotrauka su žymėmis"))}">${m.zymes.map(zm => `<span class="zyme" style="left:${zm.x / 10}%;top:${zm.y / 10}%" aria-hidden="true">${zm.nr}</span>`).join("")}</div><figcaption><ol>${m.zymes.map(zm => `<li>${esc(zm.pavadinimas || t("Čia"))}</li>`).join("")}</ol></figcaption></figure>` : "";
-      return `<div class="zin"><div class="ai" translate="no">${md(m.tekstas)}</div>${fig}</div>`;
+      return `<div class="zin ai-zin"><div class="ai-galva" aria-hidden="true"><i></i>monge<span>${esc(P.pavadinimas)}</span></div><div class="ai" translate="no">${md(m.tekstas)}</div>${fig}</div>`;
     }).join("")
       + (M.laukia ? `<div class="zin"><div class="galvoja" role="status"><span class="skenas" aria-hidden="true"></span>${esc(t("Galvoju…"))}</div></div>` : "")
       + (!M.laukia && pask && pask.role === "assistant" && !pask.klaida && M.nust.rezimas === "mokytis"

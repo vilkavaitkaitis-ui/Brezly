@@ -23,6 +23,7 @@ const Kor={
   progVardas(id){ id=id||this.programa(); const p=(this.progr||this.nust?.programos||[]).find(x=>x.id===id); return p?p.pavadinimas:"AutoCAD"; },
   skaito(){ return this.SKAITO.includes(this.programa()); },
   patikrink(){ return this.programa()==="autocad"?"Nubraižiau – patikrink":"Padariau – patikrink"; },
+  antraste(){ const p=this.programa(); return p==="autocad"?"Klausk apie savo brėžinį":p==="revit"?"Klausk apie savo projektą":"Klausk apie savo modelį"; },
   poantraste(){ return `Mokykis ${this.progVardas()} su AI: paaiškins, duos užduotį, pažiūrės į ekraną ir patikrins, ką padarei.`; },
 
   async rodyti(){
@@ -32,7 +33,9 @@ const Kor={
     if(rodinys!=="korepetitorius") return;
     $("#vidus").innerHTML=`<div class="kor">
       <div class="kor-galva">
-        <div><h1 class="ant1">Korepetitorius</h1><p class="po1" id="korPo">${esc(this.poantraste())}</p></div>
+        <div><div class="kor-antr"><h1 class="ant1" id="korAntr">${esc(this.antraste())}</h1>
+          <kbd class="kor-klav" title="Spartusis klavišas bet kurioje programoje: nufotografuoja langą ir klausia apie jį">Ctrl+Alt+K</kbd></div>
+          <p class="po1" id="korPo">${esc(this.poantraste())}</p></div>
         <div class="kor-galvos-mygt"><button class="btn" id="korNaujas" onclick="Kor.isvalyti()" hidden>Naujas pokalbis</button>
           <button class="btn kor-nust-btn" onclick="Kor.nustatymuLangas()" title="AI nustatymai">AI nustatymai</button></div>
       </div>
@@ -80,7 +83,7 @@ const Kor={
     let n; try{ n=await api("/api/kor_nustatymai",{programa:id}); }catch(e){ return; }
     if(!n||!n.ok) return;
     this.nust=n; this.kont=null; this.akis=null;
-    const po=$("#korPo"); if(po) po.textContent=this.poantraste();
+    const po=$("#korPo"); if(po) po.textContent=this.poantraste(); const an=$("#korAntr"); if(an) an.textContent=this.antraste();
     this.piestiProgramas(); this.piestiSona();
     const iv=$("#korIvestis"), tekstas=iv?iv.value:"";
     if(rodinys==="korepetitorius") this.piestiTurini();
@@ -108,11 +111,11 @@ const Kor={
         <div class="kor-priedas" id="korPriedas" hidden></div>
         <div class="kor-ekr-kl" id="korEkrKl" hidden></div>
         <div class="kor-eil">
+          <textarea id="korIvestis" rows="1" placeholder="Klausk Monge" aria-label="Klausimas korepetitoriui"
+            onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();Kor.siusti();}" oninput="Kor.aukstis(this)"></textarea>
+          <button class="btn kor-ekr-btn" id="korEkrBtn" onclick="Kor.ekranas()" title="Nufotografuoti ${esc(this.progVardas())} langą ir paklausti (Ctrl+Alt+K)">${KAMERA_IKONA}<span>Ekranas</span></button>
           <label class="btn kor-prisegti" title="Pridėti užduotį (PDF arba nuotrauką)">${SASAGA_IKONA}<span>Užduotis</span>
             <input type="file" accept=".pdf,.png,.jpg,.jpeg,.webp,application/pdf,image/png,image/jpeg,image/webp" onchange="Kor.prisegti(this)" hidden></label>
-          <button class="btn kor-ekr-btn" id="korEkrBtn" onclick="Kor.ekranas()" title="Nufotografuoti ${esc(this.progVardas())} langą ir paklausti (Ctrl+Alt+K)">${KAMERA_IKONA}<span>Ekranas</span></button>
-          <textarea id="korIvestis" rows="1" placeholder="Rašyk klausimą" aria-label="Klausimas korepetitoriui"
-            onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();Kor.siusti();}" oninput="Kor.aukstis(this)"></textarea>
           <button class="btn pagr" id="korSiusti" onclick="Kor.siusti()">Siųsti</button>
         </div>
         <small class="kor-pastaba">Atsako ${esc(this.tiekejoVardas())}. Monge AI siunčia tik tavo klausimą, darbo santrauką, pridėtą failą ir lango nuotrauką, jei ją pridėjai.</small>
@@ -145,7 +148,7 @@ const Kor={
       : m.klaida
         ? `<div class="kor-z kor-ai"><div class="kor-burb kor-klaida"><b>Nepavyko</b><span>${esc(m.klaida)}</span>
             ${m.kodas==="raktas"||m.kodas==="limitas"||m.kodas==="modelis"?`<button class="btn" onclick="Kor.nustatymuLangas()">AI nustatymai</button>`:`<button class="btn" onclick="Kor.kartoti()">Bandyti dar kartą</button>`}</div></div>`
-        : `<div class="kor-z kor-ai"><div class="kor-burb" translate="no">${this.md(m.tekstas)}${m.ekranas&&m.zymes&&m.zymes.length?this.ekrFigura(m,i):""}</div></div>`).join("")
+        : `<div class="kor-z kor-ai"><div class="kor-burb" translate="no"><div class="kor-ai-galva" aria-hidden="true"><i></i>monge<span>${P}</span></div>${this.md(m.tekstas)}${m.ekranas&&m.zymes&&m.zymes.length?this.ekrFigura(m,i):""}</div></div>`).join("")
       + (this.laukia?`<div class="kor-z kor-ai"><div class="kor-burb kor-galvoja" role="status"><i></i><i></i><i></i><span>Galvoju...</span></div></div>`:"")
       + this.greitiHtml();
     z.scrollTop=z.scrollHeight;
@@ -220,7 +223,7 @@ piestiPrieda(){
     const kl=$("#korEkrKl");
     if(kl){ kl.hidden=!this.ekr||this.laukia;
       kl.innerHTML=this.ekr?this.EKR_KLAUSIMAI.map(([pv],i)=>`<button class="btn" onclick="Kor.siusti(I18N.vertimas(Kor.EKR_KLAUSIMAI[${i}][1]))">${esc(pv)}</button>`).join(""):""; }
-    const iv=$("#korIvestis"); if(iv) iv.placeholder=this.ekr?"Ko nori paklausti apie šį langą?":"Rašyk klausimą";
+    const iv=$("#korIvestis"); if(iv) iv.placeholder=this.ekr?"Ko nori paklausti apie šį langą?":"Klausk Monge";
     const eb=$("#korEkrBtn"); if(eb) eb.disabled=this.fotografuoja;
   },
 

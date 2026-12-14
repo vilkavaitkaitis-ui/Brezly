@@ -2,6 +2,27 @@
  "_aprasas": "Monge versijų naujienos, naujausia viršuje. Iš čia: langas „Kas naujo“ programoje, AutoCAD priedo versija (irankiai/generuoti.py) ir GitHub Release aprašas, kai paleidžiant surinkimą laukelis „Kas naujo“ paliktas tuščias. Prieš išleidžiant naują versiją - įrašyk ją čia.",
  "versijos": [
   {
+   "versija": "2.2",
+   "pavadinimas": "Nauja išvaizda: naktinė braižykla",
+   "aprasas": "Monge persirengė: rami tamsi sąsaja su braižymo tinkleliu, kursyvinėmis antraštėmis ir vermiliono žymėmis. Dizainas sukurtas su Google Stitch.",
+   "punktai": [
+    "Tamsi tema „Naktinė braižykla“ ir šviesi „Šviesus popierius“ (Nustatymai → Vaizdas → Tema).",
+    "AI atsakymai aiškesni: kiekvienas žingsnis su numeriu, komandos paryškintos, o žymės nuotraukoje ir ekrane - vermiliono spalvos.",
+    "Klausimo laukas - viena juosta: „Klausk Monge“, Ekranas, Užduotis ir Siųsti.",
+    "Nauji šriftai programoje (veikia ir be interneto): Gelasio antraštėms, Lato tekstui, Spline Sans Mono komandoms."
+   ],
+   "en": {
+    "pavadinimas": "New look: night drafting room",
+    "aprasas": "Monge got a makeover: a calm dark interface with a drafting grid, italic headlines and vermilion marks. Designed with Google Stitch.",
+    "punktai": [
+     "Dark theme „Night drafting room“ and light „Light paper“ (Settings → Appearance → Theme).",
+     "Clearer AI answers: every step is numbered, commands stand out, and the marks on the screenshot and on screen are vermilion.",
+     "The question box is one bar: „Ask Monge“, Screen, Task and Send.",
+     "New fonts built in (work offline): Gelasio for headlines, Lato for text, Spline Sans Mono for commands."
+    ]
+   }
+  },
+  {
    "versija": "2.1",
    "pavadinimas": "Monge mato tavo ekraną",
    "aprasas": "Monge dabar moko ne tik AutoCAD, bet ir SOLIDWORKS, Inventor, Revit ir Fusion. Paspausk Ctrl+Alt+K bet kurioje programoje - Monge pažiūri į jos langą ir parodo, kur spausti.",

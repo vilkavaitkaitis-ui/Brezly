@@ -8,7 +8,7 @@ Monge telefonui (iPhone ir Android): surenka programėlę į isvestis/telefonas/
   zinynas.json               - standartų atmintinė (veikia be interneto)
   sasaja_en.json             - temų pavadinimai angliškai
   telefonas/                 - programėlės failai (index.html, app.js, stilius.css, sw.js, manifestas)
-  sriftai/Geist*             - šriftai (be Google Fonts)
+  sriftai/Gelasio, Lato, Spline Sans Mono - šriftai (be Google Fonts)
 
 Paleidimas: python irankiai/telefonas.py [aplankas]
 Android APK iš to paties aplanko surenka .github/workflows/monge-telefonas.yml (Capacitor).
@@ -29,8 +29,9 @@ import programos as PR         # noqa: E402
 
 SALTINIS = os.path.join(SAKNIS, "telefonas")
 FAILAI = ["index.html", "app.js", "stilius.css", "sw.js", "manifest.webmanifest"]
-SRIFTAI = ["Geist-var.woff2", "GeistMono-var.woff2", "OFL-Geist.txt"]
-VERSIJA = "2.1"
+SRIFTAI = ["Gelasio-Italic-var.woff", "Lato-Regular.woff", "Lato-Bold.woff", "SplineSansMono-var.woff",
+           "OFL-Gelasio.txt", "OFL-Lato.txt", "OFL-SplineSansMono.txt"]
+VERSIJA = "2.2"
 
 
 def duomenys():
@@ -49,32 +50,32 @@ def duomenys():
 
 
 def ikona(dydis, maskable=False):
-    """Monžo epiūras ant naktinio fono. Piešiama 4× didesnė ir sumažinama - lygūs kraštai."""
+    """Monžo epiūras ant naktinės braižyklos fono (2.2 spalvos). Piešiama 4× didesnė ir sumažinama - lygūs kraštai."""
     from PIL import Image, ImageDraw, ImageFilter
     k = 4
     S = dydis * k
-    img = Image.new("RGBA", (S, S), (6, 20, 42, 255))
+    img = Image.new("RGBA", (S, S), (14, 21, 29, 255))          # naktis #0E151D
     m = 0.62 if maskable else 0.78            # maskable: ženklas saugioje zonoje
     v = S * m
     x0, x1, cy = (S - v) / 2, (S + v) / 2, S / 2
     sv = Image.new("RGBA", (S, S), (0, 0, 0, 0))
     d = ImageDraw.Draw(sv)
     w = max(2, round(v * 0.036))
-    d.line([(x0, cy), (x1, cy)], fill=(98, 230, 242, 255), width=w)
+    d.line([(x0, cy), (x1, cy)], fill=(143, 179, 217, 255), width=w)
     img = Image.alpha_composite(img, sv.filter(ImageFilter.GaussianBlur(S * 0.02)))
     d = ImageDraw.Draw(img)
-    d.line([(x0, cy), (x1, cy)], fill=(98, 230, 242, 255), width=w)
+    d.line([(x0, cy), (x1, cy)], fill=(143, 179, 217, 255), width=w)
     for x in (x0, x1):
-        d.line([(x, cy - v * 0.06), (x, cy + v * 0.06)], fill=(98, 230, 242, 255), width=w)
+        d.line([(x, cy - v * 0.06), (x, cy + v * 0.06)], fill=(143, 179, 217, 255), width=w)
     cx = S / 2
     y, bruks = cy - v * 0.25, v * 0.045
     while y < cy + v * 0.25:
-        d.line([(cx, y), (cx, min(y + bruks, cy + v * 0.25))], fill=(233, 241, 251, 255), width=max(2, round(w * 0.6)))
+        d.line([(cx, y), (cx, min(y + bruks, cy + v * 0.25))], fill=(239, 232, 216, 255), width=max(2, round(w * 0.6)))
         y += bruks * 2
     r1 = v * 0.085
-    d.ellipse([cx - r1, cy - v * 0.29 - r1, cx + r1, cy - v * 0.29 + r1], fill=(233, 241, 251, 255))
+    d.ellipse([cx - r1, cy - v * 0.29 - r1, cx + r1, cy - v * 0.29 + r1], fill=(239, 232, 216, 255))
     r2, s2 = v * 0.075, max(2, round(v * 0.038))
-    d.ellipse([cx - r2, cy + v * 0.29 - r2, cx + r2, cy + v * 0.29 + r2], outline=(255, 120, 73, 255), width=s2)
+    d.ellipse([cx - r2, cy + v * 0.29 - r2, cx + r2, cy + v * 0.29 + r2], outline=(242, 100, 58, 255), width=s2)
     return img.resize((dydis, dydis), Image.LANCZOS).convert("RGB")
 
 
@@ -95,7 +96,7 @@ def surinkti(isvestis=None):
     versija = f"{VERSIJA}-{h}"
     tekstai["index.html"] = tekstai["index.html"].replace("__VERSIJA__", versija)
     talpinti = ["./", "index.html", f"app.js?v={versija}", f"stilius.css?v={versija}", "manifest.webmanifest", "duomenys.json",
-                *[f"sriftai/{f}" for f in SRIFTAI if f.endswith(".woff2")], "ikonos/ikona-192.png", "ikonos/apple-touch-icon.png"]
+                *[f"sriftai/{f}" for f in SRIFTAI if f.endswith((".woff", ".woff2"))], "ikonos/ikona-192.png", "ikonos/apple-touch-icon.png"]
     tekstai["sw.js"] = (tekstai["sw.js"].replace('const VERSIJA = "monge-tel-kuriama";', f'const VERSIJA = "monge-tel-{versija}";')
                         .replace('const FAILAI = ["./"];', "const FAILAI = " + json.dumps(talpinti) + ";"))
     for f, t in tekstai.items():

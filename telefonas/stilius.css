@@ -1,13 +1,18 @@
-/* Monge telefonui. Tema „Epiūras iš šviesos“: naktinis braižo fonas, projekcijų ašis (spindulys) ir oranžinė žymė. */
-@font-face{font-family:"Geist";src:url("sriftai/Geist-var.woff2") format("woff2");font-weight:100 900;font-display:swap}
-@font-face{font-family:"Geist Mono";src:url("sriftai/GeistMono-var.woff2") format("woff2");font-weight:100 900;font-display:swap}
+/* Monge telefonui 2.2. Tema „Naktinė braižykla“ (dizainas - Google Stitch): naktis, braižymo tinklelis ir projekcijų ašis,
+   antraštės Gelasio kursyvu, kapsulės formos mygtukai, vermiliono AI žymės. */
+@font-face{font-family:"Gelasio";font-style:italic;font-weight:400 700;font-display:swap;src:url("sriftai/Gelasio-Italic-var.woff") format("woff")}
+@font-face{font-family:"Lato";font-style:normal;font-weight:400;font-display:swap;src:url("sriftai/Lato-Regular.woff") format("woff")}
+@font-face{font-family:"Lato";font-style:normal;font-weight:600 900;font-display:swap;src:url("sriftai/Lato-Bold.woff") format("woff")}
+@font-face{font-family:"Spline Sans Mono";font-style:normal;font-weight:300 700;font-display:swap;src:url("sriftai/SplineSansMono-var.woff") format("woff")}
 
 :root{
-  --naktis:#06142A; --plokstuma:#0C2240; --plokstuma2:#081A35; --linija:#173560; --linija2:#1F3C66;
-  --sviesa:#E9F1FB; --pilka:#B9C8DB; --pilka2:#8FA6C4;
-  --spindulys:#62E6F2; --zyme:#FF7849; --klaida:#FF9B7A;
-  --sriftas:"Geist",-apple-system,"Segoe UI",Roboto,system-ui,sans-serif;
-  --mono:"Geist Mono",ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  --naktis:#0E151D; --plokstuma:#151C24; --plokstuma2:#1C242E; --plokstuma3:#242D38; --linija:#2A313A; --linija2:#353D47;
+  --sviesa:#EFE8D8; --pilka:#A5ACB7; --pilka2:#8C939D;
+  --spindulys:#8FB3D9; --zyme:#F2643A; --klaida:#FF897D; --gerai:#6FCF97;
+  --tinklelis:rgba(143,179,217,.06); --zymes-halo:rgba(242,100,58,.22);
+  --sriftas:"Lato",-apple-system,"Segoe UI",Roboto,system-ui,sans-serif;
+  --serifas:"Gelasio",Georgia,serif;
+  --mono:"Spline Sans Mono",ui-monospace,"SF Mono",Menlo,Consolas,monospace;
   --apacia:calc(64px + env(safe-area-inset-bottom));
 }
 *{box-sizing:border-box}
@@ -23,82 +28,90 @@ a{color:var(--spindulys)}
 
 /* ---------- karkasas ---------- */
 .programa{min-height:100%;display:flex;flex-direction:column;
-  background-image:linear-gradient(rgba(98,230,242,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(98,230,242,.045) 1px,transparent 1px);
+  background-image:linear-gradient(var(--tinklelis) 1px,transparent 1px),linear-gradient(90deg,var(--tinklelis) 1px,transparent 1px);
   background-size:32px 32px;background-attachment:fixed}
-.virsus{position:sticky;top:0;z-index:5;background:var(--naktis);padding-top:env(safe-area-inset-top);
-  border-bottom:2px solid var(--spindulys);box-shadow:0 4px 18px -6px rgba(98,230,242,.45)}
+.virsus{position:sticky;top:0;z-index:5;background:var(--naktis);padding-top:env(safe-area-inset-top);border-bottom:1px solid var(--linija)}
 .virsus-eil{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 16px 6px}
 .logo{display:flex;align-items:center;gap:9px;color:var(--sviesa);text-decoration:none;min-height:44px}
-.logo span{font-weight:800;font-size:22px;letter-spacing:-.03em}
+.logo svg{display:none}
+.logo span{font:italic 400 26px/1 var(--serifas)}
 .programos{display:flex;gap:6px;overflow-x:auto;padding:4px 16px 10px;scrollbar-width:none;scroll-snap-type:x proximity}
 .programos::-webkit-scrollbar{display:none}
 .programos button{flex:none;scroll-snap-align:start;height:36px;display:flex;align-items:center;gap:7px;padding:0 13px;
   border:1px solid var(--linija2);border-radius:999px;background:transparent;color:var(--pilka);font-size:13.5px;font-weight:600}
 .programos button[aria-pressed="true"]{background:var(--sviesa);border-color:var(--sviesa);color:var(--naktis);font-weight:700}
-.rezimai{display:flex;gap:20px;padding:0 16px;overflow-x:auto;scrollbar-width:none}
-.rezimai button{flex:none;height:40px;padding:0;border:0;border-bottom:2px solid transparent;background:none;color:var(--pilka2);font-size:14.5px;font-weight:500}
-.rezimai button[aria-selected="true"]{color:var(--sviesa);font-weight:650;border-bottom-color:var(--spindulys)}
+.programos button{font-weight:700}
+.rezimai{display:flex;gap:2px;margin:0 16px 12px;padding:4px;border:1px solid var(--linija);border-radius:999px;background:var(--plokstuma);overflow-x:auto;scrollbar-width:none}
+.rezimai button{flex:1 0 auto;min-height:36px;padding:0 12px;border:0;border-radius:999px;background:none;color:var(--pilka);font-size:13.5px;font-weight:700}
+.rezimai button[aria-selected="true"]{background:var(--plokstuma3);color:var(--sviesa)}
 
 main{flex:1;padding-bottom:calc(var(--apacia) + 96px)}
 .rodinys{padding:16px;max-width:720px;margin:0 auto}
 
 .apacia{position:fixed;left:0;right:0;bottom:0;z-index:6;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
-  height:var(--apacia);padding-bottom:env(safe-area-inset-bottom);background:rgba(6,20,42,.97);border-top:1px solid var(--linija)}
+  height:var(--apacia);padding-bottom:env(safe-area-inset-bottom);background:var(--naktis);border-top:1px solid var(--linija)}
 .apacia a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:var(--pilka2);
   text-decoration:none;font-size:11.5px;font-weight:600}
-.apacia a[aria-current="page"]{color:var(--spindulys)}
+.apacia a[aria-current="page"]{color:var(--sviesa)}
 
 /* ---------- mygtukai ---------- */
-.mygt{min-height:44px;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:0 16px;border-radius:12px;
-  border:1px solid var(--linija2);background:transparent;color:var(--sviesa);font-size:15px;font-weight:600;text-decoration:none}
-.mygt.pagr{border:0;background:var(--spindulys);color:var(--naktis);font-weight:750;box-shadow:0 0 22px rgba(98,230,242,.3)}
+.mygt{min-height:44px;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:0 18px;border-radius:999px;
+  border:1px solid var(--linija2);background:var(--plokstuma2);color:var(--sviesa);font-size:15px;font-weight:700;text-decoration:none}
+.mygt.pagr{border:0;background:var(--sviesa);color:var(--naktis);font-weight:700}
 .mygt.tuscias{border-color:transparent;color:var(--pilka);min-height:40px;padding:0 10px;font-size:14px}
 .mygt:disabled{opacity:.55;cursor:default}
-.ikona{width:44px;height:44px;flex:none;display:grid;place-items:center;border:1px solid var(--linija2);border-radius:12px;background:transparent;color:var(--pilka)}
-.ikona.akcentas{border-color:var(--spindulys);color:var(--spindulys);background:rgba(98,230,242,.08)}
+.ikona{width:44px;height:44px;flex:none;display:grid;place-items:center;border:1px solid var(--linija2);border-radius:50%;background:transparent;color:var(--pilka)}
+.ikona.akcentas{border:1.5px solid var(--zyme);color:var(--zyme);background:var(--zymes-halo)}
 .ikona.siusti{border:0;background:var(--sviesa);color:var(--naktis)}
 .ikona:disabled{opacity:.5}
 
 /* ---------- pokalbis ---------- */
 .zinutes{display:flex;flex-direction:column;gap:16px}
-.tuscia h1{margin:8px 0 6px;font-size:28px;line-height:1.15;font-weight:800;letter-spacing:-.02em;text-wrap:balance}
+.tuscia h1{margin:8px 0 8px;font:italic 400 30px/1.15 var(--serifas);text-wrap:balance}
 .tuscia>p{margin:0 0 18px;color:var(--pilka)}
 .veiksmai{display:grid;gap:10px;margin-bottom:26px}
-.veiksmas{display:flex;align-items:center;gap:14px;width:100%;min-height:64px;padding:12px 14px;text-align:left;
-  border:1px solid var(--linija2);border-radius:14px;background:var(--plokstuma);color:var(--sviesa)}
+.veiksmas{display:flex;align-items:center;gap:14px;width:100%;min-height:64px;padding:14px 16px;text-align:left;
+  border:1px solid var(--linija);border-radius:16px;background:var(--plokstuma);color:var(--sviesa)}
 .veiksmas b{display:block;font-size:16px}
 .veiksmas span{display:block;color:var(--pilka);font-size:13.5px;line-height:1.4}
 .veiksmas .ik{width:40px;height:40px;flex:none;display:grid;place-items:center;border-radius:50%;border:1.5px solid var(--linija2);color:var(--pilka)}
-.veiksmas.pagr{border-color:var(--spindulys);background:linear-gradient(var(--plokstuma),var(--plokstuma)) padding-box}
-.veiksmas.pagr .ik{border-color:var(--spindulys);color:var(--spindulys);box-shadow:0 0 16px rgba(98,230,242,.35)}
+.veiksmas.pagr{border-color:var(--linija2);background:var(--plokstuma2)}
+.veiksmas.pagr .ik{border-color:var(--zyme);color:var(--zyme);background:var(--zymes-halo)}
 .temos-ant{margin:0 0 10px;font-size:14px;font-weight:600;color:var(--pilka2)}
 .temos{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;border-top:1px solid var(--linija)}
 .temos button{width:100%;min-height:48px;display:flex;align-items:center;gap:12px;padding:10px 2px;border:0;border-bottom:1px solid var(--linija);
   background:none;color:var(--sviesa);text-align:left;font-size:15.5px}
-.temos .nr{width:26px;flex:none;font:600 13px var(--mono);color:var(--spindulys)}
+.temos .nr{width:26px;flex:none;font:500 13px var(--mono);color:var(--spindulys)}
 
 .zin{display:flex;flex-direction:column;max-width:100%}
 .zin.man{align-self:flex-end;align-items:flex-end;max-width:86%}
-.burb{padding:10px 13px;border-radius:16px 16px 4px 16px;background:var(--plokstuma);border:1px solid var(--linija2);white-space:pre-wrap;overflow-wrap:anywhere}
-.zin.man img{display:block;max-width:220px;max-height:160px;object-fit:cover;border-radius:10px;margin-bottom:6px;border:1px solid var(--linija2)}
+.burb{padding:10px 14px;border-radius:16px 16px 4px 16px;background:var(--plokstuma3);border:1px solid var(--linija);white-space:pre-wrap;overflow-wrap:anywhere}
+.zin.man img{display:block;max-width:240px;max-height:170px;object-fit:cover;border-radius:14px;margin-bottom:6px;border:1px solid var(--linija)}
 .failas-zyma{display:inline-flex;margin-bottom:6px;padding:3px 9px;border-radius:999px;border:1px solid var(--linija2);font:600 12px var(--mono);color:var(--pilka)}
 .ai{font-size:15.5px;line-height:1.6;overflow-wrap:anywhere}
 .ai p{margin:0 0 8px}.ai ol,.ai ul{margin:0 0 8px;padding-left:22px}.ai li{margin:2px 0}
-.ai code{font:13.5px var(--mono);padding:1px 5px;border-radius:5px;background:var(--plokstuma);border:1px solid var(--linija)}
-.ai b{color:#fff}
-.klaida{padding:12px 14px;border-radius:14px;border:1px solid var(--zyme);background:rgba(255,120,73,.08);display:flex;flex-direction:column;gap:10px;align-items:flex-start}
+.ai code{font:500 13px var(--mono);padding:1px 6px;border-radius:6px;background:var(--naktis);border:1px solid var(--linija);color:var(--spindulys)}
+.ai b{color:var(--sviesa)}
+.ai-zin{padding:14px 16px 16px;border:1px solid var(--linija);border-radius:20px;background:var(--plokstuma)}
+.ai-galva{display:flex;align-items:center;gap:8px;margin:0 0 10px;font-size:13.5px;font-weight:700}
+.ai-galva i{width:0;height:0;border-left:8px solid var(--zyme);border-top:5px solid transparent;border-bottom:5px solid transparent}
+.ai-galva span{margin-left:auto;font:500 11px var(--mono);color:var(--spindulys)}
+.ai ol{list-style:none;counter-reset:zingsnis;padding-left:0}
+.ai ol>li{counter-increment:zingsnis;position:relative;padding-left:32px;margin:8px 0}
+.ai ol>li::before{content:counter(zingsnis);position:absolute;left:0;top:2px;width:22px;height:22px;border-radius:50%;background:var(--zyme);color:var(--naktis);font:700 12px/22px var(--mono);text-align:center}
+.klaida{padding:12px 14px;border-radius:16px;border:1px solid var(--klaida);background:var(--zymes-halo);display:flex;flex-direction:column;gap:10px;align-items:flex-start}
 .klaida b{color:var(--klaida)}
 .galvoja{display:flex;align-items:center;gap:10px;color:var(--pilka)}
 .skenas{position:relative;width:64px;height:18px;overflow:hidden;border-bottom:2px solid var(--spindulys)}
-.skenas::after{content:"";position:absolute;top:0;bottom:0;width:2px;background:var(--spindulys);box-shadow:0 0 10px var(--spindulys);animation:skenas 1.1s ease-in-out infinite alternate}
+.skenas::after{content:"";position:absolute;top:0;bottom:0;width:2px;background:var(--zyme);animation:skenas 1.1s ease-in-out infinite alternate}
 @keyframes skenas{from{left:0}to{left:62px}}
 
 /* nuotrauka su AI žymėmis */
 .nuotr{margin:10px 0 4px}
-.nuotr-v{position:relative;line-height:0;border-radius:12px;overflow:hidden;border:1px solid var(--linija2)}
+.nuotr-v{position:relative;line-height:0;border-radius:14px;overflow:hidden;border:1px solid var(--linija)}
 .nuotr-v img{display:block;width:100%;height:auto}
-.zyme{position:absolute;width:30px;height:30px;transform:translate(-50%,-50%);display:grid;place-items:center;border-radius:50%;
-  background:var(--zyme);color:var(--naktis);font:800 14px/1 var(--sriftas);box-shadow:0 0 0 3px #fff,0 0 0 6px var(--zyme),0 0 22px 6px rgba(255,120,73,.55);
+.zyme{position:absolute;width:28px;height:28px;transform:translate(-50%,-50%);display:grid;place-items:center;border-radius:50%;
+  background:var(--zyme);color:var(--naktis);font:700 13px/1 var(--mono);box-shadow:0 0 0 3px var(--naktis),0 0 0 6px var(--zyme),0 0 0 12px var(--zymes-halo);
   animation:zyme .9s ease-out 1}
 @keyframes zyme{from{transform:translate(-50%,-50%) scale(2.2);opacity:0}to{transform:translate(-50%,-50%) scale(1);opacity:1}}
 .nuotr figcaption{margin-top:8px}
@@ -108,66 +121,67 @@ main{flex:1;padding-bottom:calc(var(--apacia) + 96px)}
 .po-atsakymo .mygt{min-height:40px;font-size:14px;padding:0 13px}
 
 /* ---------- įvestis ---------- */
-.ivestis{position:fixed;left:0;right:0;bottom:var(--apacia);z-index:5;padding:8px 12px 10px;background:rgba(6,20,42,.97);border-top:1px solid var(--linija)}
-.ivesties-eil{display:flex;align-items:flex-end;gap:8px;max-width:720px;margin:0 auto}
-.ivestis textarea{flex:1;min-width:0;min-height:44px;max-height:140px;padding:11px 12px;resize:none;border:1px solid var(--linija2);border-radius:12px;
+.ivestis{position:fixed;left:0;right:0;bottom:var(--apacia);z-index:5;padding:8px 12px 10px;background:var(--naktis);border-top:1px solid var(--linija)}
+.ivesties-eil{display:flex;align-items:flex-end;gap:6px;max-width:720px;margin:0 auto}
+.ivestis textarea{flex:1;min-width:0;min-height:44px;max-height:140px;padding:11px 16px;resize:none;border:1px solid var(--linija2);border-radius:22px;
   background:var(--plokstuma);color:var(--sviesa);font-size:16px;line-height:1.35}
+.ivestis textarea:focus{outline:none;border-color:var(--spindulys)}
 .ivestis textarea::placeholder{color:var(--pilka2)}
 .priedai,.greiti-kl{display:flex;flex-wrap:wrap;gap:8px;max-width:720px;margin:0 auto 8px}
-.cip{display:inline-flex;align-items:center;gap:8px;padding:4px 4px 4px 4px;border-radius:12px;border:1px solid var(--linija2);background:var(--plokstuma);font-size:13px;color:var(--pilka)}
-.cip img{width:52px;height:38px;object-fit:cover;border-radius:8px}
+.cip{display:inline-flex;align-items:center;gap:8px;padding:4px;border-radius:999px;border:1px solid var(--linija2);background:var(--plokstuma);font-size:13px;color:var(--pilka)}
+.cip img{width:52px;height:38px;object-fit:cover;border-radius:999px}
 .cip .pav{padding:0 2px 0 6px;font-weight:600}
 .cip button{width:36px;height:36px;display:grid;place-items:center;border:0;background:none;color:var(--pilka)}
-.greiti-kl button{min-height:36px;padding:0 12px;border-radius:999px;border:1px solid var(--linija2);background:transparent;color:var(--sviesa);font-size:13.5px;font-weight:600}
+.greiti-kl button{min-height:36px;padding:0 14px;border-radius:999px;border:1px solid var(--linija2);background:var(--plokstuma);color:var(--sviesa);font-size:13.5px;font-weight:700}
 
 /* ---------- atmintinė ---------- */
-.puslapio-ant{margin:6px 0 4px;font-size:26px;font-weight:800;letter-spacing:-.02em}
+.puslapio-ant{margin:6px 0 6px;font:italic 400 30px/1.15 var(--serifas)}
 .puslapio-po{margin:0 0 18px;color:var(--pilka)}
-.atm{border-top:1px solid var(--linija)}
-.atm details{border-bottom:1px solid var(--linija)}
-.atm summary{min-height:52px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 2px;font-weight:650;list-style:none}
+.atm{display:flex;flex-direction:column;gap:10px}
+.atm details{border:1px solid var(--linija);border-radius:16px;background:var(--plokstuma);padding:0 14px}
+.atm summary{min-height:52px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 0;font-weight:700;list-style:none}
 .atm summary::-webkit-details-marker{display:none}
 .atm summary::after{content:"";width:9px;height:9px;flex:none;border-right:2px solid var(--spindulys);border-bottom:2px solid var(--spindulys);transform:rotate(45deg);margin-right:6px;transition:transform .2s}
 .atm details[open] summary::after{transform:rotate(-135deg)}
 .atm dl{margin:0 0 12px;display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.4fr);gap:8px 14px;font-size:14.5px}
-.atm dt{font-weight:650}.atm dd{margin:0;color:var(--pilka);font-family:var(--mono);font-size:13px}
+.atm dt{font-weight:700}.atm dd{margin:0;color:var(--spindulys);font-family:var(--mono);font-size:13px}
 .atm .pastaba{margin:0 0 14px;font-size:14px;color:var(--pilka2)}
 
 /* ---------- nustatymai ir raktas ---------- */
-.grupe{margin:0 0 22px;padding:16px;border:1px solid var(--linija2);border-radius:16px;background:var(--plokstuma)}
-.grupe h2{margin:0 0 10px;font-size:17px}
+.grupe{margin:0 0 18px;padding:18px;border:1px solid var(--linija);border-radius:20px;background:var(--plokstuma)}
+.grupe h2{margin:0 0 10px;font-size:16px;font-weight:700}
 .grupe p{margin:0 0 12px;color:var(--pilka);font-size:14.5px}
 .pasirinkimai{display:grid;gap:8px;margin-bottom:12px}
-.pasirinkimai label{display:flex;align-items:center;gap:12px;min-height:48px;padding:8px 12px;border:1px solid var(--linija2);border-radius:12px;font-size:15px}
-.pasirinkimai label:has(input:checked){border-color:var(--spindulys);background:rgba(98,230,242,.06)}
-.pasirinkimai input{width:20px;height:20px;accent-color:var(--spindulys)}
+.pasirinkimai label{display:flex;align-items:center;gap:12px;min-height:48px;padding:8px 14px;border:1px solid var(--linija2);border-radius:16px;font-size:15px}
+.pasirinkimai label:has(input:checked){border-color:var(--sviesa);background:var(--plokstuma2)}
+.pasirinkimai input{width:20px;height:20px;accent-color:var(--zyme)}
 .pasirinkimai small{display:block;color:var(--pilka2);font-size:12.5px}
 .laukas{display:flex;flex-direction:column;gap:6px;margin-bottom:12px}
 .laukas span{font-size:14px;font-weight:600}
-.laukas input{min-height:48px;padding:0 12px;border:1px solid var(--linija2);border-radius:12px;background:var(--naktis);font:15px var(--mono)}
+.laukas input{min-height:48px;padding:0 16px;border:1px solid var(--linija2);border-radius:999px;background:var(--naktis);font:15px var(--mono)}
 .eile{display:flex;flex-wrap:wrap;gap:8px}
 .smulkiai{font-size:13px;color:var(--pilka2)}
 
 .raktas{min-height:100%;padding:calc(24px + env(safe-area-inset-top)) 20px calc(24px + env(safe-area-inset-bottom));max-width:560px;margin:0 auto;
   display:flex;flex-direction:column;gap:18px}
 .epiuras{display:block;margin:12px auto 0}
-.raktas h1{margin:0;font-size:30px;line-height:1.12;font-weight:800;letter-spacing:-.02em;text-align:center;text-wrap:balance}
+.raktas h1{margin:0;font:italic 400 34px/1.15 var(--serifas);text-align:center;text-wrap:balance}
 .raktas>p{margin:0;text-align:center;color:var(--pilka)}
 .zingsniai{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:14px}
-.zingsniai li{display:flex;gap:12px;align-items:flex-start}
-.zingsniai .nr{width:30px;height:30px;flex:none;display:grid;place-items:center;border-radius:50%;border:2.5px solid var(--zyme);font-weight:800;font-size:14px}
+.zingsniai li{display:flex;gap:12px;align-items:flex-start;padding:14px;border:1px solid var(--linija);border-radius:16px;background:var(--plokstuma)}
+.zingsniai .nr{width:28px;height:28px;flex:none;display:grid;place-items:center;border-radius:50%;background:var(--zyme);color:var(--naktis);font:700 13px var(--mono)}
 .zingsniai .tekstas{flex:1;min-width:0;display:flex;flex-direction:column;gap:8px;padding-top:3px}
 
-.idiegti{display:flex;gap:12px;align-items:center;margin:0 0 16px;padding:12px 14px;border-radius:14px;border:1px dashed var(--spindulys);font-size:14px;color:var(--pilka)}
+.idiegti{display:flex;gap:12px;align-items:center;margin:0 0 16px;padding:12px 14px;border-radius:16px;border:1px dashed var(--linija2);font-size:14px;color:var(--pilka)}
 .idiegti b{color:var(--sviesa)}
 
 .pranesimas{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 10px);transform:translateX(-50%);z-index:9;max-width:min(92vw,480px);
-  padding:11px 16px;border-radius:12px;background:var(--sviesa);color:var(--naktis);font-size:14.5px;font-weight:600;box-shadow:0 10px 30px rgba(0,0,0,.4)}
+  padding:11px 18px;border-radius:999px;background:var(--sviesa);color:var(--naktis);font-size:14.5px;font-weight:700;box-shadow:0 10px 30px rgba(0,0,0,.4)}
 .be-js{padding:24px}
 
 @media (min-width:760px){
   .rodinys{padding:24px}
-  .tuscia h1{font-size:34px}
+  .tuscia h1{font-size:38px}
   .veiksmai{grid-template-columns:repeat(3,minmax(0,1fr))}
   .veiksmas{flex-direction:column;align-items:flex-start}
 }

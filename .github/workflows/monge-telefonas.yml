@@ -8,6 +8,7 @@ on:
     branches: [monge]
     paths:
       - "telefonas/**"
+      - "sriftai/**"
       - "irankiai/telefonas.py"
       - "programos.py"
       - "korepetitorius.py"

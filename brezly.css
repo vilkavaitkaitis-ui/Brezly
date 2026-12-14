@@ -717,37 +717,43 @@ h2{font:600 12px var(--kond);letter-spacing:.14em;text-transform:uppercase;color
   --cmd:var(--anglis-95); --accent-soft:rgba(255,138,76,.16); --blyski:rgba(255,255,255,.08); --pasirinkta:rgba(255,255,255,.16);
   --lango-fonas:rgba(24,36,56,.82); --burbulo-fonas:rgba(24,36,56,.9);
 }
-/* ===================== MONGE: neutralus tema (Monžo epiūras) =====================
-   Paletė: rašalas #17202B, mėlyna #1D3B5E, pilkos #56606E/#B9C3CC/#C9D1D8, popierius #EEF1F3,
-   raudona tik klaidoms ir antspaudui #B8322A. Be stiklo, be perėjimų, be švytėjimų. */
-:root,:root[data-theme="light"]{
-  --monge-melyna:#1D3B5E; --monge-rasalas:#17202B; --monge-raudona:#B8322A;
-  --accent:#1D3B5E; --accent2:#1D3B5E;
-  --bg:#EEF1F3; --fonas:#EEF1F3; --svytis-1:transparent; --svytis-2:transparent;
-  --panel:#FFFFFF; --card:#FFFFFF; --card-hi:#F3F5F7; --line:#C9D1D8; --line-stipri:#B9C3CC;
+/* ===================== MONGE 2.2: „Naktinė braižykla“ (dizainas sukurtas Google Stitch) =====================
+   Tamsi (numatytoji): naktis #0E151D, paviršiai #151C24/#1C242E/#242D38, braižymo popierius #EFE8D8 (tekstas ir pagr. mygtukai),
+   plieno mėlyna #8FB3D9, vienintelis signalas - vermilionas #F2643A (AI žymės, rodyklė, įrašymo taškas).
+   Šviesi - „Šviesus popierius“ #F7F0E0. Antraštės Gelasio kursyvu, tekstas Lato, kodas Spline Sans Mono. */
+:root,:root[data-theme="dark"]{
+  --monge-melyna:#1D3B5E; --monge-rasalas:#0E151D; --monge-raudona:#B8322A;
+  --vermilionas:#F2643A; --plienas:#8FB3D9; --ispejimas:#F2C94C; --naktis:#0E151D; --popierius-k:#EFE8D8;
+  --tinklelis:rgba(143,179,217,.07); --asis:rgba(143,179,217,.16); --zymes-halo:rgba(242,100,58,.22);
+  --accent:#EFE8D8; --accent2:#8FB3D9;
+  --bg:#0E151D; --fonas:#0E151D; --svytis-1:transparent; --svytis-2:transparent;
+  --panel:#151C24; --card:#151C24; --card-hi:#1C242E; --card-auk:#242D38; --line:#2A313A; --line-stipri:#717882;
   --blyksnis:transparent;
-  --text:#17202B; --muted:#56606E; --ok:#1D3B5E; --err:#B8322A; --cmd:#17202B;
-  --accent-soft:rgba(29,59,94,.09); --blyski:rgba(23,32,43,.04); --pasirinkta:#FFFFFF;
-  --lango-fonas:#FFFFFF; --burbulo-fonas:#FFFFFF;
+  --text:#EFE8D8; --muted:#A5ACB7; --ok:#6FCF97; --err:#FF897D; --cmd:#0A0F15;
+  --accent-soft:rgba(239,232,216,.08); --blyski:rgba(239,232,216,.04); --pasirinkta:#EFE8D8; --pasirinkta-t:#0E151D;
+  --lango-fonas:#1C242E; --burbulo-fonas:#1C242E;
   --stiklas-blur:none;
-  --cta:linear-gradient(#1D3B5E,#1D3B5E); --cta-tekstas:#FFFFFF; --cta-seselis:none; --cta-blyksnis:none;
-  --seselis-mazas:none;
-  --gerai-fonas:#E6EDF5; --blogai-fonas:#F7E6E4;
-  --font:"IBM Plex Sans","Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;
-  --kond:"Barlow Condensed","Bahnschrift SemiCondensed","Bahnschrift","Segoe UI Semibold",sans-serif;
-  --mono:"IBM Plex Mono","Cascadia Mono",Consolas,monospace;
-  --r:6px; --spind:8px;
+  --cta:linear-gradient(#EFE8D8,#EFE8D8); --cta-tekstas:#0E151D; --cta-seselis:none; --cta-blyksnis:none;
+  --seselis-mazas:none; --seselis-korteles:0 24px 60px -30px rgba(0,0,0,.65);
+  --gerai-fonas:rgba(111,207,151,.12); --blogai-fonas:rgba(255,137,125,.12); --ispejimo-fonas:rgba(242,201,76,.1);
+  --font:"Lato","Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;
+  --kond:"Gelasio",Georgia,"Times New Roman",serif;
+  --mono:"Spline Sans Mono","Cascadia Mono",Consolas,monospace;
+  --r:12px; --spind:16px;
 }
-:root[data-theme="dark"]{
-  --accent:#9DB8D9; --accent2:#9DB8D9;
-  --bg:#141A21; --fonas:#141A21; --svytis-1:transparent; --svytis-2:transparent;
-  --panel:#1B232C; --card:#1F2832; --card-hi:#26303B; --line:#33404D; --line-stipri:#44525F;
-  --blyksnis:transparent;
-  --text:#E6EDF5; --muted:#9AA6B2; --ok:#9DB8D9; --err:#E0786F; --cmd:#0E1318;
-  --accent-soft:rgba(157,184,217,.12); --blyski:rgba(255,255,255,.05); --pasirinkta:#26303B;
-  --lango-fonas:#1F2832; --burbulo-fonas:#1F2832;
-  --cta:linear-gradient(#C9D6E4,#C9D6E4); --cta-tekstas:#17202B;
-  --gerai-fonas:#1E2C3B; --blogai-fonas:#3A2220;
+:root[data-theme="light"]{
+  --monge-rasalas:#1E1C12;
+  --plienas:#23496A; --ispejimas:#8A6A00;
+  --tinklelis:rgba(35,73,106,.07); --asis:rgba(35,73,106,.18); --zymes-halo:rgba(242,100,58,.2);
+  --accent:#0E151D; --accent2:#23496A;
+  --bg:#F7F0E0; --fonas:#F7F0E0;
+  --panel:#EFE8D8; --card:#EFE8D8; --card-hi:#E9E2D2; --card-auk:#DCD5C5; --line:#CCC6B7; --line-stipri:#7B776A;
+  --text:#1E1C12; --muted:#4A473B; --ok:#2F7A52; --err:#B8322A; --cmd:#1E1C12;
+  --accent-soft:rgba(14,21,29,.07); --blyski:rgba(14,21,29,.035); --pasirinkta:#0E151D; --pasirinkta-t:#EFE8D8;
+  --lango-fonas:#EFE8D8; --burbulo-fonas:#EFE8D8;
+  --cta:linear-gradient(#0E151D,#0E151D); --cta-tekstas:#EFE8D8;
+  --seselis-korteles:0 20px 50px -34px rgba(30,28,18,.45);
+  --gerai-fonas:rgba(47,122,82,.1); --blogai-fonas:rgba(184,50,42,.09); --ispejimo-fonas:rgba(138,106,0,.09);
 }
 
 /* == ŽETONŲ PABAIGA == */
@@ -1606,3 +1612,167 @@ h1,h2,h3,.ant1{font-family:var(--kond)}
 .kor-ekr figcaption .btn{min-height:40px}
 @media (max-width:560px){.kor-pradzios{grid-template-columns:1fr}.kor-prisegti span,.kor-ekr-btn span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}}
 #apacia .busena.ispejimas .taskas{background:var(--muted)!important;box-shadow:none!important}
+
+/* ===================== MONGE 2.2: „Naktinė braižykla“ - sąsaja pagal Google Stitch dizainą =====================
+   Idėja iš Katchy (rami, kinematografiška tamsi sąsaja, kursyvinė serifinė antraštė, kapsulės formos mygtukai,
+   AI rodo vermiliono trikampiu), bet spalvos ir vaizdas savi: naktinė braižykla su tinkleliu ir projekcijų ašimi.
+   Spalvos - tik per žetonus (žr. „MONGE 2.2“ žetonų bloke). */
+html,body{background-color:var(--bg)!important}
+body{background-image:linear-gradient(var(--tinklelis) 1px,transparent 1px),linear-gradient(90deg,var(--tinklelis) 1px,transparent 1px)!important;
+  background-size:32px 32px!important;background-position:-1px -1px!important;font:15px/1.55 var(--font);color:var(--text);-webkit-font-smoothing:antialiased}
+body::before{content:""!important;position:fixed!important;left:0!important;right:0!important;top:62%!important;bottom:auto!important;width:auto!important;height:1px!important;
+  background:repeating-linear-gradient(90deg,var(--asis) 0 10px,transparent 10px 16px)!important;pointer-events:none;z-index:0;border-radius:0!important}
+body::after{content:none!important}
+#galva,#apacia,main{position:relative;z-index:1}
+:focus-visible{outline:2px solid var(--plienas)!important;outline-offset:2px}
+::selection{background:var(--zymes-halo);color:var(--text)}
+h1,h2,h3,.ant1{letter-spacing:0}
+
+/* viršutinė juosta: žodinis ženklas kursyvu, meniu kapsulės */
+#galva{margin:0!important;padding:0 20px!important;min-height:60px;background:transparent!important;border:0!important;border-bottom:1px solid var(--line)!important;
+  box-shadow:none!important;border-radius:0!important;gap:12px}
+#galva .logo{padding:0 4px!important;gap:10px}
+#galva .logo .bh-zenklas{display:none}
+#galva .logo b{font:italic 400 26px/1 var(--kond)!important;letter-spacing:0!important;color:var(--text)}
+#galva .v-zyme{background:transparent!important;border:1px solid var(--line)!important;color:var(--plienas)!important;font:500 11px var(--mono)!important;padding:2px 8px!important}
+#galva .nav{margin-left:auto!important;background:transparent!important;padding:0!important;gap:4px!important}
+#galva .nav button{min-height:38px!important;padding:0 16px!important;color:var(--muted)!important;font:700 13px var(--font)!important;border:1px solid transparent!important}
+#galva .nav button:hover{color:var(--text)!important;background:var(--blyski)!important}
+#galva .nav button.akt{background:var(--card-hi)!important;color:var(--text)!important;border-color:var(--line)!important;box-shadow:none!important}
+
+/* apatinė juosta: plona, mono */
+#apacia{margin:0!important;padding:0 20px!important;min-height:40px;background:transparent!important;border:0!important;border-top:1px solid var(--line)!important;
+  box-shadow:none!important;border-radius:0!important;font:500 12px var(--mono)!important;color:var(--muted)!important}
+#apacia .busena,#apacia .ap-kita{color:var(--muted)!important;font:inherit!important}
+#apacia .busena.gerai .taskas{background:var(--ok)!important}
+#apacia .busena button{color:var(--plienas)!important;font:700 12px var(--font)!important}
+#apacia .nustat button{border:1px solid var(--line)!important;background:transparent!important;color:var(--muted)!important;font:700 12px var(--font)!important;padding:4px 12px!important;border-radius:999px!important}
+#apacia .nustat button:hover,#apacia .nustat button.ij{border-color:var(--line-stipri)!important;color:var(--text)!important}
+
+/* bendri mygtukai: kapsulės; pagrindinis - braižymo popierius */
+.btn{border-radius:999px!important;border:1px solid var(--line)!important;background:var(--card-hi)!important;color:var(--text)!important;font:700 14px var(--font)!important;
+  box-shadow:none!important;padding:9px 18px}
+.btn:hover{border-color:var(--line-stipri)!important}
+.btn.pagr,.kor-tikr{background:var(--cta)!important;border-color:transparent!important;color:var(--cta-tekstas)!important}
+.btn.pagr:hover,.kor-tikr:hover{filter:brightness(1.06)}
+.btn:disabled{opacity:.5}
+.pasir,.skirt.kor-rez{background:var(--card)!important;border:1px solid var(--line)!important;border-radius:999px!important;padding:4px!important;gap:2px!important}
+.pasir button,.kor-rez button{border-radius:999px!important;min-height:34px;padding:0 14px!important;color:var(--muted)!important;font:700 13px var(--font)!important;text-transform:none!important;letter-spacing:0!important;background:transparent!important}
+.pasir button[aria-pressed="true"],.kor-rez button.akt{background:var(--pasirinkta)!important;color:var(--pasirinkta-t)!important}
+
+/* antraštės: Gelasio kursyvas */
+.ant1,#vidus h1{font:italic 400 44px/1.18 var(--kond)!important;letter-spacing:-.01em!important;text-transform:none!important;color:var(--text);margin:0}
+.po1{color:var(--muted)!important;font-size:15px!important;margin:8px 0 22px!important;max-width:720px}
+
+/* ---- korepetitorius ---- */
+.vidus:has(> .kor){max-width:1240px;padding:28px 32px 20px}
+.kor-antr{display:flex;align-items:baseline;gap:16px;flex-wrap:wrap}
+.kor-klav{font:500 12px var(--mono);color:var(--plienas);border:1px solid var(--line);border-radius:999px!important;padding:3px 10px;background:var(--blyski);white-space:nowrap}
+.kor-galvos-mygt .btn{min-height:40px;padding:0 16px;background:transparent!important}
+.kor-valdikliai{gap:12px 16px!important;margin:0 0 18px!important}
+.kor-prog button{min-height:36px!important;padding:0 16px!important;border:1px solid var(--line)!important;background:transparent!important;color:var(--muted)!important;font:700 13px var(--font)!important;border-radius:999px!important}
+.kor-prog button:hover{color:var(--text)!important;border-color:var(--line-stipri)!important}
+.kor-prog button[aria-pressed="true"]{background:var(--pasirinkta)!important;border-color:transparent!important;color:var(--pasirinkta-t)!important}
+.kor-veikia{background:var(--ok)!important}
+.kor-prog button[aria-pressed="true"] .kor-veikia{background:var(--pasirinkta-t)!important}
+.kor-tinklas{grid-template-columns:minmax(0,1fr) 340px!important;gap:20px!important}
+.kor-pokalbis,.kor-sonas{background:var(--card)!important;border:1px solid var(--line)!important;border-radius:24px!important;box-shadow:var(--seselis-korteles)!important}
+.kor-zinutes{padding:22px 22px 10px!important;gap:16px!important}
+.kor-burb{border-radius:16px!important;font:15px/1.6 var(--font)!important;padding:12px 16px!important}
+.kor-man .kor-burb{background:var(--card-auk)!important;border:1px solid var(--line)!important;border-bottom-right-radius:4px!important;color:var(--text)}
+.kor-ai .kor-burb{max-width:100%!important;width:100%;background:var(--card-hi)!important;border:1px solid var(--line)!important;padding:14px 18px 16px!important;border-bottom-left-radius:16px!important}
+.kor-ai-galva{display:flex;align-items:center;gap:8px;margin:0 0 10px;font:700 13px var(--font);color:var(--text)}
+.kor-ai-galva i{width:0;height:0;border-left:8px solid var(--vermilionas);border-top:5px solid transparent;border-bottom:5px solid transparent}
+.kor-ai-galva span{margin-left:auto;font:500 11px var(--mono);color:var(--plienas);letter-spacing:.02em}
+.kor-burb code{font:500 13px var(--mono)!important;color:var(--plienas)!important;background:var(--blyski)!important;border:1px solid var(--line);border-radius:6px!important;padding:1px 6px!important}
+.kor-burb strong,.kor-burb b{color:var(--text);font-weight:700}
+.kor-ai .kor-burb ol{list-style:none;counter-reset:zingsnis;padding-left:0!important;margin:6px 0 10px!important}
+.kor-ai .kor-burb ol>li{counter-increment:zingsnis;position:relative;padding-left:34px;margin:8px 0!important}
+.kor-ai .kor-burb ol>li::before{content:counter(zingsnis);position:absolute;left:0;top:1px;width:22px;height:22px;border-radius:50%!important;
+  background:var(--vermilionas);color:var(--naktis);font:700 12px/22px var(--mono);text-align:center}
+.kor-galvoja i{background:var(--vermilionas)!important}
+.kor-klaida{background:var(--blogai-fonas)!important;border-color:var(--err)!important}
+/* lango nuotrauka su AI žymėmis */
+.kor-ekr-v{border-radius:12px!important;border:1px solid var(--line)!important}
+.kor-ekr-z{background:var(--vermilionas)!important;color:var(--naktis)!important;box-shadow:0 0 0 3px var(--zymes-halo),0 0 0 5px var(--vermilionas)!important;font:700 12px/1 var(--mono)!important}
+.kor-ekr-sar li::marker{color:var(--vermilionas)!important}
+.kor-ekr-maz{border-radius:10px!important}
+.kor-greiti{gap:8px!important;margin-top:4px}
+.kor-greiti .btn{min-height:38px!important;padding:0 16px!important;font-size:13px!important}
+.kor-greiti .btn:not(.pagr){background:var(--card)!important}
+/* įvestis - plaukiojanti kapsulė */
+.kor-ivestis{border-top:0!important;padding:8px 16px 14px!important}
+.kor-eil{align-items:center!important;gap:6px!important;padding:6px 6px 6px 18px;border:1px solid var(--line);border-radius:999px!important;background:var(--card-hi)}
+.kor-eil:focus-within{border-color:var(--line-stipri)}
+.kor-eil textarea{border:0!important;background:transparent!important;box-shadow:none!important;padding:10px 4px!important;min-height:42px!important;border-radius:0!important;font:15px/1.4 var(--font)!important}
+.kor-eil textarea::placeholder{color:var(--muted)}
+.kor-eil .btn{min-height:40px!important;padding:0 14px!important;font-size:13px!important}
+.kor-eil .kor-ekr-btn,.kor-eil .kor-prisegti{background:transparent!important;border-color:var(--plienas)!important;color:var(--plienas)!important}
+.kor-eil .btn.pagr{padding:0 20px!important}
+.kor-pastaba{text-align:center;font:500 11px var(--mono)!important;color:var(--muted)!important;margin-top:10px!important}
+.kor-priedas{border-color:var(--line-stipri)!important;border-radius:999px!important}
+.kor-ekr-kl .btn{background:transparent!important}
+/* tuščias pokalbis */
+.kor-tuscia h2{font:italic 400 30px/1.2 var(--kond)!important;margin:0 0 10px!important}
+.kor-tema{border-color:var(--line)!important;background:transparent!important;font:700 14px var(--font)!important}
+.kor-tema::before{background:var(--card-auk)!important;color:var(--plienas)!important;font:500 12px var(--mono)!important}
+.kor-tema:hover,.kor-pr:hover{border-color:var(--line-stipri)!important;background:var(--blyski)!important}
+.kor-pr{background:var(--card-hi)!important;border-color:var(--line)!important;border-radius:16px!important;padding:16px 18px!important}
+.kor-pr b{font:700 15px var(--font)!important}
+/* šoninė kortelė „Tavo modelis“ */
+.kor-sonas{padding:20px 20px 22px!important}
+.kor-s-ant{font:700 18px var(--font)!important;margin:0 0 4px!important}
+.kor-busena{font:500 13px var(--mono)!important;color:var(--muted)!important}
+.kor-busena.yra{color:var(--plienas)!important}
+.kor-s-info{display:grid!important;grid-template-columns:1fr;gap:0!important;margin:12px 0 14px!important;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:8px 0}
+.kor-s-info span{padding:4px 0;font-size:13.5px;color:var(--text)}
+.kor-tikr{min-height:46px!important;border-radius:999px!important;font:700 14px var(--font)!important;box-shadow:none!important}
+.kor-akis{border-top:1px solid var(--line)!important}
+.kor-l-klaida .kor-zyme{background:var(--vermilionas)!important;border-radius:50%!important}
+.kor-l-ispejimas .kor-zyme{background:var(--ispejimas)!important}
+.kor-l-patarimas .kor-zyme{background:var(--plienas)!important}
+.kor-l-gerai .kor-zyme{border-color:var(--ok)!important}
+/* AI rakto vedlys (pirmas paleidimas) */
+.kor-vedlys{padding:34px 30px!important;text-align:center}
+.kor-vedlys h2{font:italic 400 40px/1.15 var(--kond)!important;margin:0 0 10px!important}
+.kor-vedlys>p{max-width:560px;margin:0 auto 24px!important}
+.kor-zingsniai{list-style:none;padding:0!important;margin:0 0 20px!important;display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px!important;counter-reset:vz;text-align:left}
+.kor-zingsniai>li{counter-increment:vz;background:var(--card-hi);border:1px solid var(--line);border-radius:16px!important;padding:16px 16px 18px;display:flex;flex-direction:column;gap:8px}
+.kor-zingsniai>li::before{content:counter(vz) " žingsnis";font:500 11px var(--mono);color:var(--plienas)}
+:root[lang="en"] .kor-zingsniai>li::before,html[lang="en"] .kor-zingsniai>li::before{content:"Step " counter(vz)}
+.kor-zingsniai>li>b{margin:0!important;font:700 15px var(--font)!important}
+.kor-zingsniai .pasir{flex-wrap:wrap;border-radius:16px!important}
+.kor-rakto-eil{flex-direction:column}
+.kor-rakto-eil input{min-width:0!important;border-radius:999px!important;background:var(--bg)!important;border-color:var(--line)!important;font:500 13px var(--mono)!important}
+.kor-rakto-eil input:focus{border-color:var(--line-stipri)!important;box-shadow:none!important}
+.kor-vedlys .kor-tylu{max-width:620px;margin:0 auto}
+@media (max-width:900px){.kor-zingsniai{grid-template-columns:1fr}.ant1,#vidus h1{font-size:34px!important}.kor-tinklas{grid-template-columns:minmax(0,1fr)!important}}
+/* nustatymai */
+.nust-gr{background:var(--card)!important;border:1px solid var(--line)!important;border-radius:20px!important;box-shadow:none!important;padding:18px 22px!important}
+.nust-gr h3{font:700 15px var(--font)!important;letter-spacing:0!important;text-transform:none!important;color:var(--text)!important;margin:0 0 4px!important}
+.nust-eil{border-top:1px solid var(--line)!important}
+.nust-eil b{font:700 14.5px var(--font)}
+code.kelias{font:500 12.5px var(--mono);color:var(--plienas)}
+/* mini kortelė virš programos */
+#mini{background:var(--bg)!important;font-family:var(--font)}
+.mi-v .mi-logo{display:none}
+.mi-v::before{content:"";width:8px;height:8px;border-radius:50%!important;background:var(--vermilionas);flex:none}
+.mi-v .t b{font:italic 400 17px var(--kond)!important;text-transform:none!important}
+.mi-v button{border-radius:999px!important;background:var(--card-hi)!important;border-color:var(--line)!important}
+.mi-tikslas,.mi-ats{border-radius:14px!important;background:var(--card)!important;border-color:var(--line)!important}
+.mi-pastaba{font:500 11px var(--mono)!important}
+/* užsklanda */
+#uzsklanda h1{font:italic 400 72px/1 var(--kond)!important;color:var(--text)!important}
+#uzsklanda h1 .bh-zenklas{display:none}
+#uzsklanda p{color:var(--muted)!important}
+#uzsklanda small{color:var(--plienas)!important;font:500 12px var(--mono)!important}
+@media (prefers-reduced-motion:reduce){.kor-galvoja i{animation:none}}
+/* 2.2 taisymai po ekrano nuotraukų */
+.kor-eil textarea:focus,.kor-eil textarea:focus-visible{outline:none!important;box-shadow:none!important}
+.kor-eil:focus-within{border-color:var(--plienas)!important}
+.kor-tuscia h2,.kor-vedlys h2,.kor-s-ant{color:var(--text)!important}
+.kor-rakto-eil{flex-direction:row}
+.kor-vedlys .kor-rakto-eil{flex-direction:column}
+.kor-vedlys .kor-zingsniai .pasir{display:grid;grid-template-columns:1fr;border-radius:18px!important}
+.kor-vedlys .kor-zingsniai .pasir button{text-align:left;min-height:36px}
+@media (max-width:560px){#galva .logo b{display:inline!important;font-size:22px!important}}
