@@ -1,5 +1,5 @@
 """
-AI tiekėjai Monge korepetitoriui: Google Gemini, Groq ir Claude.
+AI tiekėjai Monge korepetitoriui: Monge AI (be rakto, per tarpininką), Google Gemini, Groq ir Claude.
 
 Tik standartinė biblioteka (urllib) - jokių naujų paketų, todėl .exe ir MSIX nesikeičia.
 Raktas ateina iš studento nustatymų (Dokumentai\\Monge\\ai.json) ir niekur neįrašomas.
@@ -11,6 +11,7 @@ Klaidos - AIKlaida(kodas, pranesimas): kodas iš KLAIDU_KODAI.
 """
 
 import json
+import os
 import re
 import socket
 import ssl
@@ -19,8 +20,21 @@ import urllib.request
 
 from vertimas import tr
 
+# Monge AI: įmontuotas nemokamas AI be rakto. Klausimas eina į Monge tarpininką (Cloudflare Worker, debesis/monge-ai),
+# kuris prideda slaptą Groq raktą. Programoje jokio rakto nėra. Adresą galima pakeisti aplinkos kintamuoju MONGE_AI_URL.
+MONGE_AI_URL = os.environ.get("MONGE_AI_URL") or "https://monge-ai.vilkavaitkaitis.workers.dev"
+KLIENTAS = "kompiuteris"
+
 # Modelių vardai keičiasi - tik čia. Pirmas - numatytas, kiti - atsarginiai (bandomi, jei modelio nėra).
 TIEKEJAI = {
+    "monge": {
+        "pavadinimas": "Monge AI",
+        "modeliai": ["qwen/qwen3.8-27b", "openai/gpt-oss-120b"],
+        "priedai": ("image/png", "image/jpeg", "image/webp"),
+        "rakto_url": "",
+        "nemokamas": True,
+        "be_rakto": True,
+    },
     "gemini": {
         "pavadinimas": "Google Gemini",
         "modeliai": ["gemini-3.6-flash", "gemini-3.5-flash", "gemini-3.5-flash-lite"],
@@ -44,7 +58,7 @@ TIEKEJAI = {
     },
 }
 MODELIAI = {k: v["modeliai"] for k, v in TIEKEJAI.items()}
-NUMATYTAS = "gemini"
+NUMATYTAS = "monge"
 KLAIDU_KODAI = ("raktas", "limitas", "tinklas", "modelis", "priedas", "tiekejas", "turinys", "kita")
 MAKS_ISVESTIS = 2048
 LAIKAS = 75                     # s - ilgiausiai laukiame atsakymo
@@ -64,6 +78,10 @@ class AIKlaida(Exception):
 
 def pavadinimas(tiekejas):
     return TIEKEJAI.get(tiekejas, {}).get("pavadinimas", tiekejas)
+
+
+def be_rakto(tiekejas):
+    return bool(TIEKEJAI.get(tiekejas, {}).get("be_rakto"))
 
 
 def palaiko_prieda(tiekejas, tipas):
@@ -87,11 +105,27 @@ def _siusti(url, antrastes, kunas, laikas):
         return e.code, tekstas
 
 
+def _monge_pranesimas(tekstas):
+    """Tarpininko klaidos pranešimas (lietuviškai), jei kalba lietuvių; kitu atveju - None."""
+    try:
+        pr = (json.loads(tekstas or "{}").get("error") or {}).get("message") or ""
+    except ValueError:
+        return None
+    return pr if pr and tr("lt", "en") == "lt" else None
+
+
 def _klaida_is(tiekejas, kodas, tekstas):
     """HTTP klaidos kodas + tiekėjo atsakymas -> AIKlaida su suprantamu pranešimu."""
     vardas = pavadinimas(tiekejas)
     mazas = (tekstas or "").lower()
     trumpas = (tekstas or "")[:300]
+    if tiekejas == "monge" and kodas in (401, 403, 429, 503):
+        pr = _monge_pranesimas(tekstas)
+        if kodas == 429:
+            return AIKlaida("limitas", pr or tr("Nemokamas Monge AI limitas šiuo metu išnaudotas. Pabandyk vėliau arba įvesk savo nemokamą raktą Nustatymuose.",
+                                                 "The free Monge AI limit is used up for now. Try later or enter your own free key in Settings."), trumpas)
+        return AIKlaida("tiekejas", pr or tr("Monge AI šiuo metu neveikia. Įvesk savo nemokamą raktą Nustatymuose.",
+                                             "Monge AI isn't working right now. Enter your own free key in Settings."), trumpas)
     if kodas in (401, 403) or (kodas == 400 and ("api key" in mazas or "api_key" in mazas)):
         return AIKlaida("raktas", tr(f"{vardas} raktas netinka. Patikrink, ar nukopijavai visą, arba susikurk naują.",
                                      f"The {vardas} key doesn't work. Check that you copied all of it, or create a new one."), trumpas)
@@ -144,7 +178,7 @@ def _gemini(raktas, modelis, sistema, zinutes, laikas):
     return "".join(p.get("text", "") for p in dalys if not p.get("thought"))
 
 
-def _groq(raktas, modelis, sistema, zinutes, laikas):
+def _groq_kunas(modelis, sistema, zinutes):
     zin = [{"role": "system", "content": sistema}]
     for z in zinutes:
         if z["role"] == "assistant":
@@ -154,12 +188,29 @@ def _groq(raktas, modelis, sistema, zinutes, laikas):
         for p in z.get("priedai") or []:
             turinys.append({"type": "image_url", "image_url": {"url": f"data:{p['tipas']};base64,{p['duomenys']}"}})
         zin.append({"role": "user", "content": turinys if len(turinys) > 1 else turinys[0]["text"]})
-    kunas = {"model": modelis, "messages": zin, "temperature": 0.4, "max_tokens": MAKS_ISVESTIS}
-    d = _uzklausa("groq", "https://api.groq.com/openai/v1/chat/completions",
-                  {"Authorization": f"Bearer {raktas}"}, kunas, laikas)
+    return {"model": modelis, "messages": zin, "temperature": 0.4, "max_tokens": MAKS_ISVESTIS}
+
+
+def _groq_tekstas(d):
     pasirinkimai = d.get("choices") or []
     tekstas = ((pasirinkimai[0].get("message") or {}).get("content") or "") if pasirinkimai else ""
     return _MASTIS.sub("", tekstas).strip()
+
+
+def _groq(raktas, modelis, sistema, zinutes, laikas):
+    d = _uzklausa("groq", "https://api.groq.com/openai/v1/chat/completions",
+                  {"Authorization": f"Bearer {raktas}"}, _groq_kunas(modelis, sistema, zinutes), laikas)
+    return _groq_tekstas(d)
+
+
+def _monge(raktas, modelis, sistema, zinutes, laikas):
+    """Monge AI tarpininkas: tas pats Groq formatas, bet be rakto - jį prideda tarpininkas."""
+    if "KURIAMA" in MONGE_AI_URL:
+        raise AIKlaida("tiekejas", tr("Monge AI dar neparuoštas. Kol kas įvesk savo nemokamą raktą Nustatymuose.",
+                                      "Monge AI isn't ready yet. For now, enter your own free key in Settings."))
+    d = _uzklausa("monge", MONGE_AI_URL.rstrip("/") + "/v1/chat", {"X-Monge-Klientas": KLIENTAS},
+                  _groq_kunas(modelis, sistema, zinutes), laikas)
+    return _groq_tekstas(d)
 
 
 def _claude(raktas, modelis, sistema, zinutes, laikas):
@@ -177,14 +228,14 @@ def _claude(raktas, modelis, sistema, zinutes, laikas):
     return "".join(b.get("text", "") for b in d.get("content") or [] if b.get("type") == "text")
 
 
-_KVIESTI = {"gemini": _gemini, "groq": _groq, "claude": _claude}
+_KVIESTI = {"monge": _monge, "gemini": _gemini, "groq": _groq, "claude": _claude}
 
 
 def klausti(tiekejas, raktas, sistema, zinutes, modelis=None, laikas=LAIKAS):
     """Siunčia pokalbį tiekėjui, grąžina atsakymo tekstą. Jei modelio nėra - bando atsarginius."""
     if tiekejas not in _KVIESTI:
         raise AIKlaida("kita", tr("Nežinomas AI tiekėjas.", "Unknown AI provider."))
-    if not (raktas or "").strip():
+    if not (raktas or "").strip() and not be_rakto(tiekejas):
         raise AIKlaida("raktas", tr("Neįvestas AI raktas. Įvesk jį Nustatymuose → AI.", "No AI key yet. Enter it in Settings → AI."))
     for z in zinutes:
         for p in z.get("priedai") or []:
@@ -196,7 +247,7 @@ def klausti(tiekejas, raktas, sistema, zinutes, modelis=None, laikas=LAIKAS):
     paskutine = None
     for m in eile:
         try:
-            tekstas = _KVIESTI[tiekejas](raktas.strip(), m, sistema, zinutes, laikas)
+            tekstas = _KVIESTI[tiekejas]((raktas or "").strip(), m, sistema, zinutes, laikas)
         except AIKlaida as e:
             if e.kodas == "modelis":
                 paskutine = e

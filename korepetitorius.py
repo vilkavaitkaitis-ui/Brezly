@@ -88,10 +88,11 @@ def viesi(n):
     return {"tiekejas": n["tiekejas"], "modelis": n["modelis"], "rezimas": n["rezimas"],
             "programa": n["programa"], "programa_pasirinkta": n["programa_pasirinkta"],
             "programos": programos.sarasas(),
-            "turi_rakta": bool(r), "rakto_pabaiga": r[-4:] if len(r) >= 8 else "",
+            "turi_rakta": bool(r) or AI.be_rakto(n["tiekejas"]), "be_rakto": AI.be_rakto(n["tiekejas"]),
+            "rakto_pabaiga": r[-4:] if len(r) >= 8 else "",
             "tiekejai": [{"id": k, "pavadinimas": v["pavadinimas"], "nemokamas": v["nemokamas"],
-                          "rakto_url": v["rakto_url"], "modeliai": v["modeliai"],
-                          "pdf": "application/pdf" in v["priedai"], "turi_rakta": bool(n["raktai"].get(k))}
+                          "rakto_url": v["rakto_url"], "modeliai": v["modeliai"], "be_rakto": AI.be_rakto(k),
+                          "pdf": "application/pdf" in v["priedai"], "turi_rakta": bool(n["raktai"].get(k)) or AI.be_rakto(k)}
                          for k, v in AI.TIEKEJAI.items()],
             "temos": [{"id": i, "pavadinimas": p} for i, p, _ in programos.PROGRAMOS[n["programa"]]["temos"]]}
 

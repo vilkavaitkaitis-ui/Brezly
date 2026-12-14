@@ -61,6 +61,9 @@ function klaidaIs(vardas, kodas, tekstas, t) {
   return new AIKlaida("kita", t("{} grąžino klaidą ({}).", vardas, kodas));
 }
 
+/* Monge AI (be rakto): adresas ateina iš duomenys.json (ai_tiekejai.MONGE_AI_URL) */
+const MONGE = { url: "" };
+
 /* Užklausų kūnai - kaip ai_tiekejai.py */
 function uzklausa(tiekejas, raktas, modelis, sistema, zinutes, maks) {
   if (tiekejas === "gemini") {
@@ -72,15 +75,16 @@ function uzklausa(tiekejas, raktas, modelis, sistema, zinutes, maks) {
       antrastes: { "x-goog-api-key": raktas },
       kunas: { systemInstruction: { parts: [{ text: sistema }] }, contents, generationConfig: { temperature: 0.4, maxOutputTokens: maks } } };
   }
-  if (tiekejas === "groq") {
+  if (tiekejas === "groq" || tiekejas === "monge") {
     const messages = [{ role: "system", content: sistema }];
     for (const z of zinutes) {
       if (z.role === "assistant") { messages.push({ role: "assistant", content: z.tekstas || "" }); continue; }
       const turinys = [{ type: "text", text: z.tekstas || "-" }, ...(z.priedai || []).map(p => ({ type: "image_url", image_url: { url: `data:${p.tipas};base64,${p.duomenys}` } }))];
       messages.push({ role: "user", content: turinys.length > 1 ? turinys : turinys[0].text });
     }
-    return { url: "https://api.groq.com/openai/v1/chat/completions", antrastes: { Authorization: `Bearer ${raktas}` },
-      kunas: { model: modelis, messages, temperature: 0.4, max_tokens: maks } };
+    const kunas = { model: modelis, messages, temperature: 0.4, max_tokens: maks };
+    if (tiekejas === "monge") return { url: MONGE.url.replace(/\/+$/, "") + "/v1/chat", antrastes: { "X-Monge-Klientas": "telefonas" }, kunas };
+    return { url: "https://api.groq.com/openai/v1/chat/completions", antrastes: { Authorization: `Bearer ${raktas}` }, kunas };
   }
   const messages = zinutes.map(z => ({ role: z.role, content: [
     ...(z.priedai || []).map(p => ({ type: p.tipas === "application/pdf" ? "document" : "image", source: { type: "base64", media_type: p.tipas, data: p.duomenys } })),
@@ -95,14 +99,14 @@ function atsakymoTekstas(tiekejas, d) {
     const k = (d.candidates || [])[0];
     return ((k && k.content && k.content.parts) || []).filter(p => !p.thought).map(p => p.text || "").join("");
   }
-  if (tiekejas === "groq") {
+  if (tiekejas === "groq" || tiekejas === "monge") {
     const p = (d.choices || [])[0];
     return String((p && p.message && p.message.content) || "").replace(/<think>[\s\S]*?<\/think>/g, "").trim();
   }
   return (d.content || []).filter(b => b.type === "text").map(b => b.text).join("");
 }
 
-if (typeof module !== "undefined") module.exports = { istrauktiZymes, md, esc, klaidaIs, uzklausa, atsakymoTekstas, AIKlaida };
+if (typeof module !== "undefined") module.exports = { istrauktiZymes, md, esc, klaidaIs, uzklausa, atsakymoTekstas, AIKlaida, MONGE };
 
 /* ================================================================ programėlė */
 if (typeof document !== "undefined") (() => {
@@ -157,6 +161,10 @@ if (typeof document !== "undefined") (() => {
     "{} nemato PDF. Įkelk nuotrauką arba pasirink Gemini.": "{} can't read PDFs. Upload a photo or choose Gemini.",
     "Nepavyko perskaityti nuotraukos.": "Couldn't read the photo.", "Atsakymas tuščias. Paklausk dar kartą.": "Empty answer. Ask again.",
     "{} raktas netinka. Patikrink jį Nustatymuose.": "The {} key doesn't work. Check it in Settings.",
+    "nemokamai, be rakto": "free, no key", "nemokamai su savo raktu, skaito PDF": "free with your own key, reads PDF",
+    "nemokamai su savo raktu": "free with your own key",
+    "Raktas nereikalingas. Klausimai ir nuotraukos per Monge tarpininką siunčiami Groq, kuris jų nenaudoja modeliams mokyti.": "No key needed. Questions and photos go through the Monge relay to Groq, which doesn't use them to train models.",
+    "Šiam AI reikia tavo paties rakto. Arba pasirink Monge AI – jis veikia be rakto.": "This AI needs your own key. Or choose Monge AI – it works without a key.",
     "Nemokamas {} limitas kol kas išnaudotas. Pabandyk po minutės.": "The free {} limit is used up for now. Try again in a minute.",
     "{} nebeturi šio modelio.": "{} no longer has this model.", "Failas per didelis. Nufotografuok iš naujo arba įkelk mažesnį PDF.": "The file is too large. Take the photo again or upload a smaller PDF.",
     "{} šiuo metu neatsako. Pabandyk po kelių minučių.": "{} isn't responding right now. Try again in a few minutes.", "{} grąžino klaidą ({}).": "{} returned an error ({}).",
@@ -170,7 +178,7 @@ if (typeof document !== "undefined") (() => {
   function skaitytiNust() {
     let n = {}; try { n = JSON.parse(localStorage.getItem(LS) || "{}") || {}; } catch (e) { n = {}; }
     const kalba = n.kalba || ((navigator.language || "lt").toLowerCase().startsWith("lt") ? "lt" : "en");
-    return { tiekejas: n.tiekejas in (M.d.tiekejai || {}) ? n.tiekejas : "gemini", raktai: n.raktai || {}, programa: n.programa || "autocad",
+    return { tiekejas: n.tiekejas in (M.d.tiekejai || {}) ? n.tiekejas : ("monge" in (M.d.tiekejai || {}) ? "monge" : "gemini"), raktai: n.raktai || {}, programa: n.programa || "autocad",
       rezimas: REZIMAI.some(r => r[0] === n.rezimas) ? n.rezimas : "mokytis", kalba: kalba === "en" ? "en" : "lt", programaPasirinkta: !!n.programa };
   }
   function saugoti() { try { localStorage.setItem(LS, JSON.stringify(M.nust)); } catch (e) {} }
@@ -180,6 +188,7 @@ if (typeof document !== "undefined") (() => {
   const raktas = () => (M.nust.raktai[M.nust.tiekejas] || "").trim();
   const prog = () => M.d.programos.find(p => p.id === M.nust.programa) || M.d.programos[0];
   const tiek = () => M.d.tiekejai[M.nust.tiekejas];
+  const turiRakta = () => !!raktas() || !!(tiek() || {}).be_rakto;
 
   function pranesti(tekstas) {
     const p = $("#pranesimas"); p.textContent = tekstas; p.hidden = false;
@@ -200,6 +209,11 @@ if (typeof document !== "undefined") (() => {
         throw new AIKlaida("tinklas", navigator.onLine === false ? t("Neprisijungta prie interneto. Atmintinė veikia ir be jo.") : t("Nepavyko pasiekti {}. Patikrink internetą.", T.pavadinimas));
       } finally { clearTimeout(laikas); }
       const tekstas = await r.text();
+      if (!r.ok && tiekejas === "monge" && [403, 429, 503].includes(r.status)) {
+        let pr = ""; try { pr = (JSON.parse(tekstas).error || {}).message || ""; } catch (e) {}
+        throw new AIKlaida(r.status === 429 ? "limitas" : "tiekejas", M.nust.kalba === "lt" && pr ? pr
+          : r.status === 429 ? t("Nemokamas {} limitas kol kas išnaudotas. Pabandyk po minutės.", T.pavadinimas) : t("{} šiuo metu neatsako. Pabandyk po kelių minučių.", T.pavadinimas));
+      }
       if (!r.ok) {
         const k = klaidaIs(T.pavadinimas, r.status, tekstas, t);
         if (k.kodas === "modelis") { paskutine = k; continue; }
@@ -258,7 +272,7 @@ if (typeof document !== "undefined") (() => {
     tekstas = String(tekstas ?? iv.value).trim();
     const foto = M.foto, failas = M.failas;
     if (!tekstas && !foto && !failas) return;
-    if (!raktas()) { pranesti(t("Pirma prijunk nemokamą AI.")); rodytiRakta(); return; }
+    if (!turiRakta()) { pranesti(t("Pirma prijunk nemokamą AI.")); rodytiRakta(); return; }
     if (!tekstas && foto) tekstas = t("Pažiūrėk į šią nuotrauką: kas čia vyksta ir ką daryti toliau?");
     if (!tekstas && failas) tekstas = t("Čia mano užduotis. Išskaidyk ją į žingsnius: kokio formato lapas, kokie vaizdai ir masteliai, nuo ko pradėti.");
     if (failas) M.uzduotis = failas;
@@ -292,7 +306,7 @@ if (typeof document !== "undefined") (() => {
     M.zinutes = M.zinutes.slice(0, -2); M.foto = p.foto; M.failas = p.failas; siusti(p.tekstas);
   }
   function patikrink() {
-    if (!raktas()) { pranesti(t("Pirma prijunk nemokamą AI.")); rodytiRakta(); return; }
+    if (!turiRakta()) { pranesti(t("Pirma prijunk nemokamą AI.")); rodytiRakta(); return; }
     M.laukiaPatikrinimo = true; $("#kameraIvestis").click();
   }
 
@@ -371,14 +385,15 @@ if (typeof document !== "undefined") (() => {
 
   function piestiNustatymus() {
     const T = tiek(), r = raktas();
-    const tiekejai = Object.entries(M.d.tiekejai).map(([id, x]) => `<label><input type="radio" name="tiekejas" value="${id}" ${id === M.nust.tiekejas ? "checked" : ""}><span>${esc(x.pavadinimas)}<small>${esc(t(id === "gemini" ? "nemokamai, rekomenduojama" : x.nemokamas ? "nemokamai" : "mokamas"))}</small></span></label>`).join("");
+    const tiekejai = Object.entries(M.d.tiekejai).map(([id, x]) => `<label><input type="radio" name="tiekejas" value="${id}" ${id === M.nust.tiekejas ? "checked" : ""}><span>${esc(x.pavadinimas)}<small>${esc(t(x.be_rakto ? "nemokamai, be rakto" : id === "gemini" ? "nemokamai su savo raktu, skaito PDF" : x.nemokamas ? "nemokamai su savo raktu" : "mokamas"))}</small></span></label>`).join("");
     $("#v-nustatymai").innerHTML = `<h1 class="puslapio-ant" id="nust-ant">${esc(t("Nustatymai"))}</h1>
       ${M.idiegimas ? `<div class="idiegti"><span>${esc(t("Įsidiek Monge į telefoną – atsidarys kaip programėlė ir veiks be naršyklės juostos."))}</span><button type="button" class="mygt" data-veiksmas="idiegti">${esc(t("Įdiegti"))}</button></div>` : ""}
       <section class="grupe" aria-labelledby="g-ai"><h2 id="g-ai">${esc(t("AI"))}</h2>
         <div class="pasirinkimai" role="radiogroup" aria-labelledby="g-ai">${tiekejai}</div>
-        <p>${esc(r ? t("Raktas įvestas ({})", "…" + r.slice(-4)) : t("Rakto nėra"))}</p>
+        ${T.be_rakto ? `<p>${esc(t("Raktas nereikalingas. Klausimai ir nuotraukos per Monge tarpininką siunčiami Groq, kuris jų nenaudoja modeliams mokyti."))}</p>`
+        : `<p>${esc(r ? t("Raktas įvestas ({})", "…" + r.slice(-4)) : t("Rakto nėra"))}</p>
         <div class="eile"><button type="button" class="mygt ${r ? "" : "pagr"}" data-veiksmas="raktas">${esc(t(r ? "Pakeisti raktą" : "Įvesti raktą"))}</button>
-          ${r ? `<button type="button" class="mygt" data-veiksmas="trinti-rakta">${esc(t("Ištrinti raktą"))}</button>` : ""}</div></section>
+          ${r ? `<button type="button" class="mygt" data-veiksmas="trinti-rakta">${esc(t("Ištrinti raktą"))}</button>` : ""}</div>`}</section>
       <section class="grupe" aria-labelledby="g-kalba"><h2 id="g-kalba">${esc(t("Kalba"))}</h2>
         <div class="pasirinkimai" role="radiogroup" aria-labelledby="g-kalba">
           <label><input type="radio" name="kalba" value="lt" ${M.nust.kalba === "lt" ? "checked" : ""}><span>Lietuvių</span></label>
@@ -395,10 +410,10 @@ if (typeof document !== "undefined") (() => {
   /* ---------- rakto vedlys ---------- */
   function rodytiRakta() {
     const s = $("#v-raktas"), T = tiek();
-    const tiekejai = Object.entries(M.d.tiekejai).map(([id, x]) => `<label><input type="radio" name="r-tiekejas" value="${id}" ${id === M.nust.tiekejas ? "checked" : ""}><span>${esc(x.pavadinimas)}<small>${esc(t(id === "gemini" ? "nemokamai, rekomenduojama" : x.nemokamas ? "nemokamai" : "mokamas"))}</small></span></label>`).join("");
+    const tiekejai = Object.entries(M.d.tiekejai).map(([id, x]) => `<label><input type="radio" name="r-tiekejas" value="${id}" ${id === M.nust.tiekejas ? "checked" : ""}><span>${esc(x.pavadinimas)}<small>${esc(t(x.be_rakto ? "nemokamai, be rakto" : id === "gemini" ? "nemokamai su savo raktu, skaito PDF" : x.nemokamas ? "nemokamai su savo raktu" : "mokamas"))}</small></span></label>`).join("");
     s.innerHTML = `<svg class="epiuras" width="120" height="120" aria-hidden="true"><use href="#zenklas"/></svg>
       <h1 id="raktas-ant">${esc(t("Prijunk nemokamą AI"))}</h1>
-      <p>${esc(t("Monge veikia su tavo paties AI raktu – taip programėlė lieka nemokama."))}</p>
+      <p>${esc(t("Šiam AI reikia tavo paties rakto. Arba pasirink Monge AI – jis veikia be rakto."))}</p>
       <div class="pasirinkimai" role="radiogroup" aria-label="AI">${tiekejai}</div>
       <ol class="zingsniai">
         <li><span class="nr" aria-hidden="true">1</span><span class="tekstas"><span>${esc(t("Atidaryk {} raktų puslapį", T.pavadinimas))}</span><a class="mygt" href="${esc(T.rakto_url)}" target="_blank" rel="noopener">${esc(t("Atidaryti"))}</a></span></li>
@@ -460,7 +475,7 @@ if (typeof document !== "undefined") (() => {
         M.nust.programa = d.prog; M.nust.programaPasirinkta = true; saugoti(); piestiProgramas(); piestiZinutes(); pranesti(t("Mokomės: {}", prog().pavadinimas));
       } else if (d.rez) { M.nust.rezimas = d.rez; saugoti(); piestiProgramas(); piestiZinutes(); }
       else if (d.tema) {
-        if (!raktas()) { pranesti(t("Pirma prijunk nemokamą AI.")); rodytiRakta(); return; }
+        if (!turiRakta()) { pranesti(t("Pirma prijunk nemokamą AI.")); rodytiRakta(); return; }
         M.nust.rezimas = "mokytis"; saugoti(); piestiProgramas();
         const tm = prog().temos.find(x => x.id === d.tema);
         siusti(d.tema === "nulis" || !tm ? t("Noriu išmokti {} nuo nulio.", prog().pavadinimas) : t("Išmokyk mane: {}.", M.nust.kalba === "en" ? tm.en : tm.lt));
@@ -489,7 +504,7 @@ if (typeof document !== "undefined") (() => {
     iv.addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing && matchMedia("(pointer:fine)").matches) { e.preventDefault(); siusti(); } });
     document.addEventListener("change", e => {
       if (e.target.name === "tiekejas") { M.nust.tiekejas = e.target.value; saugoti(); piestiNustatymus(); }
-      if (e.target.name === "r-tiekejas") { M.nust.tiekejas = e.target.value; saugoti(); rodytiRakta(); }
+      if (e.target.name === "r-tiekejas") { M.nust.tiekejas = e.target.value; saugoti(); if ((tiek() || {}).be_rakto) { pranesti(t("Prijungta. Klausk ko nori.")); sleptiRakta(); } else rodytiRakta(); }
       if (e.target.name === "kalba") { M.nust.kalba = e.target.value; saugoti(); verstiStatika(); piestiProgramas(); piestiPriedus(); marsrutas(); }
     });
     $("#v-raktas").addEventListener("click", e => {
@@ -507,7 +522,8 @@ if (typeof document !== "undefined") (() => {
     M.nust = skaitytiNust();
     try { M.zinutes = JSON.parse(localStorage.getItem(LS_POK) || "[]") || []; } catch (e) { M.zinutes = []; }
     verstiStatika(); piestiProgramas(); piestiPriedus(); ivykiai(); marsrutas();
-    if (!raktas()) rodytiRakta();
+    MONGE.url = M.d.monge_ai || "";
+    if (!turiRakta()) rodytiRakta();
     if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost") && !window.Capacitor) navigator.serviceWorker.register("sw.js").catch(() => {});
   }
   paleisti();

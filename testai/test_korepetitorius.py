@@ -38,6 +38,51 @@ def gemini_ats(tekstas):
     return 200, {"candidates": [{"content": {"parts": [{"text": "galvoju...", "thought": True}, {"text": tekstas}]}}]}
 
 
+class MongeAI(unittest.TestCase):
+    """2.2: Monge AI - per tarpininką, be rakto programoje."""
+
+    def setUp(self):
+        self.senas = AI.MONGE_AI_URL
+        AI.MONGE_AI_URL = "https://monge-ai.pvz.workers.dev"
+
+    def tearDown(self):
+        AI.MONGE_AI_URL = self.senas
+        AI.SIUSTI = None
+
+    def test_siuncia_tarpininkui_be_rakto(self):
+        AI.SIUSTI = t = Tinklas((200, {"choices": [{"message": {"content": "<think>x</think>Labas"}}]}))
+        ats = AI.klausti("monge", "", "Sistema", [{"role": "user", "tekstas": "Kas čia?",
+                                                 "priedai": [{"tipas": "image/jpeg", "duomenys": "QUJD"}]}])
+        self.assertEqual(ats, "Labas")
+        u = t.uzklausos[0]
+        self.assertEqual(u["url"], "https://monge-ai.pvz.workers.dev/v1/chat")
+        self.assertNotIn("Authorization", u["antrastes"])
+        self.assertEqual(u["antrastes"]["X-Monge-Klientas"], "kompiuteris")
+        self.assertEqual(u["kunas"]["model"], AI.TIEKEJAI["monge"]["modeliai"][0])
+        self.assertEqual(u["kunas"]["messages"][1]["content"][1]["image_url"]["url"], "data:image/jpeg;base64,QUJD")
+
+    def test_limitas_ir_pdf(self):
+        AI.SIUSTI = Tinklas((429, {"error": {"message": "Per daug klausimų. Palauk minutę."}}))
+        with self.assertRaises(AI.AIKlaida) as k:
+            AI.klausti("monge", "", "S", [{"role": "user", "tekstas": "x"}])
+        self.assertEqual(k.exception.kodas, "limitas")
+        with self.assertRaises(AI.AIKlaida) as k:
+            AI.klausti("monge", "", "S", [{"role": "user", "tekstas": "x", "priedai": [{"tipas": "application/pdf", "duomenys": "QQ"}]}])
+        self.assertEqual(k.exception.kodas, "priedas")
+
+    def test_neparuostas_adresas(self):
+        AI.MONGE_AI_URL = "https://monge-ai.KURIAMA.workers.dev"
+        with self.assertRaises(AI.AIKlaida) as k:
+            AI.klausti("monge", "", "S", [{"role": "user", "tekstas": "x"}])
+        self.assertEqual(k.exception.kodas, "tiekejas")
+
+    def test_programoje_nera_rakto(self):
+        for f in ("ai_tiekejai.py", "korepetitorius.py", "korepetitorius.js", os.path.join("telefonas", "app.js"),
+                  os.path.join("debesis", "monge-ai", "worker.js")):
+            t = open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), f), encoding="utf-8").read()
+            self.assertNotRegex(t, r"gsk_[A-Za-z0-9]{20,}|AIza[0-9A-Za-z_-]{30,}|AQ\.Ab[0-9A-Za-z_-]{20,}", f)
+
+
 class Tiekejai(unittest.TestCase):
     def tearDown(self):
         AI.SIUSTI = None
@@ -128,11 +173,15 @@ class Nustatymai(unittest.TestCase):
         AI.SIUSTI = None
         K.isvalyti()
 
-    def test_numatyta_gemini_be_rakto(self):
+    def test_numatyta_monge_ai_be_rakto(self):
+        """2.2: numatytasis - Monge AI, veikia iškart be jokio rakto; Gemini be rakto - rodomas vedlys."""
         v = K.viesi(K.nustatymai(self.ap))
-        self.assertEqual(v["tiekejas"], "gemini")
-        self.assertFalse(v["turi_rakta"])
+        self.assertEqual(v["tiekejas"], "monge")
+        self.assertTrue(v["turi_rakta"])
+        self.assertTrue(v["be_rakto"])
         self.assertTrue(any(t["id"] == "groq" and t["nemokamas"] for t in v["tiekejai"]))
+        K.issaugoti(self.ap, tiekejas="gemini")
+        self.assertFalse(K.viesi(K.nustatymai(self.ap))["turi_rakta"])
 
     def test_raktas_nerodomas_ir_pamirstamas(self):
         K.issaugoti(self.ap, tiekejas="groq", raktas="gsk_labai_slaptas_1234")
@@ -146,10 +195,10 @@ class Nustatymai(unittest.TestCase):
     def test_sugadintas_failas(self):
         with open(os.path.join(self.ap, "ai.json"), "w", encoding="utf-8") as f:
             f.write("{blogas")
-        self.assertEqual(K.nustatymai(self.ap)["tiekejas"], "gemini")
+        self.assertEqual(K.nustatymai(self.ap)["tiekejas"], "monge")
 
     def test_klausimas_su_kontekstu_ir_istorija(self):
-        K.issaugoti(self.ap, raktas="r", rezimas="pagalba")
+        K.issaugoti(self.ap, tiekejas="gemini", raktas="r", rezimas="pagalba")
         AI.SIUSTI = t = Tinklas(gemini_ats("Pirmas"), gemini_ats("Antras"))
         kont = {"santrauka": {"failas": "PD4.dwg", "turi_kelia": True, "issaugotas": True,
                               "model": {"objektai": 1, "tipai": {"AcDb3dSolid": 1}, "kunai": 1}, "lapai": []}}
@@ -167,7 +216,7 @@ class Nustatymai(unittest.TestCase):
         self.assertEqual(u2[0]["parts"][-1]["text"], "Kodėl nėra vaizdų?")   # istorijoje - be ilgo konteksto
 
     def test_uzduotis_siunciama_ir_toliau(self):
-        K.issaugoti(self.ap, raktas="r")
+        K.issaugoti(self.ap, tiekejas="gemini", raktas="r")
         AI.SIUSTI = t = Tinklas(gemini_ats("Planas"), gemini_ats("Toliau"))
         K.klausti(self.ap, "", priedas={"tipas": "application/pdf", "duomenys": "data:application/pdf;base64,QUJD", "vardas": "PD5.pdf"})
         pirmas = t.uzklausos[0]["kunas"]["contents"][-1]["parts"]

@@ -50,3 +50,13 @@ test("klaidų kodai", () => {
   assert.strictEqual(A.klaidaIs("Gemini", 404, "", t).kodas, "modelis");
   assert.strictEqual(A.klaidaIs("Gemini", 503, "", t).kodas, "tiekejas");
 });
+
+test("Monge AI (be rakto): užklausa tarpininkui be Authorization, atsakymas kaip Groq", () => {
+  const A = require("../telefonas/app.js");
+  A.MONGE.url = "https://monge-ai.pvz.workers.dev/";
+  const u = A.uzklausa("monge", "", "qwen/qwen3.8-27b", "Sistema", [{ role: "user", tekstas: "Kas čia?", priedai: [{ tipas: "image/jpeg", duomenys: "QUJD" }] }], 2048);
+  assert.equal(u.url, "https://monge-ai.pvz.workers.dev/v1/chat");
+  assert.deepEqual(u.antrastes, { "X-Monge-Klientas": "telefonas" });
+  assert.equal(u.kunas.messages[1].content[1].image_url.url, "data:image/jpeg;base64,QUJD");
+  assert.equal(A.atsakymoTekstas("monge", { choices: [{ message: { content: "<think>x</think>Labas" } }] }), "Labas");
+});

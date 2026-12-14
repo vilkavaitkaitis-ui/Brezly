@@ -26,6 +26,11 @@ Brėžly – nemokama AutoCAD mokymosi programa. Ji sukurta taip, kad apie tave 
   savo sąlygas: nemokamo Gemini lygio užklausas Google gali naudoti savo produktams tobulinti, jas gali skaityti žmonės.
   Todėl nesiųsk asmens duomenų. Brėžly šių duomenų niekur kitur nesiunčia ir nesaugo. Be rakto niekas nesiunčiama;
   „Dėstytojo akis“ (brėžinio patikra) veikia be interneto.
+- **Monge AI** (nuo 2.2, numatytasis AI, nemokamas ir be rakto): klausimas, darbo santrauka ir lango nuotrauka
+  (jei ją pridėjai) siunčiami Monge tarpininkui (Cloudflare Workers), o šis juos persiunčia Groq su Monge raktu.
+  Tarpininkas nieko neįrašo ir nesaugo; IP adresas naudojamas tik užklausų ribai (kiek klausimų per minutę) ir
+  laikomas tik atmintyje. Groq pagal savo sąlygas klausimų nenaudoja modeliams mokyti. Raktas programoje nesaugomas.
+  Jei nenori naudoti tarpininko, Nustatymuose pasirink kitą tiekėją ir įvesk savo raktą.
 - **„Mato ekraną“** (nuo 2.1): tik kai pats paspaudi „Ekranas“, „Patikrink pagal ekraną“, „Padariau – patikrink“ (ne AutoCAD)
   arba Ctrl+Alt+K, Monge nufotografuoja **vieną programos langą** (ne visą ekraną). Nuotrauka siunčiama tik tavo pasirinktam
   AI tiekėjui kartu su tuo klausimu, laikoma tik programos atmintyje (paskutinės 6) ir į diską neįrašoma. Prieš spausdamas
@@ -73,7 +78,11 @@ AI provider key (Google Gemini, Groq or Anthropic Claude), kept on your computer
 it sends the chosen provider your question, a summary of the open drawing (sheets, layers, object counts, texts, dimensions,
 file name without its path) and the task file you attach. The provider handles them under its own terms – Google may use
 free-tier Gemini requests to improve its products and people may read them, so don't send personal data. „Tutor's eye“
-(the drawing check) works offline. „Sees your screen“ (2.1): only when you press „Screen“, „Check from the screen“,
+(the drawing check) works offline. Monge AI (2.2, the default, free and keyless): your question, the work summary and the window
+screenshot (if attached) go to the Monge relay (Cloudflare Workers), which forwards them to Groq with Monge's key. The relay stores
+nothing; your IP address is used only for the request limit and kept in memory only. Under its terms Groq doesn't use the requests
+to train models. No key is stored in the app; to avoid the relay, choose another provider in Settings and enter your own key.
+„Sees your screen“ (2.1): only when you press „Screen“, „Check from the screen“,
 „I did it – check it“ (not AutoCAD) or Ctrl+Alt+K, Monge captures **one program window** (not the whole screen); it is sent only to
 your chosen AI provider with that question, kept in memory only (last 6) and never written to disk. SOLIDWORKS and Inventor model
 summaries (sketch and feature names, material, mass, sheets, file name without its path) are sent like the AutoCAD drawing summary.

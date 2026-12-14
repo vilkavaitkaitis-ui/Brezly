@@ -365,15 +365,15 @@ piestiPrieda(){
 
   /* ---------- rakto vedlys ir nustatymai ---------- */
   vedlys(){
-    const T=(this.nust&&this.nust.tiekejai)||[], dab=(this.nust&&this.nust.tiekejas)||"gemini";
+    const T=(this.nust&&this.nust.tiekejai)||[], dab=(this.nust&&this.nust.tiekejas)||"monge";
     const t=T.find(x=>x.id===dab)||T[0]||{id:"gemini",pavadinimas:"Google Gemini",rakto_url:"https://aistudio.google.com/apikey",nemokamas:true};
     return `<div class="kor-vedlys">
       <h2>Prijunk nemokamą AI</h2>
-      <p>Monge nemokamas, todėl AI naudoja tavo paties raktą. Jis lieka tik tavo kompiuteryje.</p>
+      <p>Šiam tiekėjui reikia tavo paties rakto - jis lieka tik tavo kompiuteryje. Arba pasirink Monge AI: jis veikia be rakto.</p>
       <ol class="kor-zingsniai">
         <li><b>Pasirink tiekėją</b>
           <div class="pasir">${T.map(x=>`<button aria-pressed="${x.id===dab}" onclick="Kor.pasirinkti('${x.id}')">${esc(x.pavadinimas)}${x.nemokamas?"":" · mokamas"}</button>`).join("")}</div>
-          <small>${t.id==="gemini"?"Rekomenduojamas: nemokamas, skaito PDF užduotis, gerai moka lietuviškai.":t.id==="groq"?"Nemokamas ir greitas, bet PDF neskaito - tik nuotraukas.":"Mokamas: reikia Anthropic sąskaitos su kreditu."}</small></li>
+          <small>${t.id==="monge"?"Nemokamas ir be rakto - spausk jį ir gali klausti iškart.":t.id==="gemini"?"Nemokamas su savo raktu, skaito PDF užduotis, gerai moka lietuviškai.":t.id==="groq"?"Nemokamas ir greitas, bet PDF neskaito - tik nuotraukas.":"Mokamas: reikia Anthropic sąskaitos su kreditu."}</small></li>
         <li><b>Gauk raktą</b>
           <a class="btn" href="${esc(t.rakto_url)}" target="_blank" rel="noopener">Atidaryti ${esc(t.pavadinimas)}</a>
           <small>Prisijunk, spausk „Create API key“ ir nukopijuok raktą.</small></li>
@@ -407,10 +407,16 @@ piestiPrieda(){
   async nustatymuBlokas(){
     if(!this.nust){ try{ this.nust=await api("/api/kor_nustatymai",{}); }catch(e){ return ""; } }
     const n=this.nust, T=n.tiekejai||[], t=T.find(x=>x.id===n.tiekejas)||{};
+    const tiekejai=`<div class="nust-eil"><div><b>Tiekėjas</b><small>Monge AI veikia be rakto. Gemini ir Groq - nemokami su savo raktu, Claude - mokamas.</small></div>
+        <div class="pasir">${T.map(x=>`<button aria-pressed="${x.id===n.tiekejas}" onclick="Kor.pasirinkti('${x.id}')">${esc(x.pavadinimas)}</button>`).join("")}</div></div>`;
+    if(n.be_rakto) return `<div class="nust-gr" id="korNust"><h3>AI korepetitorius</h3>
+      <p>Monge AI - nemokamas ir be rakto. Klausimai ir lango nuotraukos per Monge tarpininką siunčiami Groq. Groq jų nenaudoja modeliams mokyti ir niekur jų neskelbia.</p>
+      ${tiekejai}
+      <div class="nust-eil"><div><b>Raktas</b><small>Nereikia. Jei Monge AI dienos limitas baigsis arba reikia PDF skaitymo - pasirink Gemini ir įvesk savo nemokamą raktą.</small></div></div>
+    </div>`;
     return `<div class="nust-gr" id="korNust"><h3>AI korepetitorius</h3>
       <p>Raktas saugomas tik šiame kompiuteryje (Dokumentai\\Monge\\ai.json) ir siunčiamas tik pasirinktam tiekėjui.</p>
-      <div class="nust-eil"><div><b>Tiekėjas</b><small>Gemini ir Groq - nemokami, Claude - mokamas.</small></div>
-        <div class="pasir">${T.map(x=>`<button aria-pressed="${x.id===n.tiekejas}" onclick="Kor.pasirinkti('${x.id}')">${esc(x.pavadinimas)}</button>`).join("")}</div></div>
+      ${tiekejai}
       <div class="nust-eil"><div><b>Raktas</b><small>${n.turi_rakta?`Įvestas (…${esc(n.rakto_pabaiga||"")}).`:`Neįvestas. <a href="${esc(t.rakto_url||"#")}" target="_blank" rel="noopener">Gauti raktą</a>`}</small></div>
         ${n.turi_rakta?`<button class="btn" onclick="Kor.pamirsti()">Pamiršti raktą</button>`:""}</div>
       <div class="nust-eil"><div class="kor-rakto-eil"><input id="korRaktasN" type="password" autocomplete="off" spellcheck="false" placeholder="${n.turi_rakta?"Naujas raktas":"Įklijuok raktą"}" aria-label="AI raktas">

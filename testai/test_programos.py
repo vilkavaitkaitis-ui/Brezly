@@ -129,7 +129,7 @@ class Korepetitorius(unittest.TestCase):
         self.assertIn("Brėžinys iš 3D modelio", a)
 
     def test_klausimas_su_ekranu_ir_zymes(self):
-        K.issaugoti(self.ap, raktas="r", programa="solidworks")
+        K.issaugoti(self.ap, tiekejas="gemini", raktas="r", programa="solidworks")
         AI.SIUSTI = t = Tinklas(gemini("Pažymėk eskizą [[rodyk y=371 x=52 | Sketch1]] ir spausk Extruded Boss/Base."))
         rez = K.klausti(self.ap, "", ekranas=ekranas())
         self.assertEqual(rez["zymes"], [{"nr": 1, "y": 371, "x": 52, "pavadinimas": "Sketch1"}])

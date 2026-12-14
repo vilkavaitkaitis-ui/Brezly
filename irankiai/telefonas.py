@@ -44,7 +44,9 @@ def duomenys():
                       for pid, p in PR.PROGRAMOS.items()],
         "sistemos": {pid: {r: K.sistema(r, "lt", pid, telefonas=True) for r in K.REZIMAI} for pid in PR.PROGRAMOS},
         "tiekejai": {k: {"pavadinimas": v["pavadinimas"], "modeliai": v["modeliai"], "rakto_url": v["rakto_url"],
-                         "priedai": list(v["priedai"]), "nemokamas": v["nemokamas"]} for k, v in AI.TIEKEJAI.items()},
+                         "priedai": list(v["priedai"]), "nemokamas": v["nemokamas"], "be_rakto": bool(v.get("be_rakto"))}
+                     for k, v in AI.TIEKEJAI.items()},
+        "monge_ai": AI.MONGE_AI_URL,
         "atmintine": zinynas.get("atmintine") or [],
     }
 
