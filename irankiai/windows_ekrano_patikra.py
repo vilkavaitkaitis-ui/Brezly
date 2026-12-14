@@ -47,8 +47,9 @@ def main():
         with programos._DPI():
             ek = ImageGrab.grab(bbox=(cx - R - 12, cy - R - 12, cx + R + 12, cy + R + 12), include_layered_windows=True,
                                 all_screens=True).convert("RGB")
-        raudoni = sum(1 for px in ek.getdata() if px[0] > 150 and px[1] < 90 and px[2] < 90)
-        print("Raudonų taškų prie žymės:", raudoni)
+        # 2.2: žiedas vermiliono spalvos #F2643A (242, 100, 58)
+        raudoni = sum(1 for px in getattr(ek, "get_flattened_data", ek.getdata)() if px[0] > 190 and 60 < px[1] < 140 and px[2] < 110 and px[0] - px[1] > 90)
+        print("Vermiliono taškų prie žymės:", raudoni)
         assert raudoni > 40, "Žiedas ekrane nesimato"
         time.sleep(4)
         with programos._ZIEDU_UZRAKTAS:
