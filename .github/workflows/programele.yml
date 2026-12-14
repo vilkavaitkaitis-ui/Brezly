@@ -54,4 +54,5 @@ jobs:
           github_token: ${{ secrets.GITHUB_TOKEN }}
           publish_branch: gh-pages
           publish_dir: isvestis/svetaine
+          keep_files: true         # neištrinti Monge telefono programėlės (gh-pages/monge)
           commit_message: "Svetainė ir programėlė iš ${{ github.sha }}"

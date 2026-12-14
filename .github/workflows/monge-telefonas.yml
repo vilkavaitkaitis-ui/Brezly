@@ -1,6 +1,8 @@
 # Monge telefonui: programėlė (iPhone ir Android naršyklei, PWA) ir Android APK.
 # Paleidžiama pati, kai monge šakoje pasikeičia telefono programėlė ar jos šaltiniai. Rankiniu būdu: Actions -> „Monge telefonui“ -> Run workflow.
 # Rezultatai (Actions -> šis paleidimas -> Artifacts): Monge_Android (Monge.apk) ir Monge_telefonas_web (programėlės failai).
+# Programėlė (PWA) skelbiama viešai: https://vilkavaitkaitis-ui.github.io/Brezly/monge/ (gh-pages šakos aplankas monge/,
+# kiti gh-pages failai - Brėžly svetainė - paliekami). iPhone: Safari -> Bendrinti -> Į pradžios ekraną.
 name: Monge telefonui
 
 on:
@@ -21,7 +23,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write          # paskelbti programėlę į gh-pages/monge
 
 concurrency:
   group: monge-telefonas
@@ -54,10 +56,20 @@ jobs:
       - name: Testai
         run: |
           python -m unittest discover -s testai -v
-          node --test testai/tikrinimas.test.js testai/telefonas.test.js
+          node --test testai/tikrinimas.test.js testai/telefonas.test.js testai/monge_ai.test.js
 
       - name: Programėlė (PWA)
         run: python irankiai/telefonas.py
+
+      - name: Paskelbti programėlę (iPhone ir Android naršyklei)
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_branch: gh-pages
+          publish_dir: isvestis/telefonas
+          destination_dir: monge
+          keep_files: true
+          commit_message: "Monge telefonui iš ${{ github.sha }}"
 
       - name: Android projektas (Capacitor)
         working-directory: telefonas/android
