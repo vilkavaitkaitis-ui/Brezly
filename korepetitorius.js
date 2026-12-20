@@ -8,7 +8,7 @@
 const KAMERA_IKONA=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.5"/></svg>`, SASAGA_IKONA=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M20 11.5l-8.2 8.2a5 5 0 0 1-7.1-7.1l8.5-8.5a3.3 3.3 0 0 1 4.7 4.7l-8.5 8.5a1.7 1.7 0 0 1-2.4-2.4l7.8-7.8"/></svg>`;
 const Kor={
   nust:null, zinutes:[], laukia:false, priedas:null, ekr:null, kont:null, akis:null, tikrina:false, fotografuoja:false,
-  rezimas:null, progr:null,
+  rezimas:null, progr:null, pazanga:null, planas:null, pokProg:null, trinti:false,
   REZIMAI:[["mokytis","Mokytis","Veda užuominomis - supranti pats"],
            ["pagalba","Greita pagalba","Trumpai: komanda ir kur spausti"],
            ["atsiskaitymas","Atsiskaitymas","Patikra prieš pateikiant darbą"]],
@@ -30,6 +30,7 @@ const Kor={
     nustatytiRodini("korepetitorius"); $("#vPam").textContent="Korepetitorius";
     this.rezimas=this.rezimas||sg("kor_rezimas")||"mokytis";
     if(!this.nust){ try{ this.nust=await api("/api/kor_nustatymai",{}); }catch(e){ this.nust=null; } }
+    if(this.nust&&this.pokProg!==this.programa()&&!this.laukia) await this.ikeltiPokalbi();
     if(rodinys!=="korepetitorius") return;
     $("#vidus").innerHTML=`<div class="kor">
       <div class="kor-galva">
@@ -83,6 +84,7 @@ const Kor={
     let n; try{ n=await api("/api/kor_nustatymai",{programa:id}); }catch(e){ return; }
     if(!n||!n.ok) return;
     this.nust=n; this.kont=null; this.akis=null;
+    if(!this.laukia) await this.ikeltiPokalbi();
     const po=$("#korPo"); if(po) po.textContent=this.poantraste(); const an=$("#korAntr"); if(an) an.textContent=this.antraste();
     this.piestiProgramas(); this.piestiSona();
     const iv=$("#korIvestis"), tekstas=iv?iv.value:"";
@@ -118,7 +120,7 @@ const Kor={
             <input type="file" accept=".pdf,.png,.jpg,.jpeg,.webp,application/pdf,image/png,image/jpeg,image/webp" onchange="Kor.prisegti(this)" hidden></label>
           <button class="btn pagr" id="korSiusti" onclick="Kor.siusti()">Siųsti</button>
         </div>
-        <small class="kor-pastaba">Atsako ${esc(this.tiekejoVardas())}. Monge AI siunčia tik tavo klausimą, darbo santrauką, pridėtą failą ir lango nuotrauką, jei ją pridėjai.</small>
+        <small class="kor-pastaba">Atsako ${esc(this.tiekejoVardas())}. Monge AI siunčia tik tavo klausimą, darbo santrauką, pridėtą failą ir lango nuotrauką, jei ją pridėjai. Pokalbis saugomas tik šiame kompiuteryje.</small>
       </div>`;
     this.piestiZinutes(); this.piestiPrieda();
     setTimeout(()=>$("#korIvestis")?.focus(),50);
@@ -130,17 +132,20 @@ const Kor={
     const naujas=$("#korNaujas"); if(naujas) naujas.hidden=!this.zinutes.length||this.laukia;
     const P=esc(this.progVardas());
     if(!this.zinutes.length&&!this.laukia){
-      const temos=(this.nust&&this.nust.temos)||[];
+      const temos=this.temos(), dab=this.dabartine();
       z.innerHTML=`<div class="kor-tuscia">
         <h2>Ką nori išmokti ${P}?</h2>
         <p class="kor-tylu">Pasirink temą: paaiškinsiu esmę, duosiu mažą užduotį ir patikrinsiu, ką padarei.</p>
-        <ol class="kor-temos" aria-label="Temos eilės tvarka">${temos.map(t=>`<li><button class="kor-tema" onclick="Kor.tema('${esc(t.id)}')">${esc(t.pavadinimas)}</button></li>`).join("")}</ol>
-        <div class="kor-pradzios">
+        <ol class="kor-temos" aria-label="Temos eilės tvarka">${temos.map(t=>`<li><button class="kor-tema${t.ismokta?" ismokta":""}" onclick="Kor.tema('${esc(t.id)}')"
+          ${t.ismokta?`aria-label="${esc(t.pavadinimas)} (išmokta)"`:""}>${esc(t.pavadinimas)}</button></li>`).join("")}</ol>
+        <div class="kor-pradzios">${dab?`
+          <button class="kor-pr kor-pr-testi" onclick="Kor.tema('${esc(dab.id)}')"><b>Tęsti: ${esc(dab.pavadinimas)}</b><span>Ten, kur baigei. Išmokta ${this.pazanga.ismokta} iš ${this.pazanga.is_viso} temų</span></button>`:""}
           <button class="kor-pr" onclick="Kor.tema('nulis')"><b>Mokytis nuo nulio</b><span>Niekada nedirbai su ${P} - pradėsim nuo pirmo failo</span></button>
           <button class="kor-pr" onclick="Kor.ekranas()"><b>Pažiūrėk į mano ekraną</b><span>Nufotografuosiu ${P} langą ir parodysiu, kur spausti. Iš programos - Ctrl+Alt+K</span></button>
           <button class="kor-pr" onclick="document.querySelector('.kor-prisegti input').click()"><b>Įkelk užduotį</b><span>PDF ar nuotrauka - gausi planą žingsniais</span></button>
           <button class="kor-pr" onclick="Kor.patikrinti(true)"><b>Patikrink mano darbą</b><span>${this.skaito()?"Dėstytojo akimis, prieš atsiskaitymą":"Pagal lango nuotrauką, prieš atsiskaitymą"}</span></button>
         </div></div>`;
+      z.scrollTop=0;
       return;
     }
     z.innerHTML=this.zinutes.map((m,i)=>m.role==="user"
@@ -175,8 +180,9 @@ const Kor={
   async tema(id){
     if(!this.turiRakta()){ if(rodinys!=="korepetitorius") await this.rodyti(); pranesti("Pirma prijunk nemokamą AI."); return; }
     this.keistiRezima("mokytis");
-    const t=((this.nust&&this.nust.temos)||[]).find(x=>x.id===id), P=this.progVardas();
-    this.siusti(id==="nulis"||!t?I18N.vertimas(`Noriu išmokti ${P} nuo nulio.`):I18N.vertimas(`Išmokyk mane: ${t.pavadinimas}.`));
+    const t=this.temos().find(x=>x.id===id), P=this.progVardas();
+    this.siusti(id==="nulis"||!t?I18N.vertimas(`Noriu išmokti ${P} nuo nulio.`):I18N.vertimas(`Išmokyk mane: ${t.pavadinimas}.`),
+                {tema:id==="nulis"?(this.temos()[0]||{}).id:id});
   },
   /* „Nubraižiau / Padariau – patikrink“: mygtukas, mini kortelė ir Ctrl+Alt+T programoje.
      Ne AutoCAD - pridedama ir programos lango nuotrauka. */
@@ -266,7 +272,7 @@ piestiPrieda(){
     else this.kont={programa:pr,neskaito:true,santrauka:null};
     this.piestiSona(); return this.kont;
   },
-  async siusti(tekstas){
+  async siusti(tekstas,papild){
     if(this.laukia) return;
     const ivestis=$("#korIvestis");
     tekstas=String(tekstas??(ivestis?ivestis.value:"")).trim();
@@ -279,12 +285,14 @@ piestiPrieda(){
     const pr=this.programa(), k=await this.kontekstas();
     const kontekstas=k&&k.santrauka?{programa:pr,santrauka:k.santrauka,pastabos:k.pastabos}:{programa:pr,santrauka:null};
     let r;
-    try{ r=await api("/api/kor_klausti",{tekstas,rezimas:this.rezimas,kontekstas,priedas,kalba:INFO.kalba,programa:pr,ekranas_id:ekr?ekr.id:0}); }
+    try{ r=await api("/api/kor_klausti",{tekstas,rezimas:this.rezimas,kontekstas,priedas,kalba:INFO.kalba,programa:pr,ekranas_id:ekr?ekr.id:0,
+                                          tema:(papild&&papild.tema)||""}); }
     catch(e){ r={ok:false,kodas:"tinklas",klaida:"Ryšio su Monge klaida. Pabandyk dar kartą."}; }
     this.laukia=false;
+    if(r.ok) this.priimtiPazanga(r);
     this.zinutes.push(r.ok?{role:"assistant",tekstas:r.atsakymas,zymes:r.zymes||[],ekranas:ekr&&ekr.src,ekranasId:ekr&&ekr.id,ekrPav:ekr&&ekr.pav}
                           :{role:"assistant",klaida:r.klaida||"Nepavyko gauti atsakymo.",kodas:r.kodas});
-    if(rodinys==="korepetitorius"){ this.piestiZinutes(); this.mygtukas(); this.piestiPrieda(); }
+    if(rodinys==="korepetitorius"){ this.piestiZinutes(); this.mygtukas(); this.piestiPrieda(); if(r.ok) this.piestiSona(); }
     if(miniIjungtas()) miniPiesti();
     if(r.ok&&ekr&&(r.zymes||[]).length) this.rodytiEkrane(this.zinutes.length-1,true);
   },
@@ -293,7 +301,75 @@ piestiPrieda(){
     this.zinutes=this.zinutes.slice(0,-2); this.priedas=p.priedas||null; this.ekr=p.ekr||null; this.siusti(p.tekstas);
   },
   mygtukas(){ const b=$("#korSiusti"); if(b){ b.disabled=this.laukia; b.textContent=this.laukia?"Galvoju...":"Siųsti"; } },
-  async isvalyti(){ this.zinutes=[]; this.priedas=null; this.ekr=null; await api("/api/kor_isvalyti",{}).catch(()=>{}); this.piestiZinutes(); this.piestiPrieda(); },
+  async isvalyti(){
+    this.zinutes=[]; this.priedas=null; this.ekr=null; this.planas=null;
+    await api("/api/kor_isvalyti",{programa:this.programa()}).catch(()=>{});
+    this.piestiZinutes(); this.piestiPrieda(); this.piestiSona();
+  },
+
+  /* ---------- mokymosi kelias: pažanga, pokalbis tarp paleidimų, užduoties planas ---------- */
+  temos(){ return (this.pazanga&&this.pazanga.temos)||(this.nust&&this.nust.temos)||[]; },
+  dabartine(){ const id=this.pazanga&&this.pazanga.dabartine; return id?this.temos().find(t=>t.id===id):null; },
+  async ikeltiPokalbi(){
+    const pr=this.programa();
+    let r; try{ r=await api("/api/kor_pokalbis",{programa:pr}); }catch(e){ return; }
+    if(!r||!r.ok||pr!==this.programa()) return;
+    this.zinutes=(r.zinutes||[]).map(z=>({...z})); this.planas=r.planas||null; this.pazanga=r.pazanga||null; this.pokProg=pr;
+  },
+  priimtiPazanga(r){
+    if(r.pazanga) this.pazanga=r.pazanga;
+    if(r.planas!==undefined) this.planas=r.planas;
+    const iv=r.ivykiai||{};
+    (iv.ismokta||[]).forEach(p=>pranesti(`Išmokta: ${p} ✓`));
+    if(iv.planas) pranesti("Užduoties planas – šone, pažymėk, ką padarei");
+  },
+  async ismokta(id,taip){
+    let r; try{ r=await api("/api/kor_pazanga",{programa:this.programa(),tema:id,ismokta:!!taip}); }catch(e){ r=null; }
+    if(r&&r.ok) this.pazanga=r.pazanga;
+    this.piestiSona(); if(!this.zinutes.length) this.piestiZinutes();
+  },
+  async punktas(nr,taip){
+    let r; try{ r=await api("/api/kor_pazanga",{programa:this.programa(),punktas:nr,atlikta:!!taip}); }catch(e){ r=null; }
+    if(r&&r.ok) this.planas=r.planas;
+    this.piestiSona();
+  },
+  async istrintiPlana(){
+    let r; try{ r=await api("/api/kor_pazanga",{programa:this.programa(),planas_istrinti:true}); }catch(e){ r=null; }
+    if(r&&r.ok) this.planas=null;
+    this.piestiSona();
+  },
+  planoHtml(){
+    const pl=this.planas; if(!pl||!(pl.punktai||[]).length) return "";
+    const n=pl.punktai.filter(p=>p.atlikta).length;
+    return `<div class="kor-blokas kor-planas">
+      <div class="kor-blok-galva"><h2 class="kor-s-ant">Užduoties planas</h2><span class="kor-skaic">${n}/${pl.punktai.length}</span></div>
+      <p class="kor-tylu kor-plano-pav" translate="no">${esc(pl.pavadinimas||"")}</p>
+      <ul class="kor-varneles">${pl.punktai.map((p,i)=>`<li><label class="kor-varn${p.atlikta?" atlikta":""}">
+        <input type="checkbox" ${p.atlikta?"checked":""} onchange="Kor.punktas(${i+1},this.checked)">
+        <span><span class="kor-vt" translate="no">${esc(p.tekstas)}</span>${p.atlikta&&p.kas==="ai"?`<small>Patikrino AI</small>`:""}</span></label></li>`).join("")}</ul>
+      <button class="btn kor-mazas" onclick="Kor.istrintiPlana()">Pašalinti planą</button></div>`;
+  },
+  kelioHtml(){
+    const v=this.pazanga; if(!v||!(v.temos||[]).length) return "";
+    const dab=this.dabartine(), proc=Math.round(100*v.ismokta/Math.max(1,v.is_viso));
+    return `<div class="kor-blokas kor-kelias">
+      <div class="kor-blok-galva"><h2 class="kor-s-ant">Mokymosi kelias</h2><span class="kor-skaic">${v.ismokta}/${v.is_viso}</span></div>
+      <div class="kor-juosta" role="progressbar" aria-label="Išmoktos temos" aria-valuemin="0" aria-valuemax="${v.is_viso}" aria-valuenow="${v.ismokta}"><i style="width:${proc}%"></i></div>
+      ${dab&&this.turiRakta()&&this.zinutes.length?`<button class="btn pagr kor-testi" onclick="Kor.tema('${esc(dab.id)}')">Tęsti: ${esc(dab.pavadinimas)}</button>`:""}
+      <details class="kor-temu-sar"><summary>Visos temos</summary>
+        <ul class="kor-varneles">${v.temos.map(t=>`<li><label class="kor-varn${t.ismokta?" atlikta":""}">
+          <input type="checkbox" ${t.ismokta?"checked":""} onchange="Kor.ismokta('${esc(t.id)}',this.checked)">
+          <span>${esc(t.pavadinimas)}${t.ismokta&&t.kas==="ai"?`<small>Patvirtino AI</small>`:""}</span></label></li>`).join("")}</ul>
+        <small class="kor-tylu">Varneles uždeda AI, kai teisingai padarai temos užduotis. Gali jas pakeisti ir pats.</small></details></div>`;
+  },
+  async istrintiViska(btn){
+    if(!this.trinti){ this.trinti=true; if(btn) btn.textContent="Tikrai ištrinti?"; setTimeout(()=>{ this.trinti=false; if(btn&&btn.isConnected) btn.textContent="Ištrinti viską"; },4000); return; }
+    this.trinti=false;
+    try{ await api("/api/kor_isvalyti",{viskas:true}); }catch(e){ pranesti("Nepavyko ištrinti."); return; }
+    this.zinutes=[]; this.planas=null; this.pazanga=null; this.pokProg=null;
+    pranesti("Pokalbiai ir pažanga ištrinti");
+    if(rodinys==="nustatymai") rodytiNustatymus();
+  },
 
   /* ---------- šoninė: tavo darbas ir „Dėstytojo akis“ ---------- */
   piestiSona(){
@@ -302,12 +378,12 @@ piestiPrieda(){
     if(pr==="autocad"){
       const busena=!k?"Dar netikrinta":!k.prisijungta?"AutoCAD neprijungtas":!sa?"Brėžinys neatidarytas":sa.failas;
       const lapai=sa?(sa.lapai||[]).filter(l=>(l.turinys??l.objektai)>0).map(l=>l.vardas):[];
-      s.innerHTML=`<h2 class="kor-s-ant">Tavo brėžinys</h2>
+      s.innerHTML=`${this.planoHtml()}<div class="kor-blokas"><h2 class="kor-s-ant">Tavo brėžinys</h2>
         <p class="kor-busena ${sa?"yra":""}" ${sa?'translate="no"':""}>${esc(busena)}</p>
         ${sa?`<p class="kor-s-info">${sa.model&&sa.model.kunai?`<span>Tūriniai kūnai: ${sa.model.kunai}</span>`:""}${lapai.length?`<span>Lapai: ${esc(lapai.join(", "))}</span>`:""}</p>`:""}
         <button class="btn pagr kor-tikr" onclick="Kor.patikrinti()" ${this.tikrina?"disabled":""}>${this.tikrina?"Tikrinu...":"Patikrink mano brėžinį"}</button>
         <small class="kor-tylu">„Dėstytojo akis“ veikia be interneto: rėmelis, kampinis įrašas, šriftas, sluoksniai, matmenys, vaizdai lape.</small>
-        ${this.akis?this.akiesSarasas():""}`;
+        ${this.akis?this.akiesSarasas():""}</div>${this.kelioHtml()}`;
       return;
     }
     if(this.skaito()){
@@ -316,18 +392,18 @@ piestiPrieda(){
       const info=sa?[this.TIPAI[sa.tipas]||"", (sa.eskizai||[]).length?`Eskizai: ${sa.eskizai.length}`+(nb?`, neapibrėžtų: ${nb}`:""):"",
         (sa.elementai||[]).length?`Elementai: ${sa.elementai.length}`:"", sa.medziaga?`Medžiaga: ${sa.medziaga}`:"",
         (sa.lapai||[]).length?`Lapai: ${sa.lapai.map(l=>l.vardas).join(", ")}`:""].filter(Boolean):[];
-      s.innerHTML=`<h2 class="kor-s-ant">Tavo modelis</h2>
+      s.innerHTML=`${this.planoHtml()}<div class="kor-blokas"><h2 class="kor-s-ant">Tavo modelis</h2>
         <p class="kor-busena ${sa?"yra":""}" ${sa?'translate="no"':""}>${esc(busena)}</p>
         ${info.length?`<p class="kor-s-info">${info.map(t=>`<span>${esc(t)}</span>`).join("")}</p>`:""}
         <button class="btn pagr kor-tikr" onclick="Kor.patikrinti()" ${this.tikrina?"disabled":""}>${this.tikrina?"Tikrinu...":"Patikrink mano darbą"}</button>
         <small class="kor-tylu">„Dėstytojo akis“ skaito modelį tiesiai iš ${P}: eskizus, elementus, medžiagą, brėžinio lapus.</small>
-        ${this.akis?this.akiesSarasas():""}`;
+        ${this.akis?this.akiesSarasas():""}</div>${this.kelioHtml()}`;
       return;
     }
-    s.innerHTML=`<h2 class="kor-s-ant">Tavo darbas</h2>
+    s.innerHTML=`${this.planoHtml()}<div class="kor-blokas"><h2 class="kor-s-ant">Tavo darbas</h2>
       <p class="kor-busena">${P} matau per lango nuotrauką</p>
       <button class="btn pagr kor-tikr" onclick="Kor.patikrinti()">Patikrink pagal ekraną</button>
-      <small class="kor-tylu">Atsidaryk savo darbą ${P} ir spausk: Monge nufotografuos langą, o AI pasakys, ką taisyti. Modelio skaitymas ${P} - vėlesnėje versijoje.</small>`;
+      <small class="kor-tylu">Atsidaryk savo darbą ${P} ir spausk: Monge nufotografuos langą, o AI pasakys, ką taisyti. Modelio skaitymas ${P} - vėlesnėje versijoje.</small></div>${this.kelioHtml()}`;
   },
   akiesSarasas(){
     const P=this.akis||[], kl=P.filter(p=>p.lygis==="klaida").length, isp=P.filter(p=>p.lygis==="ispejimas").length;
@@ -409,10 +485,13 @@ piestiPrieda(){
     const n=this.nust, T=n.tiekejai||[], t=T.find(x=>x.id===n.tiekejas)||{};
     const tiekejai=`<div class="nust-eil"><div><b>Tiekėjas</b><small>Monge AI veikia be rakto. Gemini ir Groq - nemokami su savo raktu, Claude - mokamas.</small></div>
         <div class="pasir">${T.map(x=>`<button aria-pressed="${x.id===n.tiekejas}" onclick="Kor.pasirinkti('${x.id}')">${esc(x.pavadinimas)}</button>`).join("")}</div></div>`;
+    const pokalbiai=`<div class="nust-eil"><div><b>Pokalbiai ir pažanga</b><small>Saugomi tik šiame kompiuteryje (Dokumentai\\Monge\\pokalbiai), kartu su lango nuotraukomis ir įkeltomis užduotimis.</small></div>
+        <button class="btn" onclick="Kor.istrintiViska(this)">Ištrinti viską</button></div>`;
     if(n.be_rakto) return `<div class="nust-gr" id="korNust"><h3>AI korepetitorius</h3>
       <p>Monge AI - nemokamas ir be rakto. Klausimai ir lango nuotraukos per Monge tarpininką siunčiami Groq. Groq jų nenaudoja modeliams mokyti ir niekur jų neskelbia.</p>
       ${tiekejai}
       <div class="nust-eil"><div><b>Raktas</b><small>Nereikia. Jei Monge AI dienos limitas baigsis arba reikia PDF skaitymo - pasirink Gemini ir įvesk savo nemokamą raktą.</small></div></div>
+      ${pokalbiai}
     </div>`;
     return `<div class="nust-gr" id="korNust"><h3>AI korepetitorius</h3>
       <p>Raktas saugomas tik šiame kompiuteryje (Dokumentai\\Monge\\ai.json) ir siunčiamas tik pasirinktam tiekėjui.</p>
@@ -422,6 +501,7 @@ piestiPrieda(){
       <div class="nust-eil"><div class="kor-rakto-eil"><input id="korRaktasN" type="password" autocomplete="off" spellcheck="false" placeholder="${n.turi_rakta?"Naujas raktas":"Įklijuok raktą"}" aria-label="AI raktas">
         <button class="btn pagr" onclick="Kor.issaugotiRakta('#korRaktasN')">Išsaugoti</button></div></div>
       <small id="korRaktoBusena" role="status"></small>
+      ${pokalbiai}
     </div>`;
   },
 };

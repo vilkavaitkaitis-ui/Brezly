@@ -2,6 +2,29 @@
  "_aprasas": "Monge versijų naujienos, naujausia viršuje. Iš čia: langas „Kas naujo“ programoje, AutoCAD priedo versija (irankiai/generuoti.py) ir GitHub Release aprašas, kai paleidžiant surinkimą laukelis „Kas naujo“ paliktas tuščias. Prieš išleidžiant naują versiją - įrašyk ją čia.",
  "versijos": [
   {
+   "versija": "2.3",
+   "pavadinimas": "Mokymosi kelias",
+   "aprasas": "Monge dabar atsimena, ką jau išmokai, ir tęsia nuo ten, kur baigei. Pokalbis nebedingsta uždarius programą, o įkelta užduotis tampa varnelių sąrašu.",
+   "punktai": [
+    "Temos su varnelėmis: AI pažymi temą išmokta, kai teisingai padarai jos užduotis. Varneles gali keisti ir pats (šone - „Mokymosi kelias“).",
+    "„Tęsti: <tema>“ - vienu paspaudimu grįžti ten, kur baigei.",
+    "Pokalbis išsaugomas kiekvienai programai atskirai - kartu su lango nuotraukomis ir AI žymėmis.",
+    "Įkelk užduotį - AI planas žingsniais iškart tampa varnelių sąrašu šone; patikrinus AI pažymi atliktus žingsnius.",
+    "Viskas saugoma tik tavo kompiuteryje. Ištrinti galima Nustatymuose → AI korepetitorius → „Ištrinti viską“."
+   ],
+   "en": {
+    "pavadinimas": "Learning path",
+    "aprasas": "Monge now remembers what you have learned and continues where you left off. The chat stays after you close the app, and an uploaded task becomes a checklist.",
+    "punktai": [
+     "Topics with ticks: the AI marks a topic as learned when you complete its tasks correctly. You can change the ticks yourself (on the side - „Learning path“).",
+     "„Continue: <topic>“ - one click takes you back to where you left off.",
+     "The chat is saved separately for each program - together with window screenshots and AI marks.",
+     "Upload a task - the AI's step-by-step plan becomes a checklist on the side; after checking, the AI ticks the steps you have done.",
+     "Everything is stored only on your computer. Delete it in Settings → AI tutor → „Delete everything“."
+    ]
+   }
+  },
+  {
    "versija": "2.2",
    "pavadinimas": "Nauja išvaizda: naktinė braižykla",
    "aprasas": "Monge persirengė: rami tamsi sąsaja su braižymo tinkleliu, kursyvinėmis antraštėmis ir vermiliono žymėmis. Dizainas sukurtas su Google Stitch.",

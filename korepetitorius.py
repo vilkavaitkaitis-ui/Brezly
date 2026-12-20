@@ -14,12 +14,12 @@ Nustatymai (tiekėjas, modelis, raktai, programa) - Dokumentai\\Monge\\ai.json. 
 import json
 import os
 import sys
-import threading
 import time
 
 import ai_tiekejai as AI
 import destytojo_akis
 import jungtys
+import pazanga
 import programos
 from vertimas import tr
 
@@ -30,8 +30,7 @@ MAKS_PRIEDAS = 10 * 1024 * 1024
 PRIEDU_TIPAI = ("image/png", "image/jpeg", "image/webp", "application/pdf")
 # Mokymosi kelias: AI pagal jį veda „nuo nulio“ ir siūlo kitą temą. Pavadinimai rodomi sąsajoje.
 TEMOS = programos.PROGRAMOS["autocad"]["temos"]
-_UZRAKTAS = threading.Lock()
-POKALBIS = {"zinutes": [], "uzduotis": None}      # uzduotis - paskutinis įkeltas failas {vardas, tipas, duomenys}
+# Pokalbis (žinutės, paskutinė įkelta užduotis, užduoties planas) - pazanga.py: atskirai kiekvienai programai, išsaugomas diske.
 
 
 # ------------------------------------------------------------------ nustatymai
@@ -106,8 +105,9 @@ def _json(vardas):
         return {}
 
 
-def _kelias_tekstas(programa=programos.NUMATYTA):
-    return "\n".join(f"{n}. {p}: {apie}" for n, (_, p, apie) in enumerate(programos.PROGRAMOS[programa]["temos"], 1))
+def _kelias_tekstas(programa=programos.NUMATYTA, su_id=False):
+    return "\n".join(f"{n}. " + (f"[{i}] " if su_id else "") + f"{p}: {apie}"
+                     for n, (i, p, apie) in enumerate(programos.PROGRAMOS[programa]["temos"], 1))
 
 
 def _atmintine():
@@ -172,6 +172,15 @@ EKRANO_INSTRUKCIJA = (
     "[[rodyk y=Y x=X | trumpas pavadinimas]] - Y ir X yra elemento centras skalėje 0–1000 (y nuo viršaus, x nuo kairės). "
     "Daugiausia 3 žymės, eilės tvarka, kaip spausti; nežymėk to, ko nuotraukoje nėra. Monge žymes parodys ekrane.")
 
+ZYMIU_INSTRUKCIJA = (
+    "MOKYMOSI KELIO ŽYMĖS (Monge jas paslepia ir parodo studentui kaip varneles; kiekviena - atskiroje eilutėje, ID - iš laužtinių skliaustų kelyje):\n"
+    "[[tema ID]] - kai pradedi mokyti temą (vieną kartą temos pradžioje).\n"
+    "[[ismokta ID]] - TIK kai studentas teisingai atliko šios temos užduotis ir supranta esmę; nespėk ir nežymėk vien už klausimą.\n"
+    "[[planas | trumpas užduoties pavadinimas]] - kai skaidai įkeltą užduotį į žingsnius: iškart po šios eilutės parašyk "
+    "numeruotus žingsnius (iki 12, po vieną eilutę, kiekvienas - patikrinamas veiksmas). Monge iš jų padarys varnelių sąrašą.\n"
+    "[[atlikta N]] - kai patikrinai ir plano N-tas žingsnis atliktas teisingai (galima „[[atlikta 2, 3]]“).\n"
+    "Studentas gali varneles keisti ir pats - remkis pažanga ir planu, kurie parašyti žemiau.")
+
 TELEFONO_INSTRUKCIJA = (
     "TELEFONAS: studentas rašo iš Monge telefono programėlės. Ji nesusijusi su kompiuterio programa ir modelio neskaito - "
     "matai tik tai, kas parašyta, ir nuotraukas. Nuotrauka dažniausiai padaryta telefonu: kompiuterio ekranas (gali būti kampu, "
@@ -180,8 +189,9 @@ TELEFONO_INSTRUKCIJA = (
     "Atsakymai telefonui - dar trumpesni: iki 120 žodžių, žingsniai po vieną eilutę.")
 
 
-def sistema(rezimas, kalba="lt", programa=programos.NUMATYTA, telefonas=False):
-    """telefonas=True - Monge telefono programėlei: be ryšio su programa, tik nuotraukos."""
+def sistema(rezimas, kalba="lt", programa=programos.NUMATYTA, telefonas=False, pazangos=""):
+    """telefonas=True - Monge telefono programėlei: be ryšio su programa, tik nuotraukos.
+    pazangos - studento pažanga ir užduoties planas (pazanga.tekstas_ai), tik kompiuteryje."""
     lt = kalba != "en"
     if programa not in programos.PROGRAMOS:
         programa = programos.NUMATYTA
@@ -206,9 +216,12 @@ def sistema(rezimas, kalba="lt", programa=programos.NUMATYTA, telefonas=False):
          "pasiūlyk eiti žingsniais kartu ir patikrinti jo rezultatą."),
         ("Formatas: paprastas tekstas, trumpos pastraipos, numeruoti žingsniai. Galima **paryškinti** ir `KOMANDA`. "
          "Be lentelių ir antraščių. Įprastai iki 150 žodžių."),
-        (f"{vardas} mokymosi kelias (temos eilės tvarka; Monge jų nerodo kaip pamokų - tai tavo planas):\n" + _kelias_tekstas(programa)),
+        (f"{vardas} mokymosi kelias (temos eilės tvarka; Monge jų nerodo kaip pamokų - tai tavo planas):\n"
+         + _kelias_tekstas(programa, su_id=not telefonas)),
         ("Standartų atmintinė:\n" + _atmintine()) if _atmintine() else "",
         TELEFONO_INSTRUKCIJA if telefonas else EKRANO_INSTRUKCIJA,
+        "" if telefonas else ZYMIU_INSTRUKCIJA,
+        "" if telefonas else pazangos,
         _rezimo_instrukcija(rezimas if rezimas in REZIMAI else "mokytis", programa, telefonas),
     ] if x)
 
@@ -242,10 +255,12 @@ def konteksto_tekstas(kontekstas):
 
 
 # ------------------------------------------------------------------ pokalbis
-def isvalyti():
-    with _UZRAKTAS:
-        POKALBIS["zinutes"] = []
-        POKALBIS["uzduotis"] = None
+def isvalyti(aplankas=None, programa=None):
+    """„Naujas pokalbis“ programai (žinutės, užduotis, planas; pažanga lieka). Be argumentų - tik atmintis (testams)."""
+    if aplankas is None:
+        pazanga.pamirsti_atminti()
+        return
+    pazanga.isvalyti(aplankas, programa if programa in programos.PROGRAMOS else nustatymai(aplankas)["programa"])
 
 
 def _priedas(p):
@@ -262,14 +277,16 @@ def _priedas(p):
     return {"tipas": tipas, "duomenys": duom, "vardas": str(p.get("vardas") or "")[:120]}
 
 
-def klausti(aplankas, tekstas, rezimas=None, kontekstas=None, priedas=None, kalba="lt", programa=None, ekranas=None):
-    """Vienas klausimas korepetitoriui. Grąžina atsakymą (be žymių) ir žymes arba kelia AI.AIKlaida.
+def klausti(aplankas, tekstas, rezimas=None, kontekstas=None, priedas=None, kalba="lt", programa=None, ekranas=None, tema=None):
+    """Vienas klausimas korepetitoriui. Grąžina atsakymą (be žymių), žymes, pažangą ir planą arba kelia AI.AIKlaida.
     ekranas - programos lango nuotrauka {tipas, duomenys, pavadinimas, lango_pavadinimas, plotis, aukstis}:
-    siunčiama tik su šiuo klausimu, į istoriją nepatenka."""
+    AI siunčiama tik su šiuo klausimu (į AI istoriją nepatenka), bet lieka išsaugotame pokalbyje.
+    tema - studentas pasirinko temą (Monge įsimena ją kaip „Tęsti“)."""
     n = nustatymai(aplankas)
     rezimas = rezimas if rezimas in REZIMAI else n["rezimas"]
     programa = programa if programa in programos.PROGRAMOS else n["programa"]
     tekstas = (tekstas or "").strip()[:4000]
+    rodomas = tekstas
     p = _priedas(priedas)
     ekr = None
     if ekranas and ekranas.get("duomenys"):
@@ -284,18 +301,23 @@ def klausti(aplankas, tekstas, rezimas=None, kontekstas=None, priedas=None, kalb
     if p and not tekstas:
         tekstas = tr("Čia mano užduotis. Išskaidyk ją į žingsnius: kokio formato lapas, kokie vaizdai ir masteliai, nuo ko pradėti.",
                      "Here is my task. Break it into steps: sheet size, which views and scales, where to start.")
+    if tema:
+        pazanga.dabartine(aplankas, programa, tema)
     kont = konteksto_tekstas(kontekstas)
     klausimas = (kont + "\n\nKLAUSIMAS:\n" + tekstas) if kont else tekstas
     if ekr:
         langas = str(ekranas.get("lango_pavadinimas") or "")[:120]
         klausimas = (f"(Pridėta {ekranas.get('pavadinimas') or programos.pavadinimas(programa)} lango ekrano nuotrauka"
                      + (f" „{langas}“" if langas else "") + f", {ekranas.get('plotis', '?')}×{ekranas.get('aukstis', '?')} px.)\n" + klausimas)
-    with _UZRAKTAS:
+    with pazanga.uzraktas():
+        b = pazanga.pokalbis(aplankas, programa)
         if p:
-            POKALBIS["uzduotis"] = p
-        uzd = POKALBIS["uzduotis"]
-        istorija = list(POKALBIS["zinutes"][-MAKS_ISTORIJA:])
-    zinutes = [{"role": z["role"], "tekstas": z["tekstas"]} for z in istorija]
+            b["uzduotis"] = {**pazanga.issaugoti_uzduoti(aplankas, programa, p), "duomenys": p["duomenys"]}
+        uzd = pazanga.uzduoties_failas(aplankas, b["uzduotis"])
+        if uzd and b["uzduotis"] and not b["uzduotis"].get("duomenys"):
+            b["uzduotis"]["duomenys"] = uzd["duomenys"]          # perskaitytas iš disko - toliau iš atminties
+        planas = b["planas"]
+    zinutes = pazanga.ai_istorija(aplankas, programa, MAKS_ISTORIJA)
     nauja = {"role": "user", "tekstas": klausimas, "priedai": []}
     if uzd:     # paskutinė įkelta užduotis siunčiama kartu su kiekvienu klausimu, kol pokalbis neišvalytas
         nauja["priedai"] = [{"tipas": uzd["tipas"], "duomenys": uzd["duomenys"]}]
@@ -305,13 +327,43 @@ def klausti(aplankas, tekstas, rezimas=None, kontekstas=None, priedas=None, kalb
         nauja["priedai"].append(ekr)
     zinutes.append(nauja)
     pradzia = time.time()
-    atsakymas = AI.klausti(n["tiekejas"], n["raktai"].get(n["tiekejas"], ""), sistema(rezimas, kalba, programa), zinutes,
+    atsakymas = AI.klausti(n["tiekejas"], n["raktai"].get(n["tiekejas"], ""),
+                           sistema(rezimas, kalba, programa, pazangos=pazanga.tekstas_ai(aplankas, programa, planas)), zinutes,
                            modelis=n["modelis"] or None)
+    atsakymas, iv = pazanga.istraukti(atsakymas, programa, uzduotis_ikelta=bool(p), uzduoties_vardas=(uzd or {}).get("vardas", ""))
     atsakymas, zymes = programos.istraukti_zymes(atsakymas)
-    with _UZRAKTAS:         # į istoriją - be ilgo konteksto, kad pokalbis neaugtų
-        POKALBIS["zinutes"].append({"role": "user", "tekstas": ("(su ekrano nuotrauka) " if ekr else "") + tekstas})
-        POKALBIS["zinutes"].append({"role": "assistant", "tekstas": atsakymas})
-        POKALBIS["zinutes"] = POKALBIS["zinutes"][-MAKS_ISTORIJA:]
+    if iv["tema"]:
+        pazanga.dabartine(aplankas, programa, iv["tema"])
+    for t in iv["ismokta"]:
+        pazanga.pazymeti(aplankas, programa, t, True, "ai")
+    laikas = time.strftime("%Y-%m-%d %H:%M")
+    with pazanga.uzraktas():
+        b = pazanga.pokalbis(aplankas, programa)
+        if iv["planas"]:
+            b["planas"] = iv["planas"]
+        if b["planas"]:
+            for nr in iv["atlikta"]:
+                if nr <= len(b["planas"]["punktai"]):
+                    b["planas"]["punktai"][nr - 1].update({"atlikta": True, "kas": "ai"})
+        vartotojo = {"role": "user", "tekstas": rodomas, "ai": ("(su ekrano nuotrauka) " if ekr else "") + tekstas, "laikas": laikas}
+        atsako = {"role": "assistant", "tekstas": atsakymas, "laikas": laikas}
+        if p:
+            vartotojo["priedas"] = p["vardas"] or tr("Užduotis", "Task")
+        if ekr:
+            kelias = pazanga.issaugoti_nuotrauka(aplankas, programa, ekr["tipas"], ekr["duomenys"])
+            pav = tr(f"{ekranas.get('pavadinimas') or programos.pavadinimas(programa)} lango nuotrauka",
+                     f"{ekranas.get('pavadinimas') or programos.pavadinimas(programa)} window screenshot")
+            for z in (vartotojo, atsako):
+                z.update({"ekranas": kelias, "ekrTipas": ekr["tipas"], "ekrPav": pav})
+            if zymes:
+                atsako["zymes"] = zymes
+        b["zinutes"] += [vartotojo, atsako]
+        pazanga.rasyti(aplankas, programa)
+        planas = b["planas"]
+    v = pazanga.viesa(aplankas, programa)
+    vardai = {t["id"]: t["pavadinimas"] for t in v["temos"]}
     return {"atsakymas": atsakymas, "zymes": zymes if ekr else [], "rezimas": rezimas, "tiekejas": n["tiekejas"],
             "programa": programa, "sekundes": round(time.time() - pradzia, 1),
-            "uzduotis": (uzd or {}).get("vardas", "") if uzd else ""}
+            "uzduotis": (uzd or {}).get("vardas", "") if uzd else "",
+            "pazanga": v, "planas": planas,
+            "ivykiai": {"ismokta": [vardai[t] for t in iv["ismokta"]], "planas": bool(iv["planas"]), "atlikta": iv["atlikta"]}}

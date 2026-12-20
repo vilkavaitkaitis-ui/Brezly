@@ -1776,3 +1776,28 @@ code.kelias{font:500 12.5px var(--mono);color:var(--plienas)}
 .kor-vedlys .kor-zingsniai .pasir{display:grid;grid-template-columns:1fr;border-radius:18px!important}
 .kor-vedlys .kor-zingsniai .pasir button{text-align:left;min-height:36px}
 @media (max-width:560px){#galva .logo b{display:inline!important;font-size:22px!important}}
+/* 2.3 mokymosi kelias: užduoties planas ir temos su varnelėmis (šone), „Tęsti“ */
+.kor-blokas+.kor-blokas{margin-top:16px;padding-top:16px;border-top:1px solid var(--line)}
+.kor-blok-galva{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.kor-skaic{font:500 13px var(--mono);color:var(--plienas)}
+.kor-plano-pav{margin:0 0 8px;overflow-wrap:anywhere}
+.kor-juosta{height:6px;margin:6px 0 12px;background:var(--card-auk);border-radius:999px!important;overflow:hidden}
+.kor-juosta i{display:block;height:100%;background:var(--ok);border-radius:999px!important}
+.kor-varneles{list-style:none;margin:0 0 10px;padding:0;display:flex;flex-direction:column;gap:2px}
+.kor-varn{display:flex;gap:10px;align-items:flex-start;padding:7px 6px;border-radius:10px!important;cursor:pointer;font-size:13.5px;line-height:1.4;color:var(--text)}
+.kor-varn:hover{background:var(--blyski)}
+.kor-varn input{flex:none;width:18px;height:18px;margin:1px 0 0;accent-color:var(--ok);cursor:pointer}
+.kor-varn input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.kor-varn span{min-width:0;overflow-wrap:anywhere}
+.kor-varn.atlikta .kor-vt{color:var(--muted);text-decoration:line-through;text-decoration-color:var(--line-stipri)}
+.kor-varn small{display:block;color:var(--ok);font:500 11.5px var(--mono);margin-top:2px}
+.kor-testi{width:100%;min-height:44px;margin:0 0 10px;justify-content:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.kor-mazas{min-height:36px!important;padding:0 14px!important;font-size:13px!important;background:transparent!important}
+.kor-temu-sar summary{cursor:pointer;min-height:36px;display:flex;align-items:center;font:700 13.5px var(--font);color:var(--text)}
+.kor-temu-sar summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.kor-temu-sar[open] summary{margin-bottom:4px}
+.kor-tema.ismokta::before{content:"✓";background:var(--gerai-fonas)!important;color:var(--ok)!important}
+.kor-pr-testi{border-color:var(--line-stipri)!important}
+.kor-pr-testi b{color:var(--text)}
+@media (min-width:901px){.kor-sonas{max-height:calc(100vh - 200px);overflow:auto}}
+.kor-pr-testi{grid-column:1/-1}

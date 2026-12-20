@@ -25,10 +25,22 @@ Kiekvienas žingsnis su patikros kriterijumi. Nuorodos – į `docs/PRD.md` skyr
 - [x] Nustatymai be kurso punktų; „Kas naujo“ 2.0; vertimai EN
 - [ ] Kai 2.0 pasiteisins – ištrinti nenaudojamą kurso kodą iš programos (svetainė ir AutoCAD priedas naudoja `pamokos.json` ir `praktika/` – juos palikti arba perkelti)
 
-## Fazė 2 – mokymosi kelias
-- [ ] Pažanga: kurias temas AI patvirtino kaip išmoktas, ir „tęsk nuo ten, kur baigei“
-- [ ] Pokalbis išsaugomas tarp paleidimų
-- [ ] Užduoties planas išsaugomas kaip kontrolinis sąrašas (žymimi atlikti punktai)
+## Fazė 2 – mokymosi kelias (Monge 2.3, Viliaus sprendimai 2026-12-20)
+Tik kompiuterio Monge (telefonas – vėliau). Duomenys – tik šiame kompiuteryje, `Dokumentai\Monge\`:
+`pazanga.json` (temos) ir `pokalbiai\<programa>.json` + `pokalbiai\nuotraukos\`, `pokalbiai\uzduotys\` (Vilius pasirinko saugoti ir lango nuotraukas bei įkeltą užduotį).
+AI atsakyme – naujos žymės (kaip `[[rodyk …]]`), Monge jas išima iš teksto:
+`[[tema ID]]` – dabar mokoma tema; `[[ismokta ID]]` – tema išmokta (po teisingai atliktų užduočių);
+`[[planas | pavadinimas]]` + numeruoti žingsniai – užduoties planas; `[[atlikta N]]` – plano žingsnis patikrintas.
+- [x] Pažanga: AI pažymi išmoktas temas, studentas gali varnelę uždėti ar nuimti pats; „Tęsti: <tema>“ pokalbio pradžioje ir šone; AI instrukcijoje – kas jau išmokta.
+  *Patikra:* Python testai (žymės, rankinis keitimas, nežinomos temos ignoruojamos); Playwright – varnelės ir „Tęsti“.
+- [x] Pokalbis išsaugomas tarp paleidimų – atskirai kiekvienai programai, su lango nuotraukomis ir žymėmis; „Naujas pokalbis“ išvalo; Nustatymuose – „Ištrinti pokalbius ir pažangą“.
+  *Patikra:* testas – naujas procesas (išvalyta atmintis) atkuria pokalbį, AI istorija be nuotraukų; senos nuotraukos trinamos, kai pokalbis ilgesnis nei 60 žinučių.
+- [x] Užduoties planas automatiškai tampa varnelių sąrašu šone (`[[planas]]`, o jei AI žymės nepadėjo – pirmas numeruotas sąrašas po įkeltos užduoties); AI pažymi atliktus po patikros, studentas gali pažymėti pats.
+  *Patikra:* testai (planas su žyme ir be jos, `[[atlikta 2]]`); Playwright 1280 ir 480, šviesi ir tamsi, be JS klaidų; dizaino tikrintuvas – be naujų pažeidimų.
+- [ ] Išleidimas: „Kas naujo“ 2.3, privatumo tekstas (pokalbiai saugomi kompiuteryje), Monge_Setup Viliui į Atsisiuntimus.
+  *Rezultatas (kol kas):* `pazanga.py`, API `/api/kor_pokalbis` ir `/api/kor_pazanga`, `testai/test_pazanga.py` (15 testų); Playwright
+  (LT/EN, tamsi/šviesi, 1280/480): tema → išmokta, užduotis → planas, paleidimas iš naujo → pokalbis ir planas atkurti, be JS klaidų
+  ir horizontalaus slinkimo; dizaino tikrintuvas - 337 (be naujų). Liko: Vilius išbando su tikru AI savo kompiuteryje.
 
 ## Fazė 3 – pagalbininkas inžinerinėms programoms (Monge 2.1, Viliaus sprendimas 2026-12-12)
 Tikslas: Monge padeda mokytis AutoCAD, SOLIDWORKS, Inventor, Revit ir Fusion. Du būdai: „Mato ekraną“ (veikia su bet kuria programa)

@@ -33,9 +33,15 @@ Brėžly – nemokama AutoCAD mokymosi programa. Ji sukurta taip, kad apie tave 
   Jei nenori naudoti tarpininko, Nustatymuose pasirink kitą tiekėją ir įvesk savo raktą.
 - **„Mato ekraną“** (nuo 2.1): tik kai pats paspaudi „Ekranas“, „Patikrink pagal ekraną“, „Padariau – patikrink“ (ne AutoCAD)
   arba Ctrl+Alt+K, Monge nufotografuoja **vieną programos langą** (ne visą ekraną). Nuotrauka siunčiama tik tavo pasirinktam
-  AI tiekėjui kartu su tuo klausimu, laikoma tik programos atmintyje (paskutinės 6) ir į diską neįrašoma. Prieš spausdamas
+  AI tiekėjui kartu su tuo klausimu. Išsiųsta nuotrauka lieka tavo išsaugotame pokalbyje (žr. žemiau); nufotografuota, bet
+  neišsiųsta - tik programos atmintyje (paskutinės 6). Prieš spausdamas
   uždaryk langus su asmens duomenimis, jei jie dengia programą. SOLIDWORKS ir Inventor modelio santrauka (eskizų, elementų
   vardai, medžiaga, masė, lapai, failo vardas – be kelio) siunčiama taip pat, kaip AutoCAD brėžinio santrauka.
+- **Pokalbiai ir mokymosi pažanga** (nuo 2.3): pokalbis su korepetitoriumi (klausimai, atsakymai, išsiųstos lango nuotraukos,
+  paskutinė įkelta užduotis ir jos planas) ir išmoktų temų sąrašas saugomi **tik tavo kompiuteryje**:
+  `Dokumentai\Monge\pokalbiai` ir `Dokumentai\Monge\pazanga.json`. Laikomos paskutinės 60 žinučių kiekvienai programai,
+  senesnės (ir jų nuotraukos) ištrinamos. Niekur nesiunčiama; AI kitame klausime gauna tik ankstesnių žinučių tekstą,
+  ne nuotraukas. Ištrinti: „Naujas pokalbis“ (vienos programos) arba Nustatymai → AI korepetitorius → „Ištrinti viską“.
 - **Brėžly Pilotas AI režimas** (nebūtinas, tik kodo pakete): jei pats įrašai savo Anthropic API raktą, tavo
   įvestas aprašymas ar nuotrauka siunčiami Anthropic, kad būtų sukurtas brėžinys. Be rakto niekas nesiunčiama.
 

@@ -806,6 +806,26 @@
   "Nemokamas su savo raktu, skaito PDF užduotis, gerai moka lietuviškai.": "Free with your own key, reads PDF tasks, good at Lithuanian.",
   "Monge AI veikia be rakto. Gemini ir Groq - nemokami su savo raktu, Claude - mokamas.": "Monge AI works without a key. Gemini and Groq are free with your own key, Claude is paid.",
   "Monge AI - nemokamas ir be rakto. Klausimai ir lango nuotraukos per Monge tarpininką siunčiami Groq. Groq jų nenaudoja modeliams mokyti ir niekur jų neskelbia.": "Monge AI is free and needs no key. Questions and window screenshots go through the Monge relay to Groq. Groq doesn't use them to train models and doesn't publish them.",
-  "Nereikia. Jei Monge AI dienos limitas baigsis arba reikia PDF skaitymo - pasirink Gemini ir įvesk savo nemokamą raktą.": "Not needed. If the Monge AI daily limit runs out or you need PDF reading, choose Gemini and enter your own free key."
+  "Nereikia. Jei Monge AI dienos limitas baigsis arba reikia PDF skaitymo - pasirink Gemini ir įvesk savo nemokamą raktą.": "Not needed. If the Monge AI daily limit runs out or you need PDF reading, choose Gemini and enter your own free key.",
+  "Atsako {}. Monge AI siunčia tik tavo klausimą, darbo santrauką, pridėtą failą ir lango nuotrauką, jei ją pridėjai. Pokalbis saugomas tik šiame kompiuteryje.": "{} answers. Monge sends the AI only your question, a summary of your work, the attached file and the window screenshot if you added one. The chat is saved only on this computer.",
+  "Tęsti: {}": "Continue: {}",
+  "Ten, kur baigei. Išmokta # iš # temų": "Where you left off. # of # topics learned",
+  "{} (išmokta)": "{} (learned)",
+  "Užduoties planas": "Task plan",
+  "Patikrino AI": "Checked by AI",
+  "Pašalinti planą": "Remove plan",
+  "Mokymosi kelias": "Learning path",
+  "Išmoktos temos": "Topics learned",
+  "Visos temos": "All topics",
+  "Patvirtino AI": "Confirmed by AI",
+  "Varneles uždeda AI, kai teisingai padarai temos užduotis. Gali jas pakeisti ir pats.": "The AI ticks a topic when you complete its tasks correctly. You can change the ticks yourself.",
+  "Išmokta: {} ✓": "Learned: {} ✓",
+  "Užduoties planas – šone, pažymėk, ką padarei": "Task plan is on the side - tick what you have done",
+  "Pokalbiai ir pažanga": "Chats and progress",
+  "Saugomi tik šiame kompiuteryje (Dokumentai\\Monge\\pokalbiai), kartu su lango nuotraukomis ir įkeltomis užduotimis.": "Saved only on this computer (Documents\\Monge\\pokalbiai), together with window screenshots and uploaded tasks.",
+  "Ištrinti viską": "Delete everything",
+  "Tikrai ištrinti?": "Really delete?",
+  "Pokalbiai ir pažanga ištrinti": "Chats and progress deleted",
+  "Nepavyko ištrinti.": "Could not delete."
  }
 }

@@ -41,6 +41,7 @@ import ai_tiekejai              # noqa: E402
 import brezinio_santrauka       # noqa: E402
 import destytojo_akis           # noqa: E402
 import korepetitorius           # noqa: E402
+import pazanga                  # noqa: E402
 import programos                # noqa: E402
 import jungtys                  # noqa: E402
 
@@ -1306,7 +1307,8 @@ def kor_klausti(duom):
                                                                   "The screenshot is no longer available - take it again.")}
     try:
         rez = korepetitorius.klausti(DUOM, duom.get("tekstas", ""), rezimas=duom.get("rezimas"), kontekstas=kont,
-                                     priedas=duom.get("priedas"), kalba=kalba, programa=duom.get("programa"), ekranas=ekr)
+                                     priedas=duom.get("priedas"), kalba=kalba, programa=duom.get("programa"), ekranas=ekr,
+                                     tema=duom.get("tema"))
     except ai_tiekejai.AIKlaida as e:
         if e.techninis:
             rasyti_zurnala(f"AI ({e.kodas}): {e.techninis[:300]}")
@@ -1314,13 +1316,49 @@ def kor_klausti(duom):
     return {"ok": True, **rez}
 
 
-def kor_isvalyti(_):
-    korepetitorius.isvalyti()
+def _kor_programa(duom):
+    p = (duom or {}).get("programa")
+    return p if p in programos.PROGRAMOS else korepetitorius.nustatymai(DUOM)["programa"]
+
+
+def kor_isvalyti(duom):
+    """„Naujas pokalbis“ (programai) arba {viskas: true} - visi pokalbiai ir pažanga (Nustatymai)."""
+    duom = duom or {}
+    if duom.get("viskas"):
+        pazanga.istrinti_viska(DUOM)
+    else:
+        korepetitorius.isvalyti(DUOM, _kor_programa(duom))
     return {"ok": True}
 
 
+def kor_pokalbis(duom):
+    """Išsaugotas programos pokalbis, užduoties planas ir temų pažanga - sąsajai atkurti po paleidimo."""
+    prog = _kor_programa(duom)
+    return {"ok": True, "programa": prog, **pazanga.sasajai(DUOM, prog), "pazanga": pazanga.viesa(DUOM, prog)}
+
+
+def kor_pazanga(duom):
+    """Studentas pats: {tema, ismokta} - varnelė temai; {punktas, atlikta} - plano žingsnis; {planas_istrinti} - planas."""
+    duom = duom or {}
+    prog = _kor_programa(duom)
+    if duom.get("tema"):
+        if not pazanga.pazymeti(DUOM, prog, duom["tema"], bool(duom.get("ismokta")), "studentas"):
+            return {"ok": False, "klaida": tr("Nežinoma tema.", "Unknown topic.")}
+    elif duom.get("punktas") is not None:
+        try:
+            nr = int(duom["punktas"])
+        except (TypeError, ValueError):
+            nr = 0
+        if not pazanga.atlikta(DUOM, prog, nr, bool(duom.get("atlikta")), "studentas"):
+            return {"ok": False, "klaida": tr("Tokio plano žingsnio nėra.", "There is no such plan step.")}
+    elif duom.get("planas_istrinti"):
+        pazanga.istrinti_plana(DUOM, prog)
+    return {"ok": True, "programa": prog, "pazanga": pazanga.viesa(DUOM, prog), "planas": pazanga.sasajai(DUOM, prog)["planas"]}
+
+
 # ================================================================== kitos programos ir „Mato ekraną“ (2.1)
-# Ekrano nuotraukos laikomos tik atmintyje (paskutinės kelios) - į diską ir žurnalą nepatenka.
+# Ekrano nuotraukos laikomos atmintyje (paskutinės kelios), kol studentas jas siunčia su klausimu; išsiųstos lieka tik
+# jo išsaugotame pokalbyje (Dokumentai\Monge\pokalbiai, pazanga.py). Į žurnalą nepatenka.
 EKRANAI = {"n": 0, "sar": {}}
 _EKRANU_UZRAKTAS = threading.Lock()
 MAKS_EKRANU = 6
@@ -1479,7 +1517,8 @@ class BrezlyTvarkykle(P.Tvarkykle):
         "/api/ivykiai", "/api/ataskaita", "/api/duomenys", "/api/js_klaida", "/api/progresas_eksportuoti",
         "/api/progresas_importuoti", "/api/destytojo_ataskaita", "/api/atnaujinimai", "/api/aplinka",
         "/api/langas", "/api/praktika_aplankas", "/api/paleisti_autocad", "/api/mirkteleti", "/api/issukis_baigti",
-        "/api/kor_nustatymai", "/api/kor_isvalyti", "/api/programos", "/api/ekranas_gauti", "/api/ekranas_rodyti"})
+        "/api/kor_nustatymai", "/api/kor_isvalyti", "/api/programos", "/api/ekranas_gauti", "/api/ekranas_rodyti",
+        "/api/kor_pokalbis", "/api/kor_pazanga"})
     # AI užklausos ilgos (iki ~1 min.) ir be AutoCAD - savo gijose, kad nieko neužlaikytų
     LYGIAGRETUS = frozenset({"/api/ping", "/api/ivykiai", "/api/atnaujinimai", "/api/js_klaida",
                              "/api/kor_klausti", "/api/kor_tikrinti_rakta", "/api/ekranas", "/api/jungtis"})
@@ -1522,7 +1561,8 @@ class BrezlyTvarkykle(P.Tvarkykle):
         "/api/kt_uzduotis_pradeti": kt_uzduotis_pradeti, "/api/kt_uzduotis_tikrinti": kt_uzduotis_tikrinti,
         "/api/kor_nustatymai": kor_nustatymai, "/api/kor_tikrinti_rakta": kor_tikrinti_rakta,
         "/api/kor_kontekstas": kor_kontekstas, "/api/akis": akis, "/api/kor_klausti": kor_klausti,
-        "/api/kor_isvalyti": kor_isvalyti, "/api/programos": programos_sarasas, "/api/ekranas": ekranas,
+        "/api/kor_isvalyti": kor_isvalyti, "/api/kor_pokalbis": kor_pokalbis, "/api/kor_pazanga": kor_pazanga,
+        "/api/programos": programos_sarasas, "/api/ekranas": ekranas,
         "/api/ekranas_gauti": ekranas_gauti, "/api/ekranas_rodyti": ekranas_rodyti, "/api/jungtis": jungtis,
         **{f"/api/k_{f.__name__[2:]}": _kurejui(f) for f in (k_busena, k_imitacija, k_funkcijos, k_zurnalas,
                                                            k_acad, k_slaptazodis, k_nuotrauka)},
