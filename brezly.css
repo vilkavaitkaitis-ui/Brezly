@@ -756,6 +756,41 @@ h2{font:600 12px var(--kond);letter-spacing:.14em;text-transform:uppercase;color
   --gerai-fonas:rgba(47,122,82,.1); --blogai-fonas:rgba(184,50,42,.09); --ispejimo-fonas:rgba(138,106,0,.09);
 }
 
+/* ===================== MONGE 2.3: „Stiklas“ - tamsus stiklas, violetinis akcentas (tema „stiklas“, numatytoji) =====================
+   Nuotaika: tamsus fonas #08080B su švytėjimu (violetinis viršuje dešinėje, žydras apačioje kairėje), stiklinės kortelės,
+   kapsulės, Geist šriftas be pasvirimo, pavadinimas violetiniu gradientu. Įjungiama html.stiklas (brezly.js taikytiTema). */
+html.stiklas[data-theme="dark"]{
+  --accent:#B9A6FF; --accent2:#4CC9F0; --bg:#08080B;
+  --fonas:radial-gradient(900px 600px at 85% -10%,rgba(124,92,255,.22),transparent 60%),radial-gradient(700px 500px at -10% 110%,rgba(76,201,240,.12),transparent 60%),#08080B;
+  --svytis-1:rgba(124,92,255,.30); --svytis-2:rgba(76,201,240,.16);
+  --panel:rgba(20,20,26,.72); --card:rgba(26,26,33,.72); --card-hi:rgba(255,255,255,.06); --card-auk:rgba(255,255,255,.09);
+  --line:rgba(255,255,255,.08); --line-stipri:rgba(255,255,255,.22); --blyksnis:rgba(255,255,255,.06);
+  --text:#F2F2F7; --muted:#9C9CAB; --ok:#5BE39B; --err:#FF8A9B; --cmd:#0B0B10;
+  --accent-soft:rgba(124,92,255,.16); --blyski:rgba(255,255,255,.04); --pasirinkta:#7C5CFF; --pasirinkta-t:#FFFFFF;
+  --lango-fonas:rgba(26,26,33,.92); --burbulo-fonas:rgba(30,30,38,.92);
+  --stiklas-blur:blur(22px) saturate(160%);
+  --cta:linear-gradient(180deg,#8E72FF,#6B4BF2); --cta-tekstas:#FFFFFF;
+  --cta-seselis:0 10px 30px -8px rgba(124,92,255,.65); --cta-blyksnis:inset 0 1px 0 rgba(255,255,255,.25);
+  --seselis-mazas:0 2px 10px rgba(0,0,0,.35); --seselis-korteles:0 24px 60px -24px rgba(0,0,0,.8);
+  --gerai-fonas:rgba(91,227,155,.12); --blogai-fonas:rgba(255,138,155,.12); --ispejimo-fonas:rgba(255,183,3,.1);
+  --tinklelis:rgba(255,255,255,.025); --asis:rgba(185,166,255,.10);
+  /* 2.2 žetonai, kuriuos naudoja sąsaja: AI žymės - violetinės, mono etiketės - žydros */
+  --vermilionas:#9F86FF; --naktis:#08080B; --plienas:#7FD3F2; --zymes-halo:rgba(124,92,255,.28); --ispejimas:#FFB703;
+  --font:"Geist","Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;
+  --kond:"Geist","Segoe UI Variable Display","Segoe UI",system-ui,sans-serif;
+  --mono:"Geist Mono","Cascadia Mono",Consolas,monospace;
+  --r:18px; --spind:18px;
+  /* tik „Stiklo“ sluoksniui (failo gale) */
+  --stiklas-korta:linear-gradient(180deg,rgba(32,32,40,.78),rgba(20,20,26,.78)); --stiklas-korta-blyksnis:inset 0 1px 0 rgba(255,255,255,.05);
+  --stiklas-juosta:rgba(8,8,11,.6); --stiklas-apacia:rgba(8,8,11,.7);
+  --stiklas-zyme:rgba(124,92,255,.18); --stiklas-zyme-t:#CFC3FF;
+  --stiklas-akt:rgba(255,255,255,.08); --stiklas-akt-r:inset 0 0 0 1px rgba(255,255,255,.10);
+  --stiklas-violetine:#7C5CFF; --stiklas-fokusas:0 0 0 3px rgba(124,92,255,.25); --stiklas-ivestis:rgba(255,255,255,.04);
+  --stiklas-fonas:radial-gradient(900px 620px at 88% -8%,rgba(124,92,255,.26),transparent 62%),radial-gradient(760px 520px at -8% 108%,rgba(76,201,240,.13),transparent 60%),linear-gradient(rgba(255,255,255,.018) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.018) 1px,transparent 1px);
+  --stiklas-antraste:linear-gradient(90deg,#FFFFFF 0%,#D9CFFF 55%,#9F86FF 100%);
+  --stiklas-nuoroda:#B9A6FF; --stiklas-nuoroda-h:#D9CFFF;
+}
+
 /* == ŽETONŲ PABAIGA == */
 *,*::before,*::after{border-radius:0!important}
 .bh-burb,.pr-ok,.sukasi,#atlygis .apsk,.stebiu .akis,.v-tsk,.taskelis{border-radius:50%!important}
@@ -1801,3 +1836,39 @@ code.kelias{font:500 12.5px var(--mono);color:var(--plienas)}
 .kor-pr-testi b{color:var(--text)}
 @media (min-width:901px){.kor-sonas{max-height:calc(100vh - 200px);overflow:auto}}
 .kor-pr-testi{grid-column:1/-1}
+
+/* ===================== MONGE 2.3: „Stiklas“ - sąsaja (spalvos tik per žetonus, žr. „Stiklas“ žetonų bloke) ===================== */
+html.stiklas,html.stiklas body{background-color:var(--bg)!important}
+html.stiklas body{background-image:var(--stiklas-fonas)!important;background-size:auto,auto,48px 48px,48px 48px!important;background-position:0 0!important;background-attachment:fixed!important}
+html.stiklas body::before{content:none!important}
+html.stiklas main{background:transparent}
+html.stiklas :is(h1,h2,h3){font-family:var(--kond);font-style:normal;letter-spacing:-.02em;font-weight:700}
+html.stiklas :is(.kor-pokalbis,.kor-sonas,.nust-gr){background:var(--stiklas-korta)!important;border:1px solid var(--line)!important;
+  -webkit-backdrop-filter:var(--stiklas-blur);backdrop-filter:var(--stiklas-blur);box-shadow:var(--seselis-korteles),var(--stiklas-korta-blyksnis)!important}
+html.stiklas .nust-gr{border-radius:24px!important}
+html.stiklas #galva{background:var(--stiklas-juosta)!important;-webkit-backdrop-filter:var(--stiklas-blur);backdrop-filter:var(--stiklas-blur);border-bottom:1px solid var(--line)!important;position:sticky;top:0;z-index:5}
+html.stiklas #galva .logo{background:transparent;color:var(--text)}
+html.stiklas #galva .logo b{font:700 22px/1 var(--kond)!important;letter-spacing:-.03em!important}
+html.stiklas #galva .v-zyme{background:var(--stiklas-zyme)!important;color:var(--stiklas-zyme-t)!important;border-color:transparent!important;border-radius:999px!important}
+html.stiklas #galva .nav button.akt{background:var(--stiklas-akt)!important;color:var(--text)!important;border-color:transparent!important;box-shadow:var(--stiklas-akt-r)!important}
+html.stiklas :is(.btn.pagr,.kor-tikr,.cta){background:var(--cta)!important;color:var(--cta-tekstas)!important;border-color:transparent!important;box-shadow:var(--cta-seselis),var(--cta-blyksnis)!important}
+html.stiklas :is(.btn.pagr,.kor-tikr,.cta):hover{filter:brightness(1.08)}
+html.stiklas :is(input:not([type=checkbox]):not([type=radio]),textarea,select){background:var(--stiklas-ivestis);border-color:var(--line)}
+html.stiklas :is(input,textarea,select):focus-visible{border-color:var(--stiklas-violetine);box-shadow:var(--stiklas-fokusas);outline:none}
+html.stiklas .kor-eil:focus-within{border-color:var(--stiklas-violetine)!important;box-shadow:var(--stiklas-fokusas)!important}
+html.stiklas #apacia{background:var(--stiklas-apacia)!important;border-top:1px solid var(--line)!important;-webkit-backdrop-filter:var(--stiklas-blur);backdrop-filter:var(--stiklas-blur)}
+html.stiklas ::selection{background:var(--stiklas-violetine);color:var(--pasirinkta-t)}
+html.stiklas :focus-visible{outline-color:var(--stiklas-violetine)!important}
+html.stiklas :is(.ant1,#vidus h1){font:700 42px/1.15 var(--kond)!important;letter-spacing:-.03em!important;background:var(--stiklas-antraste);
+  -webkit-background-clip:text;background-clip:text;color:transparent!important;padding-bottom:2px}
+html.stiklas .kor-tuscia h2{font:700 30px/1.2 var(--kond)!important;letter-spacing:-.02em!important}
+html.stiklas .kor-vedlys h2{font:700 36px/1.15 var(--kond)!important;letter-spacing:-.025em!important}
+html.stiklas .mi-v .t b{font:600 16px var(--kond)!important}
+html.stiklas #uzsklanda h1{font:700 64px/1 var(--kond)!important;letter-spacing:-.04em!important}
+html.stiklas a{color:var(--stiklas-nuoroda)}
+html.stiklas a:hover{color:var(--stiklas-nuoroda-h)}
+html.stiklas .pasir button[aria-pressed="true"],html.stiklas .kor-rez button.akt,html.stiklas .kor-prog button[aria-pressed="true"]{background:var(--pasirinkta)!important;color:var(--pasirinkta-t)!important}
+html.stiklas .kor-tema.ismokta::before{color:var(--ok)!important}
+@media (max-width:560px){html.stiklas :is(.ant1,#vidus h1){font-size:30px!important}}
+@media (prefers-reduced-transparency:reduce){html.stiklas :is(.kor-pokalbis,.kor-sonas,.nust-gr,#galva,#apacia){-webkit-backdrop-filter:none!important;backdrop-filter:none!important}}
+@media (max-width:600px){.nust-eil .pasir{flex-wrap:wrap;max-width:100%;border-radius:18px!important}}

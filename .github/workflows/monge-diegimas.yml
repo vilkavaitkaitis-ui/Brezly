@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write     # juodraštinis (nematomas) Release „monge-bandymas“
 
 concurrency:
   group: monge-${{ github.ref }}
@@ -75,3 +75,23 @@ jobs:
           name: Monge_Setup
           path: isvestis/Monge_Setup.exe
           retention-days: 30
+
+      # Artefaktų Claude aplinka parsisiųsti negali, todėl Monge_Setup.exe dar įkeliamas į juodraštinį (vartotojams
+      # nematomą) Release „monge-bandymas“ - iš ten Claude jį perduoda Viliui į kompiuterį.
+      - name: Juodraštinis Release „monge-bandymas“
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -e
+          id=$(gh api "repos/$GH_REPO/releases?per_page=50" --jq '.[] | select(.draft and .name=="monge-bandymas") | .id' | head -1)
+          if [ -z "$id" ]; then
+            id=$(gh api -X POST "repos/$GH_REPO/releases" -f tag_name=monge-bandymas -f name=monge-bandymas -F draft=true -F prerelease=true \
+                 -f target_commitish="$GITHUB_SHA" -f body="Monge bandomasis surinkimas (ne vartotojams)." --jq .id)
+          fi
+          n=Monge_Setup.exe
+          old=$(gh api "repos/$GH_REPO/releases/$id/assets" --jq ".[] | select(.name==\"$n\") | .id")
+          [ -n "$old" ] && gh api -X DELETE "repos/$GH_REPO/releases/assets/$old"
+          gh api -X POST -H "Content-Type: application/octet-stream" --input "isvestis/$n" \
+            "https://uploads.github.com/repos/$GH_REPO/releases/$id/assets?name=$n" --jq '.name+" "+(.size|tostring)'
