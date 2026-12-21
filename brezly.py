@@ -41,7 +41,10 @@ import ai_tiekejai              # noqa: E402
 import brezinio_santrauka       # noqa: E402
 import destytojo_akis           # noqa: E402
 import korepetitorius           # noqa: E402
+import mini_testas              # noqa: E402
 import pazanga                  # noqa: E402
+import planai                   # noqa: E402
+import reikalavimai             # noqa: E402
 import programos                # noqa: E402
 import jungtys                  # noqa: E402
 
@@ -72,10 +75,15 @@ def _versija():
 
 
 VERSIJA_BREZLY = _versija()
-LANGO_PAVADINIMAS = "Monge"
+# Bandomoji versija („Monge Bandymas“): failas bandymas.txt šalia programos (įdeda tik bandomasis surinkimas) arba
+# MONGE_BANDYMAS=1. Atskiras pavadinimas, duomenų aplankas ir prievadas - tikras Monge ir jo pokalbiai nepaliečiami.
+BANDYMAS = os.environ.get("MONGE_BANDYMAS") == "1" or os.path.exists(os.path.join(PROGRAMOS_APLANKAS, "bandymas.txt"))
+PROGRAMOS_VARDAS = "Monge Bandymas" if BANDYMAS else "Monge"
+LANGO_PAVADINIMAS = PROGRAMOS_VARDAS
+PRIEVADAS = 8742 if BANDYMAS else 8732
 # Atnaujinimų aprašas (JSON: {"versija","zip","setup","pastabos"}). Tuščias - tikrinimas išjungtas.
 def _atnaujinimu_url():
-    if P.SUPAKUOTA:             # Microsoft Store versiją atnaujina pati parduotuvė
+    if P.SUPAKUOTA or BANDYMAS:     # Store versiją atnaujina parduotuvė; bandomoji neatnaujinama į tikrą Monge
         return ""
     if os.environ.get("BREZLY_ATNAUJINIMAI"):
         return os.environ["BREZLY_ATNAUJINIMAI"]
@@ -101,19 +109,33 @@ def dokumentu_aplankas():
             import ctypes
             buf = ctypes.create_unicode_buffer(260)
             if ctypes.windll.shell32.SHGetFolderPathW(None, 5, None, 0, buf) == 0 and buf.value:
-                return os.path.join(buf.value, "Monge")
+                return os.path.join(buf.value, PROGRAMOS_VARDAS)
         except Exception:
             pass
-    return os.path.join(os.path.expanduser("~"), "Documents", "Monge")
+    return os.path.join(os.path.expanduser("~"), "Documents", PROGRAMOS_VARDAS)
 
 
 DUOM = dokumentu_aplankas()
 
 
+def _ai_is_monge():
+    """Bandomoji versija pirmą kartą pasiima AI nustatymus (ai.json) iš tikro Monge, kad nereikėtų iš naujo įvesti rakto.
+    Pokalbiai, pažanga ir planas - atskiri."""
+    if not BANDYMAS or os.environ.get("BREZLY_DUOMENYS") or os.path.exists(os.path.join(DUOM, "ai.json")):
+        return
+    senas = os.path.join(os.path.dirname(DUOM), "Monge", "ai.json")
+    try:
+        if os.path.exists(senas):
+            os.makedirs(DUOM, exist_ok=True)
+            shutil.copy2(senas, os.path.join(DUOM, "ai.json"))
+    except OSError:
+        pass
+
+
 def _perkelti_is_brezly():
     """Monge - buvęs Brėžly: pirmą kartą paleidus perkeliami AI nustatymai ir pokalbiai iš Dokumentai\\Brezly
     (kad nereikėtų iš naujo įvesti rakto). Senas aplankas neliečiamas."""
-    if os.environ.get("BREZLY_DUOMENYS") or os.path.isdir(DUOM):
+    if os.environ.get("BREZLY_DUOMENYS") or os.path.isdir(DUOM) or BANDYMAS:
         return
     senas = os.path.join(os.path.dirname(DUOM), "Brezly")
     if not os.path.isdir(senas):
@@ -129,6 +151,7 @@ def _perkelti_is_brezly():
 
 
 _perkelti_is_brezly()
+_ai_is_monge()
 PROGRESAS = os.path.join(DUOM, "progresas.json")
 ZURNALAS = os.path.join(DUOM, "brezly.log")
 # Kur programa rašo savo failus (klaida.txt, kūrėjo nustatymai): šalia programos, o MSIX pakete
@@ -459,6 +482,7 @@ def paleisti_autocad(_):
 def info(duom):
     kalba = vertimas.nustatyti((duom or {}).get("kalba") or "lt")
     return {"ok": True, "versija": VERSIJA_BREZLY, "kalba": kalba, "testavimas": _testavimo_nustatymai() is not None,
+            "bandymas": BANDYMAS, "pavadinimas": PROGRAMOS_VARDAS,
             "funkcijos": funkcijos(),
             "langas": dict(P.LANGAS), "klavisai": KLAVISAI, "ekranas": P.darbo_sritis(),
             "atnaujinimai": bool(ATNAUJINIMU_URL), "duomenys": DUOM, "windows": WINDOWS,
@@ -1305,6 +1329,11 @@ def kor_klausti(duom):
         if not ekr:
             return {"ok": False, "kodas": "priedas", "klaida": tr("Ekrano nuotrauka nebeprieinama - nufotografuok dar kartą.",
                                                                   "The screenshot is no longer available - take it again.")}
+    n = korepetitorius.nustatymai(DUOM)
+    patikra = bool(duom.get("patikra")) or (duom.get("rezimas") or n["rezimas"]) == "atsiskaitymas"
+    riba = planai.galima(DUOM, patikra)
+    if riba:
+        return {"ok": False, "kodas": "riba", "klaida": riba, "pasiulymai": ["planai"], "monge_planas": planai.viesas(DUOM)}
     try:
         rez = korepetitorius.klausti(DUOM, duom.get("tekstas", ""), rezimas=duom.get("rezimas"), kontekstas=kont,
                                      priedas=duom.get("priedas"), kalba=kalba, programa=duom.get("programa"), ekranas=ekr,
@@ -1312,8 +1341,9 @@ def kor_klausti(duom):
     except ai_tiekejai.AIKlaida as e:
         if e.techninis:
             rasyti_zurnala(f"AI ({e.kodas}): {e.techninis[:300]}")
-        return {"ok": False, "kodas": e.kodas, "klaida": e.pranesimas}
-    return {"ok": True, **rez}
+        return {"ok": False, "kodas": e.kodas, "klaida": e.pranesimas, "pasiulymai": korepetitorius.pasiulymai(e.kodas, n)}
+    planai.skaiciuoti(DUOM, patikra)
+    return {"ok": True, **rez, "monge_planas": planai.viesas(DUOM)}
 
 
 def _kor_programa(duom):
@@ -1338,9 +1368,13 @@ def kor_pokalbis(duom):
 
 
 def kor_pazanga(duom):
-    """Studentas pats: {tema, ismokta} - varnelė temai; {punktas, atlikta} - plano žingsnis; {planas_istrinti} - planas."""
+    """Studentas pats: {tema, ismokta} - varnelė temai; {punktas, atlikta} - plano žingsnis; {planas_istrinti} - planas.
+    2.4: uždėti varnelę temai galima tik išlaikius mini testą (/api/kor_testas) - nuimti galima visada."""
     duom = duom or {}
     prog = _kor_programa(duom)
+    if duom.get("tema") and duom.get("ismokta") and korepetitorius.TESTAS_PRIES_ISMOKTA:
+        return {"ok": False, "kodas": "testas", "klaida": tr("Pirma atsakyk į 3 klausimus.", "Answer 3 questions first."),
+                "programa": prog, "pazanga": pazanga.viesa(DUOM, prog), "planas": pazanga.sasajai(DUOM, prog)["planas"]}
     if duom.get("tema"):
         if not pazanga.pazymeti(DUOM, prog, duom["tema"], bool(duom.get("ismokta")), "studentas"):
             return {"ok": False, "klaida": tr("Nežinoma tema.", "Unknown topic.")}
@@ -1354,6 +1388,88 @@ def kor_pazanga(duom):
     elif duom.get("planas_istrinti"):
         pazanga.istrinti_plana(DUOM, prog)
     return {"ok": True, "programa": prog, "pazanga": pazanga.viesa(DUOM, prog), "planas": pazanga.sasajai(DUOM, prog)["planas"]}
+
+
+# ================================================================== planai, kurso reikalavimai, mini testas (2.4 bandomoji)
+def kor_planas(duom):
+    """{} - planas ir ribos; {raktas} - atrakinti; {isbandyti: planas} - bandomasis raktas (tik bandomojoje versijoje);
+    {nemokamas: true} - grįžti į nemokamą; {nunulinti: true} - skaitikliai iš naujo (tik bandomojoje)."""
+    duom = duom or {}
+    vertimas.nustatyti(duom.get("kalba") or vertimas.kalba())
+    pranesimas = ""
+    if duom.get("raktas"):
+        ok, pranesimas = planai.aktyvuoti(DUOM, str(duom["raktas"])[:60])
+        if not ok:
+            return {"ok": False, "klaida": pranesimas, "monge_planas": planai.viesas(DUOM)}
+    elif duom.get("isbandyti"):
+        if not BANDYMAS or duom["isbandyti"] not in planai.MOKAMI:
+            return {"ok": False, "klaida": tr("Šio plano išbandyti negalima.", "This plan can't be tried.")}
+        _, pranesimas = planai.aktyvuoti(DUOM, planai.bandomasis_raktas(duom["isbandyti"]))
+    elif duom.get("nemokamas"):
+        planai.nemokamas(DUOM)
+    elif duom.get("nunulinti") and BANDYMAS:
+        planai.nunulinti(DUOM)
+    return {"ok": True, "pranesimas": pranesimas, "bandymas": BANDYMAS, "monge_planas": planai.viesas(DUOM)}
+
+
+def kor_reikalavimai(duom):
+    """Kurso reikalavimai programai: {} - gauti; {priedas} - nuskaityti lapą su AI; {tekstas} - įklijuotas tekstas;
+    {prideti} - viena taisyklė; {trinti: nr}; {istrinti: true}."""
+    duom = duom or {}
+    kalba = vertimas.nustatyti(duom.get("kalba") or vertimas.kalba())
+    prog = _kor_programa(duom)
+    if duom.get("priedas"):
+        try:
+            korepetitorius.istraukti_reikalavimus(DUOM, prog, duom["priedas"], kalba)
+        except ai_tiekejai.AIKlaida as e:
+            if e.techninis:
+                rasyti_zurnala(f"AI reikalavimai ({e.kodas}): {e.techninis[:300]}")
+            return {"ok": False, "kodas": e.kodas, "klaida": e.pranesimas, "reikalavimai": reikalavimai.gauti(DUOM, prog)}
+    elif duom.get("tekstas") is not None:
+        taisykles = reikalavimai.is_teksto(duom["tekstas"])
+        if not taisykles:
+            return {"ok": False, "klaida": tr("Įklijuok bent vieną reikalavimą (po vieną eilutėje).",
+                                              "Paste at least one requirement (one per line)."), "reikalavimai": reikalavimai.gauti(DUOM, prog)}
+        reikalavimai.issaugoti(DUOM, prog, taisykles, str(duom.get("pavadinimas") or ""), "tekstas", "studentas")
+    elif duom.get("prideti") is not None:
+        if not reikalavimai.prideti(DUOM, prog, duom["prideti"]):
+            return {"ok": False, "klaida": tr("Reikalavimas per trumpas arba jų jau per daug.", "The requirement is too short or there are too many."),
+                    "reikalavimai": reikalavimai.gauti(DUOM, prog)}
+    elif duom.get("trinti") is not None:
+        try:
+            nr = int(duom["trinti"])
+        except (TypeError, ValueError):
+            nr = 0
+        reikalavimai.trinti(DUOM, prog, nr)
+    elif duom.get("istrinti"):
+        reikalavimai.istrinti(DUOM, prog)
+    return {"ok": True, "programa": prog, "reikalavimai": reikalavimai.gauti(DUOM, prog)}
+
+
+def kor_testas(duom):
+    """Mini testas temai {programa, tema} -> klausimai (be teisingų atsakymų)."""
+    duom = duom or {}
+    kalba = vertimas.nustatyti(duom.get("kalba") or vertimas.kalba())
+    prog = _kor_programa(duom)
+    try:
+        t = korepetitorius.sudaryti_testa(DUOM, prog, str(duom.get("tema") or ""), kalba)
+    except ai_tiekejai.AIKlaida as e:
+        if e.techninis:
+            rasyti_zurnala(f"AI testas ({e.kodas}): {e.techninis[:300]}")
+        return {"ok": False, "kodas": e.kodas, "klaida": e.pranesimas}
+    return {"ok": True, **t}
+
+
+def kor_testas_atsakyti(duom):
+    """{id, atsakymai: [variantų numeriai]} -> rezultatai; išlaikius - tema pažymima išmokta."""
+    duom = duom or {}
+    vertimas.nustatyti(duom.get("kalba") or vertimas.kalba())
+    r = mini_testas.atsakyti(duom.get("id"), duom.get("atsakymai") or [])
+    if not r:
+        return {"ok": False, "klaida": tr("Testas nebegalioja - pradėk iš naujo.", "The quiz has expired - start again.")}
+    if r["islaikyta"]:
+        pazanga.pazymeti(DUOM, r["programa"], r["tema"], True, "testas")
+    return {"ok": True, **r, "pazanga": pazanga.viesa(DUOM, r["programa"])}
 
 
 # ================================================================== kitos programos ir „Mato ekraną“ (2.1)
@@ -1509,6 +1625,7 @@ def _su_zurnalu(f):
 
 class BrezlyTvarkykle(P.Tvarkykle):
     HTML = "brezly.html"
+    PAVADINIMAS = PROGRAMOS_VARDAS
     IKONA = "brezly.ico"
     FAILAI = ("brezly.css", "brezly.js", "sasaja_en.json", "mokymas.js", "zinynas.json", "korepetitorius.js")
     # Be AutoCAD - atsakoma iškart, net kai AutoCAD užimtas (kitos užklausos eina per AutoCAD eilę)
@@ -1518,10 +1635,11 @@ class BrezlyTvarkykle(P.Tvarkykle):
         "/api/progresas_importuoti", "/api/destytojo_ataskaita", "/api/atnaujinimai", "/api/aplinka",
         "/api/langas", "/api/praktika_aplankas", "/api/paleisti_autocad", "/api/mirkteleti", "/api/issukis_baigti",
         "/api/kor_nustatymai", "/api/kor_isvalyti", "/api/programos", "/api/ekranas_gauti", "/api/ekranas_rodyti",
-        "/api/kor_pokalbis", "/api/kor_pazanga"})
+        "/api/kor_pokalbis", "/api/kor_pazanga", "/api/kor_planas", "/api/kor_testas_atsakyti"})
     # AI užklausos ilgos (iki ~1 min.) ir be AutoCAD - savo gijose, kad nieko neužlaikytų
     LYGIAGRETUS = frozenset({"/api/ping", "/api/ivykiai", "/api/atnaujinimai", "/api/js_klaida",
-                             "/api/kor_klausti", "/api/kor_tikrinti_rakta", "/api/ekranas", "/api/jungtis"})
+                             "/api/kor_klausti", "/api/kor_tikrinti_rakta", "/api/ekranas", "/api/jungtis",
+                             "/api/kor_reikalavimai", "/api/kor_testas"})
 
     def nelaukti(self, kelias, duom):
         if kelias == "/api/tikrinti" and duom.get("tyliai"):
@@ -1562,6 +1680,8 @@ class BrezlyTvarkykle(P.Tvarkykle):
         "/api/kor_nustatymai": kor_nustatymai, "/api/kor_tikrinti_rakta": kor_tikrinti_rakta,
         "/api/kor_kontekstas": kor_kontekstas, "/api/akis": akis, "/api/kor_klausti": kor_klausti,
         "/api/kor_isvalyti": kor_isvalyti, "/api/kor_pokalbis": kor_pokalbis, "/api/kor_pazanga": kor_pazanga,
+        "/api/kor_planas": kor_planas, "/api/kor_reikalavimai": kor_reikalavimai, "/api/kor_testas": kor_testas,
+        "/api/kor_testas_atsakyti": kor_testas_atsakyti,
         "/api/programos": programos_sarasas, "/api/ekranas": ekranas,
         "/api/ekranas_gauti": ekranas_gauti, "/api/ekranas_rodyti": ekranas_rodyti, "/api/jungtis": jungtis,
         **{f"/api/k_{f.__name__[2:]}": _kurejui(f) for f in (k_busena, k_imitacija, k_funkcijos, k_zurnalas,
@@ -1585,7 +1705,7 @@ if __name__ == "__main__":
     if WINDOWS:
         threading.Thread(target=lambda: _saugiai(klavisu_gija), daemon=True).start()
     try:
-        P.main(BrezlyTvarkykle, 8732)
+        P.main(BrezlyTvarkykle, PRIEVADAS)
     except Exception:
         rasyti_zurnala("Paleidimas: " + traceback.format_exc())
         os.makedirs(RASOMAS_APLANKAS, exist_ok=True)

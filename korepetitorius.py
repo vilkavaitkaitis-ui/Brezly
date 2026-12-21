@@ -19,8 +19,10 @@ import time
 import ai_tiekejai as AI
 import destytojo_akis
 import jungtys
+import mini_testas
 import pazanga
 import programos
+import reikalavimai
 from vertimas import tr
 
 PROGRAMOS_APLANKAS = os.path.dirname(os.path.abspath(sys.executable if getattr(sys, "frozen", False) else __file__))
@@ -30,6 +32,11 @@ MAKS_PRIEDAS = 10 * 1024 * 1024
 PRIEDU_TIPAI = ("image/png", "image/jpeg", "image/webp", "application/pdf")
 # Mokymosi kelias: AI pagal jį veda „nuo nulio“ ir siūlo kitą temą. Pavadinimai rodomi sąsajoje.
 TEMOS = programos.PROGRAMOS["autocad"]["temos"]
+# 2.4 (bandomoji): AI žymė [[ismokta]] temos iškart nepažymi - studentas pirma atsako į mini testą (mini_testas.py)
+TESTAS_PRIES_ISMOKTA = True
+# Kai pagrindinis AI neatsako dėl šių priežasčių, bandomas kitas (Monge AI arba studento raktas kitam tiekėjui)
+ATSARGINIAI_KODAI = ("limitas", "tiekejas", "tinklas", "modelis")
+ATSARGINIO_LAIKAS = 45
 # Pokalbis (žinutės, paskutinė įkelta užduotis, užduoties planas) - pazanga.py: atskirai kiekvienai programai, išsaugomas diske.
 
 
@@ -189,7 +196,7 @@ TELEFONO_INSTRUKCIJA = (
     "Atsakymai telefonui - dar trumpesni: iki 120 žodžių, žingsniai po vieną eilutę.")
 
 
-def sistema(rezimas, kalba="lt", programa=programos.NUMATYTA, telefonas=False, pazangos=""):
+def sistema(rezimas, kalba="lt", programa=programos.NUMATYTA, telefonas=False, pazangos="", reikalavimu=""):
     """telefonas=True - Monge telefono programėlei: be ryšio su programa, tik nuotraukos.
     pazangos - studento pažanga ir užduoties planas (pazanga.tekstas_ai), tik kompiuteryje."""
     lt = kalba != "en"
@@ -222,6 +229,7 @@ def sistema(rezimas, kalba="lt", programa=programos.NUMATYTA, telefonas=False, p
         TELEFONO_INSTRUKCIJA if telefonas else EKRANO_INSTRUKCIJA,
         "" if telefonas else ZYMIU_INSTRUKCIJA,
         "" if telefonas else pazangos,
+        "" if telefonas else reikalavimu,
         _rezimo_instrukcija(rezimas if rezimas in REZIMAI else "mokytis", programa, telefonas),
     ] if x)
 
@@ -277,6 +285,54 @@ def _priedas(p):
     return {"tipas": tipas, "duomenys": duom, "vardas": str(p.get("vardas") or "")[:120]}
 
 
+def _atsarginiai(n, zinutes):
+    """Kiti tiekėjai, kuriuos galima bandyti: Monge AI (be rakto) ir tie, kuriems studentas įvedė raktą.
+    Tik tie, kurie priima pridėtų failų tipus (PDF skaito tik Gemini ir Claude)."""
+    tipai = {p.get("tipas") for z in zinutes for p in z.get("priedai") or []}
+    eile = ["gemini", "groq", "claude"] if n["tiekejas"] == "monge" else ["monge", "gemini", "groq", "claude"]
+    return [k for k in eile if k != n["tiekejas"] and (AI.be_rakto(k) or n["raktai"].get(k))
+            and all(AI.palaiko_prieda(k, t) for t in tipai)]
+
+
+def klausti_ai(n, sistemos, zinutes):
+    """AI užklausa su atsarginiu tiekėju. Grąžina (tekstas, atsarginis|None).
+    atsarginis = {"tiekejas": vardas, "priezastis": kodėl pagrindinis neatsakė}. Visiems nepavykus - pirmoji AIKlaida
+    su pastaba, kuriuos dar bandyta."""
+    try:
+        return AI.klausti(n["tiekejas"], n["raktai"].get(n["tiekejas"], ""), sistemos, zinutes, modelis=n["modelis"] or None), None
+    except AI.AIKlaida as e:
+        pirma = e
+    if pirma.kodas not in ATSARGINIAI_KODAI:
+        raise pirma
+    bandyta = []
+    for k in _atsarginiai(n, zinutes):
+        bandyta.append(AI.pavadinimas(k))
+        try:
+            t = AI.klausti(k, n["raktai"].get(k, ""), sistemos, zinutes, laikas=ATSARGINIO_LAIKAS)
+        except AI.AIKlaida:
+            continue
+        return t, {"tiekejas": AI.pavadinimas(k), "id": k, "priezastis": pirma.pranesimas, "kodas": pirma.kodas}
+    if bandyta:
+        pirma.pranesimas += " " + tr(f"Bandžiau ir {', '.join(bandyta)} - irgi nepavyko.",
+                                     f"I also tried {', '.join(bandyta)} - that didn't work either.")
+    pirma.bandyta = bandyta
+    raise pirma
+
+
+def pasiulymai(kodas, n):
+    """Ką studentas gali padaryti po klaidos (sąsajos mygtukai)."""
+    turi_kita = any(n["raktai"].get(k) for k in ("gemini", "groq", "claude") if k != n["tiekejas"])
+    if kodas == "tinklas":
+        return ["kartoti"]
+    if kodas in ("limitas", "tiekejas"):
+        return ["kartoti"] + ([] if turi_kita else ["raktas"])
+    if kodas in ("raktas", "modelis"):
+        return ["nustatymai", "kartoti"] if kodas == "modelis" else ["nustatymai"]
+    if kodas in ("turinys", "kita"):
+        return ["kartoti"]
+    return []
+
+
 def klausti(aplankas, tekstas, rezimas=None, kontekstas=None, priedas=None, kalba="lt", programa=None, ekranas=None, tema=None):
     """Vienas klausimas korepetitoriui. Grąžina atsakymą (be žymių), žymes, pažangą ir planą arba kelia AI.AIKlaida.
     ekranas - programos lango nuotrauka {tipas, duomenys, pavadinimas, lango_pavadinimas, plotis, aukstis}:
@@ -327,15 +383,21 @@ def klausti(aplankas, tekstas, rezimas=None, kontekstas=None, priedas=None, kalb
         nauja["priedai"].append(ekr)
     zinutes.append(nauja)
     pradzia = time.time()
-    atsakymas = AI.klausti(n["tiekejas"], n["raktai"].get(n["tiekejas"], ""),
-                           sistema(rezimas, kalba, programa, pazangos=pazanga.tekstas_ai(aplankas, programa, planas)), zinutes,
-                           modelis=n["modelis"] or None)
+    atsakymas, atsarginis = klausti_ai(n, sistema(rezimas, kalba, programa, pazangos=pazanga.tekstas_ai(aplankas, programa, planas),
+                                                  reikalavimu=reikalavimai.tekstas_ai(aplankas, programa)), zinutes)
     atsakymas, iv = pazanga.istraukti(atsakymas, programa, uzduotis_ikelta=bool(p), uzduoties_vardas=(uzd or {}).get("vardas", ""))
     atsakymas, zymes = programos.istraukti_zymes(atsakymas)
     if iv["tema"]:
         pazanga.dabartine(aplankas, programa, iv["tema"])
+    testui = []
     for t in iv["ismokta"]:
-        pazanga.pazymeti(aplankas, programa, t, True, "ai")
+        if TESTAS_PRIES_ISMOKTA:
+            if pazanga.laukia_testo(aplankas, programa, t):
+                testui.append(t)
+        else:
+            pazanga.pazymeti(aplankas, programa, t, True, "ai")
+    if TESTAS_PRIES_ISMOKTA:
+        iv["ismokta"] = []
     laikas = time.strftime("%Y-%m-%d %H:%M")
     with pazanga.uzraktas():
         b = pazanga.pokalbis(aplankas, programa)
@@ -347,6 +409,8 @@ def klausti(aplankas, tekstas, rezimas=None, kontekstas=None, priedas=None, kalb
                     b["planas"]["punktai"][nr - 1].update({"atlikta": True, "kas": "ai"})
         vartotojo = {"role": "user", "tekstas": rodomas, "ai": ("(su ekrano nuotrauka) " if ekr else "") + tekstas, "laikas": laikas}
         atsako = {"role": "assistant", "tekstas": atsakymas, "laikas": laikas}
+        if atsarginis:
+            atsako["atsarginis"] = atsarginis["tiekejas"]
         if p:
             vartotojo["priedas"] = p["vardas"] or tr("Užduotis", "Task")
         if ekr:
@@ -365,5 +429,45 @@ def klausti(aplankas, tekstas, rezimas=None, kontekstas=None, priedas=None, kalb
     return {"atsakymas": atsakymas, "zymes": zymes if ekr else [], "rezimas": rezimas, "tiekejas": n["tiekejas"],
             "programa": programa, "sekundes": round(time.time() - pradzia, 1),
             "uzduotis": (uzd or {}).get("vardas", "") if uzd else "",
-            "pazanga": v, "planas": planas,
-            "ivykiai": {"ismokta": [vardai[t] for t in iv["ismokta"]], "planas": bool(iv["planas"]), "atlikta": iv["atlikta"]}}
+            "pazanga": v, "planas": planas, "atsarginis": atsarginis,
+            "ivykiai": {"ismokta": [vardai[t] for t in iv["ismokta"]], "planas": bool(iv["planas"]), "atlikta": iv["atlikta"],
+                        "testas": [{"id": t, "pavadinimas": vardai[t]} for t in testui]}}
+
+
+# ------------------------------------------------------------------ kurso reikalavimai ir mini testas (2.4)
+def istraukti_reikalavimus(aplankas, programa, priedas, kalba="lt"):
+    """Dėstytojo reikalavimų lapas (nuotrauka ar PDF) -> išsaugoti reikalavimai. Kelia AI.AIKlaida."""
+    p = _priedas(priedas)
+    if not p:
+        raise AI.AIKlaida("turinys", tr("Pridėk reikalavimų lapo nuotrauką ar PDF.", "Attach a photo or PDF of the requirements sheet."))
+    n = nustatymai(aplankas)
+    zinutes = [{"role": "user", "tekstas": tr("Ištrauk iš šio lapo reikalavimus.", "Extract the requirements from this sheet."),
+                "priedai": [{"tipas": p["tipas"], "duomenys": p["duomenys"]}]}]
+    if not AI.palaiko_prieda(n["tiekejas"], p["tipas"]):
+        kiti = _atsarginiai({**n, "tiekejas": "-"}, zinutes)
+        if not kiti:
+            raise AI.AIKlaida("priedas", tr("PDF skaito tik Gemini ir Claude. Įkelk lapo nuotrauką arba įklijuok tekstą.",
+                                            "Only Gemini and Claude read PDFs. Upload a photo of the sheet or paste the text."))
+        n = {**n, "tiekejas": kiti[0], "modelis": ""}
+    instr = reikalavimai.ISTRAUKIMO_INSTRUKCIJA + ("\nAtsakyk lietuviškai." if kalba != "en" else "\nWrite the rules in English.")
+    atsakymas, _ = klausti_ai(n, instr, zinutes)
+    pav, taisykles = reikalavimai.is_ai_atsakymo(atsakymas)
+    if not taisykles:
+        raise AI.AIKlaida("turinys", tr("Šiame lape neradau patikrinamų reikalavimų. Nufotografuok aiškiau arba įklijuok tekstą.",
+                                        "I couldn't find checkable requirements on this sheet. Take a clearer photo or paste the text."))
+    return reikalavimai.issaugoti(aplankas, programa, taisykles, pav or p["vardas"], "pdf" if p["tipas"] == "application/pdf" else "nuotrauka", "ai")
+
+
+def sudaryti_testa(aplankas, programa, tema, kalba="lt"):
+    """Mini testas temai: AutoCAD - iš pamokų, kitaip - AI sudaro. Kelia AI.AIKlaida."""
+    if programa not in programos.PROGRAMOS or tema not in [i for i, _, _ in programos.PROGRAMOS[programa]["temos"]]:
+        raise AI.AIKlaida("kita", tr("Nežinoma tema.", "Unknown topic."))
+    klausimai = mini_testas.is_pamoku(programa, tema, kalba)
+    if len(klausimai) < mini_testas.KLAUSIMU:
+        n = nustatymai(aplankas)
+        atsakymas, _ = klausti_ai(n, mini_testas.generavimo_instrukcija(programa, tema, kalba),
+                                  [{"role": "user", "tekstas": tr("Sudaryk testą.", "Make the quiz."), "priedai": []}])
+        klausimai = (klausimai + mini_testas.is_ai_atsakymo(atsakymas))[:mini_testas.KLAUSIMU]
+    if len(klausimai) < 2:
+        raise AI.AIKlaida("turinys", tr("Nepavyko sudaryti testo. Pabandyk dar kartą.", "Couldn't make the quiz. Try again."))
+    return mini_testas.pradeti(programa, tema, klausimai)

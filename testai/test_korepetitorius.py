@@ -453,10 +453,13 @@ class Programa(unittest.TestCase):
     def test_klausti_klaida_be_isimties(self):
         B = self.B
         B.kor_nustatymai({"tiekejas": "gemini", "raktas": "r"})
-        AI.SIUSTI = Tinklas((429, "{}"))
+        AI.SIUSTI = t = Tinklas((429, "{}"), (429, "{}"))      # Gemini limitas -> bandomas ir Monge AI (2.4)
         r = B.kor_klausti({"tekstas": "?"})
         self.assertFalse(r["ok"])
         self.assertEqual(r["kodas"], "limitas")
+        self.assertEqual(len(t.uzklausos), 2)
+        self.assertIn("Monge AI", r["klaida"])
+        self.assertIn("kartoti", r["pasiulymai"])
         AI.SIUSTI = Tinklas(gemini_ats("Atsakymas"))
         r = B.kor_klausti({"tekstas": "?", "kontekstas": {"santrauka": None}})
         self.assertTrue(r["ok"])

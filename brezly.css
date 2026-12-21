@@ -1837,6 +1837,54 @@ code.kelias{font:500 12.5px var(--mono);color:var(--plienas)}
 @media (min-width:901px){.kor-sonas{max-height:calc(100vh - 200px);overflow:auto}}
 .kor-pr-testi{grid-column:1/-1}
 
+/* 2.4 bandomoji: planai ir ribos, kurso reikalavimai, mini testas, aiškios klaidos */
+.kor-plano-zyme{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 14px;border:1px solid var(--line);border-radius:999px!important;background:transparent;color:var(--muted);font:500 12.5px var(--font);cursor:pointer;white-space:nowrap}
+.kor-plano-zyme b{color:var(--text);font-weight:650}
+.kor-plano-zyme:hover{border-color:var(--line-stipri)}
+.kor-plano-zyme:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.kor-plano-zyme.baigiasi span{color:var(--err)}
+.kor-planai{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:12px 0}
+.kor-plano-k{display:flex;flex-direction:column;gap:4px;padding:14px;border:1px solid var(--line);border-radius:14px!important;background:var(--blyski)}
+.kor-plano-k.akt{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.kor-plano-k b{font-size:14px;color:var(--text)}
+.kor-kaina{font:700 22px var(--kond);color:var(--text);letter-spacing:-.01em}
+.kor-plano-k small{color:var(--muted);font-size:12px}
+.kor-plano-k ul{margin:6px 0 8px;padding-left:18px;font-size:12.5px;color:var(--text);line-height:1.45}
+.kor-plano-k .btn{margin-top:auto;min-height:40px}
+.kor-plano-akt{margin-top:auto;font:500 12px var(--mono);color:var(--ok)}
+.kor-band{padding:10px 12px;border:1px dashed var(--line-stipri);border-radius:12px!important;color:var(--muted);font-size:13px}
+.kor-kl-mygt{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+.kor-atsarg{display:block;margin:6px 0 0 4px;color:var(--muted);font:500 11.5px var(--mono)}
+.kor-z.kor-ai:has(.kor-atsarg){flex-direction:column;align-items:flex-start}
+.kor-testo-kv{display:flex;flex-direction:column;gap:6px;align-items:flex-start;border-color:var(--line-stipri)}
+.kor-laukia{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 10px;padding:8px 10px;border:1px dashed var(--line-stipri);border-radius:12px!important;font-size:13px;color:var(--text)}
+.kor-reik-mygt{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.kor-reik-mygt label.btn{display:inline-flex;align-items:center;gap:6px;cursor:pointer}
+.kor-reik-mygt label.btn svg{width:15px;height:15px}
+.kor-reik-mygt label.disabled{opacity:.5;pointer-events:none}
+.kor-reik-sar{margin:0 0 10px;padding-left:20px;display:flex;flex-direction:column;gap:4px;font-size:13px;line-height:1.4;color:var(--text)}
+.kor-reik-sar li{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+.kor-reik-sar li::marker{color:var(--muted)}
+.kor-reik-sar .kor-x{flex:none;width:28px;height:28px;font-size:12px}
+.kor-reik .kor-rakto-eil input{min-width:0;min-height:40px}
+.kor-reik-tikr{width:100%;min-height:44px;justify-content:center;margin-top:4px}
+.lang-mygt{display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap;margin-top:16px}
+#langelis .kor-testas legend{font-weight:650;color:var(--text);margin-bottom:8px;line-height:1.4}
+#langelis .kor-kl{border:1px solid var(--line);border-radius:14px!important;padding:12px 14px;margin:0 0 12px}
+#langelis .kor-kl.gerai{border-color:var(--ok)}
+#langelis .kor-kl.blogai{border-color:var(--err)}
+#langelis .kor-testas label.kor-var{display:flex;align-items:flex-start;gap:10px;margin:0;padding:8px 6px;border-radius:10px!important;font:400 14px var(--font);text-transform:none;letter-spacing:0;color:var(--text);cursor:pointer}
+#langelis .kor-testas label.kor-var:hover{background:var(--blyski)}
+#langelis .kor-testas label.kor-var input{flex:none;width:18px;height:18px;margin:1px 0 0;accent-color:var(--accent)}
+#langelis .kor-testas label.teisingas{background:var(--gerai-fonas)}
+#langelis .kor-testas label.klaidingas{background:var(--blogai-fonas)}
+.kor-kl-p{display:block;margin-top:6px;color:var(--muted);font-size:12.5px;line-height:1.4}
+.kor-kl-nr{color:var(--muted);font-family:var(--mono)}
+.kor-testo-rez{padding:10px 12px;border-radius:12px!important;color:var(--text)!important}
+.kor-testo-rez.gerai{background:var(--gerai-fonas)}
+.kor-testo-rez.blogai{background:var(--blogai-fonas)}
+@media (max-width:600px){.kor-plano-zyme{min-height:36px;padding:0 10px}.kor-planai{grid-template-columns:1fr}}
+
 /* ===================== MONGE 2.3: „Stiklas“ - sąsaja (spalvos tik per žetonus, žr. „Stiklas“ žetonų bloke) ===================== */
 html.stiklas,html.stiklas body{background-color:var(--bg)!important}
 html.stiklas body{background-image:var(--stiklas-fonas)!important;background-size:auto,auto,48px 48px,48px 48px!important;background-position:0 0!important;background-attachment:fixed!important}

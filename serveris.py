@@ -13,6 +13,7 @@ import csv
 import io
 import json
 import os
+import re
 import queue
 import shutil
 import socket
@@ -386,6 +387,9 @@ class Tvarkykle(BaseHTTPRequestHandler):
             turinys = f.read()
         if vardas == self.HTML:                 # sesijos raktas - tik į mūsų puslapį
             turinys = turinys.replace(b"<head>", b'<head><meta name="brezly-raktas" content="' + RAKTAS.encode() + b'">', 1)
+            pav = getattr(self, "PAVADINIMAS", "")
+            if pav:                             # lango pavadinimas (bandomoji versija - „Monge Bandymas“)
+                turinys = re.sub(rb"<title>[^<]*</title>", b"<title>" + pav.encode() + b"</title>", turinys, count=1)
         return self._siusti(200, turinys, TIPAI.get(os.path.splitext(vardas)[1].lower(), "application/octet-stream"))
 
     # --- apsauga

@@ -87,8 +87,23 @@ def pazymeti(aplankas, programa, tema, ismokta=True, kas="studentas"):
         return False
     with _UZRAKTAS:
         d = _pazanga(aplankas)
-        _prog(d, programa)["temos"][tema] = {"ismokta": bool(ismokta), "kas": kas if kas in ("ai", "studentas") else "studentas",
+        _prog(d, programa)["temos"][tema] = {"ismokta": bool(ismokta), "kas": kas if kas in ("ai", "studentas", "testas") else "studentas",
                                              "data": time.strftime("%Y-%m-%d")}
+        _rasyti(os.path.join(aplankas, "pazanga.json"), d)
+    return True
+
+
+def laukia_testo(aplankas, programa, tema, taip=True):
+    """2.4: AI mano, kad tema išmokta - laukiama mini testo (tema dar nepažymima)."""
+    tema = _tema_id(programa, tema)
+    if not tema:
+        return False
+    with _UZRAKTAS:
+        d = _pazanga(aplankas)
+        T = _prog(d, programa)["temos"]
+        if (T.get(tema) or {}).get("ismokta"):
+            return False                    # jau išmokta - testo nereikia
+        T[tema] = {**(T.get(tema) or {}), "ismokta": False, "testas": bool(taip)}
         _rasyti(os.path.join(aplankas, "pazanga.json"), d)
     return True
 
@@ -109,6 +124,7 @@ def viesa(aplankas, programa):
     p = _pazanga(aplankas).get(programa) or {}
     T = p.get("temos") if isinstance(p.get("temos"), dict) else {}
     temos = [{"id": i, "pavadinimas": pav, "ismokta": bool((T.get(i) or {}).get("ismokta")), "kas": (T.get(i) or {}).get("kas", "")}
+             | ({"testas": True} if (T.get(i) or {}).get("testas") and not (T.get(i) or {}).get("ismokta") else {})
              for i, pav, _ in _temos(programa)]
     dab = p.get("dabartine") if _tema_id(programa, p.get("dabartine")) else None
     if dab and next(t for t in temos if t["id"] == dab)["ismokta"]:   # dabartinė išmokta - siūlom kitą neišmoktą
@@ -125,6 +141,9 @@ def tekstas_ai(aplankas, programa, planas=None):
            + (f" - {', '.join(ism)}." if ism else ".")]
     if v["dabartine"]:
         eil.append("Dabar mokosi: " + next(t["pavadinimas"] for t in v["temos"] if t["id"] == v["dabartine"]) + ".")
+    laukia = [t["pavadinimas"] for t in v["temos"] if t.get("testas")]
+    if laukia:
+        eil.append("Laukia mini testo (studentas dar neatsakė į klausimus): " + ", ".join(laukia) + ".")
     if planas and planas.get("punktai"):
         eil.append(f"UŽDUOTIES PLANAS „{planas.get('pavadinimas') or 'užduotis'}“ (varnelių sąrašas Monge šone):\n" + "\n".join(
             f"{n}. [{'x' if p.get('atlikta') else ' '}] {p['tekstas']}" for n, p in enumerate(planas["punktai"], 1)))

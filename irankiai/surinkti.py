@@ -20,10 +20,11 @@ ISVESTIS = os.path.join(SAKNIS, "isvestis")
 DUOMENYS = ["brezly.html", "brezly.css", "brezly.js", "brezly.ico", "pamokos.json", "pamokos_en.json", "sasaja_en.json", "naujienos.json", "mokymas.js", "zinynas.json", "issukiai.json", "korepetitorius.js"]
 APLANKAI = ["praktika", "sriftai", "paveiksleliai"]
 # Įrašomi tik GitHub surinkime (versija ir atnaujinimų adresas)
-NEBUTINI = ["versija.txt", "atnaujinimai_url.txt"]
+NEBUTINI = ["versija.txt", "atnaujinimai_url.txt", "bandymas.txt"]
 # Python moduliai (.exe juos randa pats; ZIP atnaujinimui reikia išvardyti)
 MODULIAI = ["brezly.py", "serveris.py", "branduolys.py", "pamokos.py", "praktika.py", "kalba.py", "vertimas.py", "issukiai.py",
-            "ai_tiekejai.py", "brezinio_santrauka.py", "destytojo_akis.py", "korepetitorius.py", "programos.py", "jungtys.py", "pazanga.py"]
+            "ai_tiekejai.py", "brezinio_santrauka.py", "destytojo_akis.py", "korepetitorius.py", "programos.py", "jungtys.py", "pazanga.py",
+            "planai.py", "reikalavimai.py", "mini_testas.py"]
 
 
 def _kelias(v):

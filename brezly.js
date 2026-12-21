@@ -2425,7 +2425,8 @@ r();<\/script></body></html>`;
   const siandien=new Date().toISOString().slice(0,10), pirmasKartas=sg("uzsklanda_diena")!==siandien; sg("uzsklanda_diena",siandien);
   u.onclick=baigti; addEventListener("keydown",baigti,{once:true}); setTimeout(baigti,pirmasKartas?2200:700);
   INFO=await api("/api/info",{kalba:sg("kalba")||"lt"}); PRAKTIKA=INFO.praktika||[]; $("#ver").textContent=INFO.versija;
-  $("#verZyme").textContent=String(INFO.versija).split(" ")[0];
+  $("#verZyme").textContent=String(INFO.versija).split(" ")[0]+(INFO.bandymas?" bandymas":"");
+  if(INFO.pavadinimas) document.title=INFO.pavadinimas;
   // 2.0 - tik AI korepetitorius: pamokų, XP, spintos, gido ir atlygių nebėra (KURSAS=false)
   inicializuotiDaiktus(); piestiZaideja();
   rodytiKorepetitoriu(); tikrintiBusena();

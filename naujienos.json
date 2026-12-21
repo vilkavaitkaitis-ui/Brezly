@@ -2,6 +2,29 @@
  "_aprasas": "Monge versijų naujienos, naujausia viršuje. Iš čia: langas „Kas naujo“ programoje, AutoCAD priedo versija (irankiai/generuoti.py) ir GitHub Release aprašas, kai paleidžiant surinkimą laukelis „Kas naujo“ paliktas tuščias. Prieš išleidžiant naują versiją - įrašyk ją čia.",
  "versijos": [
   {
+   "versija": "2.4",
+   "pavadinimas": "Bandomoji: planai, kurso reikalavimai ir mini testai",
+   "aprasas": "Bandomoji Monge versija atskirai nuo tikrosios: išbandyk planus, kurso reikalavimų įkėlimą, mini testus ir atsarginį AI. Tikrų mokėjimų nėra.",
+   "punktai": [
+    "Planai: nemokamas (10 klausimų per dieną ir 3 darbo patikros per savaitę) ir mokami - Savaitė, Studentas, Semestras. Bandomojoje versijoje juos įjungsi mygtuku „Išbandyti“ (Nustatymai → Planas).",
+    "Kurso reikalavimai: įkelk dėstytojo reikalavimų lapą (nuotrauką ar PDF) arba įklijuok tekstą - Monge tikrins darbą pagal juos (šone - „Kurso reikalavimai“).",
+    "Mini testai: tema pažymima išmokta tik tada, kai teisingai atsakai bent į 2 iš 3 klausimų.",
+    "Aiškios klaidos: Monge pasako, kas atsitiko, ir pasiūlo, ką daryti. Jei Monge AI neatsako, bando tavo raktą kitam AI.",
+    "Duomenys atskirai: Dokumentai\\Monge Bandymas. Tavo tikro Monge pokalbiai ir pažanga nepaliečiami."
+   ],
+   "en": {
+    "pavadinimas": "Test version: plans, course requirements and mini quizzes",
+    "aprasas": "A test version of Monge, separate from the real one: try plans, course requirements, mini quizzes and the backup AI. There are no real payments.",
+    "punktai": [
+     "Plans: free (10 questions a day and 3 work checks a week) and paid - Week, Student, Semester. In the test version turn them on with „Try it“ (Settings → Plan).",
+     "Course requirements: upload your tutor's requirements sheet (photo or PDF) or paste the text - Monge checks your work against it (on the side - „Course requirements“).",
+     "Mini quizzes: a topic is marked as learned only when you get at least 2 of 3 questions right.",
+     "Clear errors: Monge tells you what happened and what to do. If Monge AI doesn't answer, it tries your key for another AI.",
+     "Separate data: Documents\\Monge Bandymas. Your real Monge chats and progress stay untouched."
+    ]
+   }
+  },
+  {
    "versija": "2.3",
    "pavadinimas": "Mokymosi kelias ir nauja išvaizda „Stiklas“",
    "aprasas": "Monge dabar atsimena, ką jau išmokai, ir tęsia nuo ten, kur baigei. Pokalbis nebedingsta uždarius programą, o įkelta užduotis tampa varnelių sąrašu.",

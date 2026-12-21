@@ -138,9 +138,11 @@ class Pokalbis(unittest.TestCase):
         self.assertIn("[[ismokta ID]]", s1)
         self.assertIn("išmokta 0 iš 10", s1)
         r2 = K.klausti(self.ap, "Nubraižiau – patikrink.", ekranas=ekranas())
-        self.assertEqual(r2["ivykiai"]["ismokta"], ["Sluoksniai ir linijų tipai"])
-        self.assertTrue(r2["pazanga"]["temos"][3]["ismokta"])
-        self.assertEqual(r2["pazanga"]["dabartine"], "matmenys")
+        self.assertEqual(r2["ivykiai"]["ismokta"], [])                  # 2.4: pirma mini testas
+        self.assertEqual(r2["ivykiai"]["testas"], [{"id": "sluoksniai", "pavadinimas": "Sluoksniai ir linijų tipai"}])
+        self.assertFalse(r2["pazanga"]["temos"][3]["ismokta"])
+        self.assertTrue(r2["pazanga"]["temos"][3]["testas"])
+        self.assertEqual(r2["pazanga"]["dabartine"], "sluoksniai")
         self.assertEqual(len(r2["zymes"]), 1)
         # naujas paleidimas: atmintis tuščia, pokalbis atkuriamas iš disko
         K.isvalyti()
@@ -160,7 +162,8 @@ class Pokalbis(unittest.TestCase):
         self.assertEqual(len(k["contents"]), 5)
         self.assertFalse(any("inlineData" in d for z in k["contents"] for d in z["parts"]))
         self.assertIn("(su ekrano nuotrauka) Nubraižiau – patikrink.", json.dumps(k, ensure_ascii=False))
-        self.assertIn("išmokta 1 iš 10 temų - Sluoksniai", sistemos(t3.uzklausos[0]))
+        self.assertIn("išmokta 0 iš 10 temų", sistemos(t3.uzklausos[0]))
+        self.assertIn("Laukia mini testo (studentas dar neatsakė į klausimus): Sluoksniai", sistemos(t3.uzklausos[0]))
 
     def test_uzduoties_planas_ir_atlikta(self):
         AI.SIUSTI = t = Tinklas(
@@ -253,6 +256,15 @@ class Api(unittest.TestCase):
         self.assertTrue(r["ok"])
         self.assertEqual(r["pazanga"]["dabartine"], "eskizai")
         r = B.kor_pazanga({"programa": "inventor", "tema": "eskizai", "ismokta": True})
+        self.assertFalse(r["ok"])                                  # 2.4: varnelę uždeda tik mini testas
+        self.assertEqual(r["kodas"], "testas")
+        AI.SIUSTI = Tinklas(gemini('{"klausimai": [' + ",".join(
+            '{"k": "K%d", "v": ["a", "b", "c", "d"], "t": 1, "p": "nes"}' % i for i in range(3)) + "]}"))
+        t = B.kor_testas({"programa": "inventor", "tema": "eskizai"})
+        self.assertTrue(t["ok"])
+        self.assertNotIn("t", t["klausimai"][0])                   # teisingas atsakymas sąsajai nesiunčiamas
+        r = B.kor_testas_atsakyti({"id": t["id"], "atsakymai": [1, 1, 0]})
+        self.assertTrue(r["islaikyta"])
         self.assertTrue(r["pazanga"]["temos"][1]["ismokta"])
         r = B.kor_pazanga({"programa": "inventor", "punktas": 3, "atlikta": True})
         self.assertTrue(r["planas"]["punktai"][2]["atlikta"])
