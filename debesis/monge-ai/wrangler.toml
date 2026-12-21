@@ -1,5 +1,6 @@
 # Monge AI tarpininkas. Paleista per Cloudflare skydelį (Workers & Pages -> monge-ai).
 # Raktas - TIK slaptas kintamasis: Settings -> Variables and Secrets -> GROQ_KEY (Secret). Niekada ne šiame faile.
+# Workers AI (atsarginis AI be rakto): Settings -> Bindings -> Workers AI, vardas AI.
 name = "monge-ai"
 main = "worker.js"
 compatibility_date = "2026-12-01"
@@ -7,3 +8,6 @@ workers_dev = true
 
 [observability]
 enabled = false        # žurnalai išjungti: tarpininkas nieko nesaugo
+
+[ai]
+binding = "AI"      # Cloudflare Workers AI - nemokama dienos dalis, rakto nereikia

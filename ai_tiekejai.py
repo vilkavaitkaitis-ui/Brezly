@@ -21,7 +21,8 @@ import urllib.request
 from vertimas import tr
 
 # Monge AI: įmontuotas nemokamas AI be rakto. Klausimas eina į Monge tarpininką (Cloudflare Worker, debesis/monge-ai),
-# kuris prideda slaptą Groq raktą. Programoje jokio rakto nėra. Adresą galima pakeisti aplinkos kintamuoju MONGE_AI_URL.
+# kuris atsako per Groq (slaptas raktas) arba, kai Groq ribos išnaudotos, per Cloudflare Workers AI. Programoje jokio
+# rakto nėra. Adresą galima pakeisti aplinkos kintamuoju MONGE_AI_URL.
 MONGE_AI_URL = os.environ.get("MONGE_AI_URL") or "https://monge-ai.vilkavaitkaitis.workers.dev"
 KLIENTAS = "kompiuteris"
 
