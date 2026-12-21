@@ -31,7 +31,6 @@ jobs:
         shell: pwsh
         run: |
           Set-Content versija.txt "2.4" -NoNewline -Encoding utf8
-          Set-Content bandymas.txt "Monge Bandymas - bandomoji versija" -Encoding utf8
           New-Item -ItemType Directory -Force isvestis | Out-Null
 
       - name: Paketai
@@ -43,8 +42,12 @@ jobs:
       - name: Patikra - lango nuotrauka ir žymė ekrane (Windows)
         run: python irankiai/windows_ekrano_patikra.py
 
-      - name: Monge.exe
-        run: python irankiai/surinkti.py exe
+      - name: Monge.exe (bandomoji)
+        shell: pwsh
+        run: |
+          # bandymas.txt - tik po testų: su juo programa tampa „Monge Bandymas“ (testai tikrina tikrą Monge)
+          Set-Content bandymas.txt "Monge Bandymas - bandomoji versija" -Encoding utf8
+          python irankiai/surinkti.py exe
 
       - name: Patikra - ar Monge.exe pasileidžia ir veikia pywin32
         shell: pwsh
