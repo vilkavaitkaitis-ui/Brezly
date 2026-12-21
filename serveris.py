@@ -5,7 +5,9 @@ Bendras Monge ir Monge Piloto pagrindas.
   * programos langas: Edge/Chrome/Brave... „--app“ režimu (be naršyklės juostų);
   * ryšys su AutoCAD per COM (branduolys.Braizytojas).
 
-Uždarius langą (nebeateina /api/ping), programa po kelių sekundžių išsijungia pati.
+Uždarius langą puslapis praneša /api/uzdaryta (sendBeacon), ir programa po kelių sekundžių išsijungia pati.
+Uždengtas ar sumažintas langas /api/ping siunčia retai (naršyklė sulėtina laikmačius iki ~1 k./min.), todėl
+vien dėl tylos programa išsijungia tik po TYLOS_RIBA. Antras paleidimas atidaro langą į jau veikiančią programą.
 """
 
 import contextlib
@@ -61,7 +63,15 @@ class Rysys:
         self.b = None
 
 
-BUSENA = {"darbas": Rysys(), "paskutinis_ping": time.time(), "buvo_ping": False, "veikia": True}
+BUSENA = {"darbas": Rysys(), "paskutinis_ping": time.time(), "buvo_ping": False, "veikia": True, "uzdaryta": 0.0,
+          "su_langais": False}
+# Atviri programos langai: lango id -> paskutinio /api/ping laikas. Langas, uždarytas be pranešimo (nulūžus naršyklei),
+# pamirštamas po TYLOS_RIBA.
+LANGAI = {}
+_LANGU_UZRAKTAS = threading.Lock()
+TYLOS_RIBA = 60 * 60          # s - be jokios užklausos tiek laiko: langas laikomas uždarytu (sulėtintas langas pinguoja kas ~1 min.)
+SENA_TYLA = 12                # s - puslapiams be lango id ir /api/uzdaryta (pvz. Monge Pilotas): kaip anksčiau
+UZDARYMO_LAUKTI = 4           # s - po /api/uzdaryta: jei per tiek neateina nauja užklausa (puslapio perkrovimas) - išsijungiam
 
 
 class ComGija:
@@ -327,8 +337,51 @@ def busena(_):
     return {"ok": True, "prisijungta": False, "priezastis": kodas, "paaiskinimas": paaiskinimas(kodas), "klaida": tekstas}
 
 
-def ping(_):
+def _lango_id(duom):
+    i = (duom or {}).get("langas") if isinstance(duom, dict) else None
+    return i if isinstance(i, str) and 0 < len(i) <= 40 else None
+
+
+def ping(duom):
+    """Langas gyvas. {langas: id} - įsimenamas atviras langas (kad žinotume, kada uždarytas paskutinis)."""
+    i = _lango_id(duom)
+    if i:
+        with _LANGU_UZRAKTAS:
+            LANGAI[i] = time.time()
+            BUSENA["su_langais"] = True
+            if len(LANGAI) > 50:
+                LANGAI.pop(min(LANGAI, key=LANGAI.get))
     return {"ok": True}
+
+
+def uzdaryta(duom):
+    """Puslapis uždaromas ar perkraunamas (pagehide -> sendBeacon). Išsijungiama, jei per UZDARYMO_LAUKTI s
+    neatsidaro naujas puslapis ir neliko kitų atvirų langų."""
+    i = _lango_id(duom)
+    with _LANGU_UZRAKTAS:
+        if i:
+            LANGAI.pop(i, None)
+        BUSENA["uzdaryta"] = time.time()
+    return {"ok": True}
+
+
+def reikia_isjungti(dabar=None):
+    """Ar programos langas uždarytas (puslapis siunčia lango id): po /api/uzdaryta - neliko atvirų langų ir UZDARYMO_LAUKTI s jokios užklausos;
+    kitaip - TYLOS_RIBA s be jokios užklausos (langas nulūžo ar uždarytas be pranešimo)."""
+    dabar = time.time() if dabar is None else dabar
+    if not BUSENA["buvo_ping"]:
+        return False
+    tyla = dabar - BUSENA["paskutinis_ping"]
+    if not BUSENA["su_langais"]:
+        return tyla > SENA_TYLA
+    with _LANGU_UZRAKTAS:
+        for i in [i for i, t in LANGAI.items() if dabar - t > TYLOS_RIBA]:
+            LANGAI.pop(i, None)
+        atviri = bool(LANGAI)
+        uzd = BUSENA["uzdaryta"]
+    if uzd and not atviri and dabar - uzd >= UZDARYMO_LAUKTI and tyla >= UZDARYMO_LAUKTI:
+        return True
+    return tyla > TYLOS_RIBA
 
 
 # ------------------------------------------------------------------ HTTP tvarkyklė
@@ -359,10 +412,12 @@ class Tvarkykle(BaseHTTPRequestHandler):
     HTML = "index.html"
     IKONA = "ikona.ico"
     FAILAI = ()                 # papildomi statiniai failai šalia programos, pvz. ("brezly.css", "brezly.js")
-    VEIKSMAI = {"/api/prisijungti": prisijungti, "/api/busena": busena, "/api/ping": ping}
+    VEIKSMAI = {"/api/prisijungti": prisijungti, "/api/busena": busena, "/api/ping": ping, "/api/uzdaryta": uzdaryta}
     # Be AutoCAD: atsakomos iškart, ne AutoCAD eilėje. LYGIAGRETUS - net nelaukia kitų greitų (tinklas, ping).
-    GREITI = frozenset({"/api/ping"})
-    LYGIAGRETUS = frozenset({"/api/ping"})
+    GREITI = frozenset({"/api/ping", "/api/uzdaryta"})
+    LYGIAGRETUS = frozenset({"/api/ping", "/api/uzdaryta"})
+    PAVADINIMAS = ""
+    VERSIJA = ""
     KESAS = {}                  # paskutinė /api/busena - rodoma, kol AutoCAD gija užimta kitu darbu
 
     def log_message(self, *a):
@@ -421,8 +476,10 @@ class Tvarkykle(BaseHTTPRequestHandler):
     def do_GET(self):
         if not self._savas_host():
             return self._atmesti(403, "Svetimas adresas")
-        self._ping()
         u = urlparse(self.path)
+        if u.path == "/kas":                    # antras paleidimas tikrina, ar čia jau veikia ta pati programa
+            return self._siusti(200, {"programa": self.PAVADINIMAS, "versija": self.VERSIJA})
+        self._ping()
         if u.path in ("/", "/index.html"):
             return self._failas(self.HTML)
         if u.path in ("/ikona.ico", "/robotas.ico", "/favicon.ico"):
@@ -598,6 +655,18 @@ def lango_dydis():
     return lw, lh, x + (w - lw) // 2, y + (h - lh) // 2
 
 
+def jau_veikia(tvarkykle, prievadas, laikas=1.5):
+    """Ar prievade jau veikia ta pati programa (pavadinimas ir versija sutampa)."""
+    import urllib.request
+    atidarytojas = urllib.request.build_opener(urllib.request.ProxyHandler({}))     # be sistemos tarpinio serverio
+    try:
+        with atidarytojas.open(f"http://127.0.0.1:{prievadas}/kas", timeout=laikas) as r:
+            d = json.loads(r.read().decode("utf-8"))
+    except Exception:
+        return False
+    return bool(tvarkykle.PAVADINIMAS) and d.get("programa") == tvarkykle.PAVADINIMAS and d.get("versija") == tvarkykle.VERSIJA
+
+
 def atidaryti_langa(url):
     """Atskiras programos langas (Edge/Chrome/Brave... --app). Jei nieko nerasta - įprasta naršyklė."""
     lw, lh, lx, ly = lango_dydis()
@@ -614,7 +683,18 @@ def atidaryti_langa(url):
 
 
 def main(tvarkykle, pageidaujamas):
-    """Paleidžia serverį ir langą; grįžta, kai langas uždarytas (12 s be /api/ping) arba BUSENA["veikia"] = False."""
+    """Paleidžia serverį ir langą; grįžta, kai langas uždarytas (žr. reikia_isjungti) arba BUSENA["veikia"] = False.
+    Jei pageidaujamame prievade jau veikia ta pati programa ir versija - tik atidaro jos langą ir grįžta."""
+    if pageidaujamas and os.environ.pop("BREZLY_PERKRAUNAMA", None):    # perkrovimas: senas dar gali baigti darbą
+        pabaiga = time.time() + 6
+        while time.time() < pabaiga and jau_veikia(tvarkykle, pageidaujamas, laikas=0.5):
+            time.sleep(0.25)
+    if pageidaujamas and jau_veikia(tvarkykle, pageidaujamas):
+        url = f"http://127.0.0.1:{pageidaujamas}/"
+        if not os.environ.get("BREZLY_BE_LANGO"):
+            atidaryti_langa(url)
+        print(f"Jau veikia: {url} - atidarytas langas", flush=True)
+        return
     prievadas = laisvas_prievadas(pageidaujamas)
     serveris = ThreadingHTTPServer(("127.0.0.1", prievadas), tvarkykle)     # kiekviena užklausa - savo gijoje
     serveris.daemon_threads = True
@@ -626,8 +706,7 @@ def main(tvarkykle, pageidaujamas):
     pradzia = time.time()
     while BUSENA["veikia"]:
         serveris.handle_request()
-        tyla = time.time() - BUSENA["paskutinis_ping"]
-        if BUSENA["buvo_ping"] and tyla > 12:
+        if reikia_isjungti():
             break                                   # langas uždarytas
         if not BUSENA["buvo_ping"] and time.time() - pradzia > 120:
             break                                   # langas taip ir neatsidarė

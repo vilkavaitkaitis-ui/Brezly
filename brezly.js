@@ -17,6 +17,13 @@ addEventListener("pagehide",()=>{if(NESAUGOTI)return;try{navigator.sendBeacon("/
 /* sesijos raktas: serveris jį įdeda tik į Monge puslapį; be jo /api neatsako (kitos svetainės jo nežino) */
 const RAKTAS=document.querySelector('meta[name="brezly-raktas"]')?.content||"";
 async function api(kelias,duom){const r=await fetch(kelias,{method:"POST",headers:{"Content-Type":"application/json","X-Brezly-Raktas":RAKTAS},body:JSON.stringify(duom===undefined?{}:duom)});return r.json();}
+/* Lango id: serveris žino, kiek Monge langų atvira, ir išsijungia uždarius paskutinį (pagehide -> /api/uzdaryta).
+   Vien tyla nebetikima: uždengto ar sumažinto lango laikmačius naršyklė sulėtina iki ~1 k./min. */
+const LANGO_ID=Math.random().toString(36).slice(2,10)+Date.now().toString(36);
+function pingas(){ return api("/api/ping",{langas:LANGO_ID}); }
+pingas().catch(()=>{});
+addEventListener("pagehide",()=>{try{navigator.sendBeacon("/api/uzdaryta?r="+encodeURIComponent(RAKTAS),JSON.stringify({langas:LANGO_ID}));}catch(e){}});
+addEventListener("pageshow",e=>{ if(e.persisted) pingas().catch(()=>{}); });
 /* ===== Kalba. Pamokos, užduotys ir tikrinimo pastabos ateina iš serverio jau išverstos;
    sąsajos tekstai verčiami žodynu sasaja_en.json (# - skaičius, {} - tekstas). Neišversti lieka lietuviški. ===== */
 const I18N={zod:null,sk:new Map(),sab:[],NUM:/\d+(?:[.,]\d+)?/g,
@@ -2430,11 +2437,11 @@ r();<\/script></body></html>`;
   // 2.0 - tik AI korepetitorius: pamokų, XP, spintos, gido ir atlygių nebėra (KURSAS=false)
   inicializuotiDaiktus(); piestiZaideja();
   rodytiKorepetitoriu(); tikrintiBusena();
-  setInterval(()=>{if(!tikrina)api("/api/ping",{}).catch(()=>{});},3000);
+  setInterval(()=>{if(!tikrina)pingas().catch(()=>{});},3000);
   // būsena ir automatinis tikrinimas: dažnai, kai langas matomas; sumažintas langas AutoCAD netrukdo
   (function busenosCiklas(){ setTimeout(async()=>{ if(!tikrina&&!document.hidden) await tikrintiBusena().catch(()=>{}); busenosCiklas(); },
     document.hidden?20000:(BUS.prisijungta?6000:4000)); })();
-  document.addEventListener("visibilitychange",()=>{ if(!document.hidden) tikrintiBusena(); });
+  document.addEventListener("visibilitychange",()=>{ if(!document.hidden){ pingas().catch(()=>{}); tikrintiBusena(); } });
   { const n=dabartineNaujiena();
     if(!sg("vedlys")){ sg("vedlys","1"); if(n) sg("matyta_versija",n.versija); }    // naujam - iškart AI rakto vedlys korepetitoriuje
     else if(n && sg("matyta_versija")!==n.versija) setTimeout(kasNaujo,3300);

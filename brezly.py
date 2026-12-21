@@ -953,7 +953,7 @@ def perkrauti(_):
     """Paleidžia Monge iš naujo (po atnaujinimo)."""
     exe = sys.executable.replace("python.exe", "pythonw.exe")
     args = [exe] if getattr(sys, "frozen", False) else [exe, os.path.abspath(__file__)]
-    env = dict(os.environ, BREZLY_BE_LANGO="1")     # langas jau atidarytas - jis tik persikraus
+    env = dict(os.environ, BREZLY_BE_LANGO="1", BREZLY_PERKRAUNAMA="1")     # langas jau atidarytas - jis tik persikraus
     threading.Timer(1.5, lambda: subprocess.Popen(args, cwd=PROGRAMOS_APLANKAS, env=env)).start()
     P.BUSENA["veikia"] = False
     return {"ok": True}
@@ -1649,18 +1649,19 @@ def _su_zurnalu(f):
 class BrezlyTvarkykle(P.Tvarkykle):
     HTML = "brezly.html"
     PAVADINIMAS = PROGRAMOS_VARDAS
+    VERSIJA = VERSIJA_BREZLY
     IKONA = "brezly.ico"
     FAILAI = ("brezly.css", "brezly.js", "sasaja_en.json", "mokymas.js", "zinynas.json", "korepetitorius.js")
     # Be AutoCAD - atsakoma iškart, net kai AutoCAD užimtas (kitos užklausos eina per AutoCAD eilę)
     GREITI = frozenset({
-        "/api/info", "/api/ping", "/api/progresas", "/api/testas", "/api/testas_galioja", "/api/testas_uzrakinti",
+        "/api/info", "/api/ping", "/api/uzdaryta", "/api/progresas", "/api/testas", "/api/testas_galioja", "/api/testas_uzrakinti",
         "/api/ivykiai", "/api/ataskaita", "/api/duomenys", "/api/js_klaida", "/api/progresas_eksportuoti",
         "/api/progresas_importuoti", "/api/destytojo_ataskaita", "/api/atnaujinimai", "/api/aplinka",
         "/api/langas", "/api/praktika_aplankas", "/api/paleisti_autocad", "/api/mirkteleti", "/api/issukis_baigti",
         "/api/kor_nustatymai", "/api/kor_isvalyti", "/api/programos", "/api/ekranas_gauti", "/api/ekranas_rodyti",
         "/api/kor_pokalbis", "/api/kor_pazanga", "/api/kor_planas", "/api/kor_testas_atsakyti", "/api/kor_pokalbiai"})
     # AI užklausos ilgos (iki ~1 min.) ir be AutoCAD - savo gijose, kad nieko neužlaikytų
-    LYGIAGRETUS = frozenset({"/api/ping", "/api/ivykiai", "/api/atnaujinimai", "/api/js_klaida",
+    LYGIAGRETUS = frozenset({"/api/ping", "/api/uzdaryta", "/api/ivykiai", "/api/atnaujinimai", "/api/js_klaida",
                              "/api/kor_klausti", "/api/kor_tikrinti_rakta", "/api/ekranas", "/api/jungtis",
                              "/api/kor_reikalavimai", "/api/kor_testas"})
 
@@ -1688,7 +1689,7 @@ class BrezlyTvarkykle(P.Tvarkykle):
     VEIKSMAI = {k: _su_zurnalu(f) for k, f in {
         "/api/info": info, "/api/tikrinti": tikrinti, "/api/parodyti": parodyti,
         "/api/naujas": naujas_brezinys, "/api/busena": busena, "/api/aplinka": aplinka,
-        "/api/prisijungti": P.prisijungti, "/api/paleisti_autocad": paleisti_autocad, "/api/ping": P.ping,
+        "/api/prisijungti": P.prisijungti, "/api/paleisti_autocad": paleisti_autocad, "/api/ping": P.ping, "/api/uzdaryta": P.uzdaryta,
         "/api/progresas": progresas, "/api/testas": testas_atrakinti, "/api/testas_galioja": testas_patikrinti,
         "/api/langas": langas, "/api/ivykiai": ivykiai, "/api/ataskaita": ataskaita, "/api/duomenys": atidaryti_duomenis,
         "/api/js_klaida": js_klaida, "/api/progresas_eksportuoti": progresas_eksportuoti,

@@ -15,7 +15,7 @@ const Kor={
   rezimas:null, progr:null, pazanga:null, planas:null, pokProg:null, trinti:false,
   pokId:null, pokTema:null, pokalbiai:null, trinamas:null,
   mplanas:null, reik:null, reikProg:null, reikLaukia:false, testas:null,
-  KLAIDU_ANTR:{tinklas:"Nėra ryšio su AI",limitas:"AI limitas išnaudotas",tiekejas:"AI šiuo metu neveikia",raktas:"Raktas netinka",
+  KLAIDU_ANTR:{tinklas:"Nėra ryšio su AI",limitas:"AI limitas išnaudotas",tiekejas:"AI šiuo metu neveikia",raktas:"Raktas netinka",isjungta:"Monge išsijungė",
     modelis:"Modelis nebeveikia",priedas:"Failas netinka",turinys:"Atsakymas tuščias",riba:"Pasiekta plano riba",kita:"Nepavyko"},
   REZIMAI:[["mokytis","Mokytis","Veda užuominomis - supranti pats"],
            ["pagalba","Greita pagalba","Trumpai: komanda ir kur spausti"],
@@ -186,7 +186,7 @@ const Kor={
   },
   /* Klaida pokalbyje: kas atsitiko ir ką galima padaryti */
   klaidosHtml(m,i){
-    const veiksmai=(m.pasiulymai&&m.pasiulymai.length?m.pasiulymai:(m.kodas==="raktas"||m.kodas==="modelis"?["nustatymai"]:["kartoti"]));
+    const veiksmai=m.kodas==="isjungta"?[]:(m.pasiulymai&&m.pasiulymai.length?m.pasiulymai:(m.kodas==="raktas"||m.kodas==="modelis"?["nustatymai"]:["kartoti"]));
     const mygt={kartoti:`<button class="btn" onclick="Kor.kartoti()">Bandyti dar kartą</button>`,
       raktas:`<button class="btn" onclick="Kor.atsarginisRaktas()">Prijungti nemokamą Gemini raktą</button>`,
       nustatymai:`<button class="btn" onclick="Kor.nustatymuLangas()">AI nustatymai</button>`,
@@ -331,7 +331,9 @@ piestiPrieda(){
     const patikra=!!(papild&&papild.patikra);
     try{ r=await api("/api/kor_klausti",{tekstas,rezimas:this.rezimas,kontekstas,priedas,kalba:INFO.kalba,programa:pr,ekranas_id:ekr?ekr.id:0,
                                           tema:(papild&&papild.tema)||"",patikra,pokalbis:this.pokId||""}); }
-    catch(e){ r={ok:false,kodas:"tinklas",klaida:"Ryšio su Monge klaida. Pabandyk dar kartą.",pasiulymai:["kartoti"]}; }
+    catch(e){ const gyva=await api("/api/ping",{}).then(()=>true,()=>false);
+      r=gyva?{ok:false,kodas:"tinklas",klaida:"Ryšio su Monge klaida. Pabandyk dar kartą.",pasiulymai:["kartoti"]}
+            :{ok:false,kodas:"isjungta",klaida:"Monge programa nebeveikia. Uždaryk šį langą ir atidaryk Monge iš naujo - pokalbis išsaugotas.",pasiulymai:[]}; }
     this.laukia=false;
     this.paskutinis.patikra=patikra;
     if(r.monge_planas){ this.mplanas=r.monge_planas; this.piestiPlanoZyme(); }

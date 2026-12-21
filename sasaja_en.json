@@ -944,6 +944,8 @@
   "Vardas ištrintas": "Name removed",
   "Pokalbis ištrintas": "Chat deleted",
   "Grįžai prie temos „{}“": "Back to „{}“",
-  "Tęskime temą: {}.": "Let's continue: {}."
+  "Tęskime temą: {}.": "Let's continue: {}.",
+  "Monge išsijungė": "Monge has closed",
+  "Monge programa nebeveikia. Uždaryk šį langą ir atidaryk Monge iš naujo - pokalbis išsaugotas.": "The Monge app is no longer running. Close this window and open Monge again - your chat is saved."
  }
 }
