@@ -26,7 +26,10 @@ import programos
 MAKS_SAUGOMA = 60           # tiek paskutinių žinučių lieka pokalbyje (senų nuotraukų failai trinami)
 MAKS_PLANO = 12             # daugiausia plano žingsnių
 _UZRAKTAS = threading.RLock()
-_POKALBIAI = {}             # (aplankas, programa) -> pokalbis atmintyje
+_POKALBIAI = {}             # (aplankas, pokalbio id) -> pokalbis atmintyje
+# 2.4: kiekviena programa gali turėti daug pokalbių („Naujausi“ šone). Pokalbio id: <programa>-<data>-<laikas>-<atsitiktinis>;
+# 2.3 pokalbis (<programa>.json) - pokalbis su id = programa. Aktyvus kiekvienos programos pokalbis - pokalbiai/aktyvus.json.
+_ID = re.compile(r"^[a-z0-9][a-z0-9-]{0,59}$")
 _PLETINIAI = {"image/jpeg": ".jpg", "image/png": ".png", "image/webp": ".webp", "application/pdf": ".pdf"}
 
 _ZYME = re.compile(r"\[\[\s*(tema|ismokta|išmokta|planas|atlikta)\b([^\]]*)\]\]", re.I)
@@ -207,21 +210,161 @@ def istraukti(tekstas, programa, uzduotis_ikelta=False, uzduoties_vardas=""):
 
 
 # ------------------------------------------------------------------ pokalbis
-def _pok_kelias(aplankas, programa):
-    return os.path.join(_pokalbiu_aplankas(aplankas), f"{programa}.json")
+def _pok_kelias(aplankas, pid):
+    return os.path.join(_pokalbiu_aplankas(aplankas), f"{pid}.json")
 
 
-def pokalbis(aplankas, programa):
-    """Programos pokalbis (iš disko, vėliau - iš atminties). Grąžina tą patį objektą - keisti tik su uzraktas()."""
-    raktas = (os.path.abspath(aplankas), programa)
+def tinkamas_id(pid):
+    return bool(pid) and isinstance(pid, str) and bool(_ID.match(pid)) and pid != "aktyvus"
+
+
+def id_programa(pid):
+    """Pokalbio id -> programa (2.3 pokalbio id ir yra programa)."""
+    p = str(pid or "").split("-")[0]
+    return p if p in programos.PROGRAMOS else programos.NUMATYTA
+
+
+def naujas_id(programa):
+    return f"{programa}-{time.strftime('%Y%m%d-%H%M%S')}-{os.urandom(2).hex()}"
+
+
+def pokalbis(aplankas, pid):
+    """Pokalbis (iš disko, vėliau - iš atminties). Grąžina tą patį objektą - keisti tik su uzraktas()."""
+    raktas = (os.path.abspath(aplankas), pid)
     with _UZRAKTAS:
         if raktas not in _POKALBIAI:
-            d = _skaityti(_pok_kelias(aplankas, programa), {})
+            d = _skaityti(_pok_kelias(aplankas, pid), {}) if tinkamas_id(pid) else {}
             zin = [z for z in d.get("zinutes") or [] if isinstance(z, dict) and z.get("role") in ("user", "assistant")]
             pl = d.get("planas") if isinstance(d.get("planas"), dict) and d["planas"].get("punktai") else None
             uz = d.get("uzduotis") if isinstance(d.get("uzduotis"), dict) else None
-            _POKALBIAI[raktas] = {"zinutes": zin[-MAKS_SAUGOMA:], "planas": pl, "uzduotis": uz}
+            _POKALBIAI[raktas] = {"zinutes": zin[-MAKS_SAUGOMA:], "planas": pl, "uzduotis": uz,
+                                  "programa": d.get("programa") if d.get("programa") in programos.PROGRAMOS else id_programa(pid),
+                                  "tema": d.get("tema") if _tema_id(id_programa(pid), d.get("tema")) else None,
+                                  "pavadinimas": str(d.get("pavadinimas") or "")[:80],
+                                  "sukurta": d.get("sukurta") or 0, "atnaujinta": d.get("atnaujinta") or 0}
         return _POKALBIAI[raktas]
+
+
+# ------------------------------------------------------------------ pokalbių sąrašas („Naujausi“, 2.4)
+def _aktyvus_kelias(aplankas):
+    return os.path.join(_pokalbiu_aplankas(aplankas), "aktyvus.json")
+
+
+def aktyvus(aplankas, programa):
+    """Programos aktyvaus pokalbio id. Nėra - 2.3 pokalbis (jei yra) arba naujas (diske atsiras su pirma žinute)."""
+    with _UZRAKTAS:
+        a = _skaityti(_aktyvus_kelias(aplankas), {})
+        pid = a.get(programa) if isinstance(a, dict) else None
+        if tinkamas_id(pid) and id_programa(pid) == programa and (
+                (os.path.abspath(aplankas), pid) in _POKALBIAI or os.path.exists(_pok_kelias(aplankas, pid))):
+            return pid
+        pid = programa if os.path.exists(_pok_kelias(aplankas, programa)) else naujas_id(programa)
+        nustatyti_aktyvu(aplankas, programa, pid)
+        return pid
+
+
+def nustatyti_aktyvu(aplankas, programa, pid):
+    with _UZRAKTAS:
+        a = _skaityti(_aktyvus_kelias(aplankas), {})
+        a = a if isinstance(a, dict) else {}
+        a[programa] = pid
+        _rasyti(_aktyvus_kelias(aplankas), a)
+
+
+def atidaryti(aplankas, pid):
+    """Pokalbis iš sąrašo tampa savo programos aktyviu. Grąžina programą arba None (nėra tokio)."""
+    if not tinkamas_id(pid):
+        return None
+    with _UZRAKTAS:
+        if (os.path.abspath(aplankas), pid) not in _POKALBIAI and not os.path.exists(_pok_kelias(aplankas, pid)):
+            return None
+        prog = pokalbis(aplankas, pid)["programa"]
+        nustatyti_aktyvu(aplankas, prog, pid)
+    return prog
+
+
+def naujas(aplankas, programa, tema=None):
+    """„Naujas pokalbis“: senas lieka sąraše. Tuščias aktyvus pokalbis pernaudojamas."""
+    with _UZRAKTAS:
+        pid = aktyvus(aplankas, programa)
+        b = pokalbis(aplankas, pid)
+        if b["zinutes"] or b["planas"] or b["uzduotis"]:
+            pid = naujas_id(programa)
+            b = pokalbis(aplankas, pid)
+            nustatyti_aktyvu(aplankas, programa, pid)
+        b["tema"] = _tema_id(programa, tema)
+    return pid
+
+
+def su_tema(aplankas, programa, tema):
+    """Naujausias programos pokalbis apie temą arba None."""
+    tema = _tema_id(programa, tema)
+    if not tema:
+        return None
+    for p in sarasas(aplankas):
+        if p["programa"] == programa and p["tema"] == tema:
+            return p["id"]
+    return None
+
+
+def _pavadinimas(b):
+    if b.get("pavadinimas"):
+        return b["pavadinimas"]
+    if b.get("planas") and b["planas"].get("pavadinimas"):
+        return str(b["planas"]["pavadinimas"])[:60]
+    if b.get("tema"):
+        tema = next((p for i, p, _ in _temos(b["programa"]) if i == b["tema"]), "")
+        if tema:
+            return tema
+    for z in b["zinutes"]:
+        if z.get("role") == "user":
+            t = re.sub(r"\s+", " ", z.get("tekstas") or "").strip() or str(z.get("priedas") or "")
+            if t:
+                return t if len(t) <= 60 else t[:57].rstrip() + "..."
+    return ""
+
+
+def sarasas(aplankas, kiek=60):
+    """„Naujausi“: pokalbiai su žinutėmis, naujausi pirmi. [{id, programa, tema, tema_pavadinimas, pavadinimas, atnaujinta, zinutes}]"""
+    rez, dir_ = [], _pokalbiu_aplankas(aplankas)
+    with _UZRAKTAS:
+        try:
+            failai = [f[:-5] for f in os.listdir(dir_) if f.endswith(".json")]
+        except OSError:
+            failai = []
+        atm = [pid for (ap, pid) in _POKALBIAI if ap == os.path.abspath(aplankas)]
+        for pid in sorted(set(failai) | set(atm)):
+            if not tinkamas_id(pid):
+                continue
+            b = pokalbis(aplankas, pid)
+            if not b["zinutes"]:
+                continue
+            atn = b["atnaujinta"]
+            if not atn:
+                try:
+                    atn = os.path.getmtime(_pok_kelias(aplankas, pid))
+                except OSError:
+                    atn = 0
+            tema_pav = next((p for i, p, _ in _temos(b["programa"]) if i == b["tema"]), "") if b["tema"] else ""
+            rez.append({"id": pid, "programa": b["programa"], "programos_pavadinimas": programos.pavadinimas(b["programa"]),
+                        "tema": b["tema"], "tema_pavadinimas": tema_pav, "pavadinimas": _pavadinimas(b) or tema_pav,
+                        "atnaujinta": int(atn), "zinutes": len(b["zinutes"])})
+    rez.sort(key=lambda p: -p["atnaujinta"])
+    return rez[:kiek]
+
+
+def istrinti(aplankas, pid):
+    """Vienas pokalbis iš sąrašo: žinutės, nuotraukos, užduotis ir failas."""
+    if not tinkamas_id(pid) or ((os.path.abspath(aplankas), pid) not in _POKALBIAI
+                                and not os.path.exists(_pok_kelias(aplankas, pid))):
+        return False
+    isvalyti(aplankas, pid)
+    with _UZRAKTAS:
+        _POKALBIAI.pop((os.path.abspath(aplankas), pid), None)
+        a = _skaityti(_aktyvus_kelias(aplankas), {})
+        if isinstance(a, dict) and pid in a.values():
+            _rasyti(_aktyvus_kelias(aplankas), {k: v for k, v in a.items() if v != pid})
+    return True
 
 
 def uzraktas():
@@ -258,9 +401,9 @@ def issaugoti_nuotrauka(aplankas, programa, tipas, duomenys_b64):
     return _issaugoti_faila(aplankas, "nuotraukos", vardas, duomenys_b64)
 
 
-def issaugoti_uzduoti(aplankas, programa, p):
+def issaugoti_uzduoti(aplankas, pid, p):
     """Įkelta užduotis ({vardas, tipas, duomenys}) -> failas; pokalbyje lieka tik nuoroda."""
-    santykinis = _issaugoti_faila(aplankas, "uzduotys", programa + _PLETINIAI.get(p["tipas"], ".bin"), p["duomenys"])
+    santykinis = _issaugoti_faila(aplankas, "uzduotys", pid + _PLETINIAI.get(p["tipas"], ".bin"), p["duomenys"])
     return {"vardas": p.get("vardas") or "", "tipas": p["tipas"], "failas": santykinis}
 
 
@@ -274,10 +417,10 @@ def uzduoties_failas(aplankas, uz):
     return {"vardas": uz.get("vardas") or "", "tipas": uz.get("tipas") or "", "duomenys": d} if d else None
 
 
-def rasyti(aplankas, programa):
+def rasyti(aplankas, pid):
     """Įrašo pokalbį į diską; senų žinučių nuotraukas ištrina."""
     with _UZRAKTAS:
-        b = pokalbis(aplankas, programa)
+        b = pokalbis(aplankas, pid)
         if len(b["zinutes"]) > MAKS_SAUGOMA:
             senos, b["zinutes"] = b["zinutes"][:-MAKS_SAUGOMA], b["zinutes"][-MAKS_SAUGOMA:]
             likusios = {z.get("ekranas") for z in b["zinutes"]}
@@ -291,13 +434,18 @@ def rasyti(aplankas, programa):
         uz = dict(b["uzduotis"]) if b["uzduotis"] else None
         if uz:
             uz.pop("duomenys", None)
-        _rasyti(_pok_kelias(aplankas, programa), {"zinutes": b["zinutes"], "planas": b["planas"], "uzduotis": uz})
+        b["atnaujinta"] = int(time.time())
+        b["sukurta"] = b["sukurta"] or b["atnaujinta"]
+        b["pavadinimas"] = _pavadinimas(b)
+        _rasyti(_pok_kelias(aplankas, pid), {"programa": b["programa"], "tema": b["tema"], "pavadinimas": b["pavadinimas"],
+                                             "sukurta": b["sukurta"], "atnaujinta": b["atnaujinta"],
+                                             "zinutes": b["zinutes"], "planas": b["planas"], "uzduotis": uz})
 
 
-def isvalyti(aplankas, programa):
-    """„Naujas pokalbis“: žinutės, planas, užduotis ir jų failai. Pažanga lieka."""
+def isvalyti(aplankas, pid):
+    """Pokalbio žinutės, planas, užduotis ir jų failai ištrinami. Pažanga lieka."""
     with _UZRAKTAS:
-        b = pokalbis(aplankas, programa)
+        b = pokalbis(aplankas, pid)
         failai = [z.get("ekranas") for z in b["zinutes"] if z.get("ekranas")] + ([b["uzduotis"].get("failas")] if b["uzduotis"] else [])
         b.update({"zinutes": [], "planas": None, "uzduotis": None})
         for e in failai:
@@ -307,7 +455,7 @@ def isvalyti(aplankas, programa):
                 except OSError:
                     pass
         try:
-            os.remove(_pok_kelias(aplankas, programa))
+            os.remove(_pok_kelias(aplankas, pid))
         except OSError:
             pass
 
@@ -324,36 +472,36 @@ def istrinti_viska(aplankas):
             pass
 
 
-def atlikta(aplankas, programa, nr, taip=True, kas="studentas"):
+def atlikta(aplankas, pid, nr, taip=True, kas="studentas"):
     """Plano žingsnis nr (nuo 1) pažymimas atliktu arba ne."""
     with _UZRAKTAS:
-        b = pokalbis(aplankas, programa)
+        b = pokalbis(aplankas, pid)
         pl = b["planas"]
         if not pl or not (0 < int(nr) <= len(pl["punktai"])):
             return False
         pl["punktai"][int(nr) - 1].update({"atlikta": bool(taip), "kas": kas if taip else ""})
-        rasyti(aplankas, programa)
+        rasyti(aplankas, pid)
     return True
 
 
-def istrinti_plana(aplankas, programa):
+def istrinti_plana(aplankas, pid):
     with _UZRAKTAS:
-        pokalbis(aplankas, programa)["planas"] = None
-        rasyti(aplankas, programa)
+        pokalbis(aplankas, pid)["planas"] = None
+        rasyti(aplankas, pid)
 
 
-def ai_istorija(aplankas, programa, kiek):
+def ai_istorija(aplankas, pid, kiek):
     """Paskutinės žinutės AI istorijai: tik tekstas, nuotraukos nesiunčiamos iš naujo."""
     with _UZRAKTAS:
-        zin = pokalbis(aplankas, programa)["zinutes"][-kiek:]
+        zin = pokalbis(aplankas, pid)["zinutes"][-kiek:]
     return [{"role": z["role"], "tekstas": z.get("ai") or z.get("tekstas") or ""} for z in zin]
 
 
-def sasajai(aplankas, programa):
+def sasajai(aplankas, pid):
     """Pokalbis sąsajai atkurti: žinutės su nuotraukomis (data URL), planas, užduoties pavadinimas."""
     with _UZRAKTAS:
-        b = pokalbis(aplankas, programa)
-        zin, planas, uz = list(b["zinutes"]), b["planas"], b["uzduotis"]
+        b = pokalbis(aplankas, pid)
+        zin, planas, uz, tema = list(b["zinutes"]), b["planas"], b["uzduotis"], b["tema"]
     talpykla, isv = {}, []
     for z in zin:
         m = {"role": z["role"], "tekstas": z.get("tekstas") or ""}
@@ -369,4 +517,4 @@ def sasajai(aplankas, programa):
                 m["ekranas"] = talpykla[z["ekranas"]]
                 m["ekrPav"] = z.get("ekrPav") or ""
         isv.append(m)
-    return {"zinutes": isv, "planas": planas, "uzduotis": (uz or {}).get("vardas", "")}
+    return {"zinutes": isv, "planas": planas, "uzduotis": (uz or {}).get("vardas", ""), "id": pid, "tema": tema}

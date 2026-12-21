@@ -6,9 +6,14 @@
    Naudoja brezly.js pagalbines: $, esc, api, sg, nustatytiRodini, pranesti, INFO, miniIjungtas, miniPiesti, langoRezimas.
    Serverio pusė - korepetitorius.py, programos.py, jungtys.py, destytojo_akis.py, brezinio_santrauka.py, ai_tiekejai.py. */
 const KAMERA_IKONA=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.5"/></svg>`, SASAGA_IKONA=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M20 11.5l-8.2 8.2a5 5 0 0 1-7.1-7.1l8.5-8.5a3.3 3.3 0 0 1 4.7 4.7l-8.5 8.5a1.7 1.7 0 0 1-2.4-2.4l7.8-7.8"/></svg>`;
+const PLIUS_IKONA=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>`,
+  SARASO_IKONA=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg>`,
+  ZMOGAUS_IKONA=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>`,
+  RODYKLE_IKONA=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 10l4-4 4 4M8 14l4 4 4-4"/></svg>`;
 const Kor={
   nust:null, zinutes:[], laukia:false, priedas:null, ekr:null, kont:null, akis:null, tikrina:false, fotografuoja:false,
   rezimas:null, progr:null, pazanga:null, planas:null, pokProg:null, trinti:false,
+  pokId:null, pokTema:null, pokalbiai:null, trinamas:null,
   mplanas:null, reik:null, reikProg:null, reikLaukia:false, testas:null,
   KLAIDU_ANTR:{tinklas:"Nėra ryšio su AI",limitas:"AI limitas išnaudotas",tiekejas:"AI šiuo metu neveikia",raktas:"Raktas netinka",
     modelis:"Modelis nebeveikia",priedas:"Failas netinka",turinys:"Atsakymas tuščias",riba:"Pasiekta plano riba",kita:"Nepavyko"},
@@ -36,14 +41,24 @@ const Kor={
     if(this.nust&&this.pokProg!==this.programa()&&!this.laukia) await this.ikeltiPokalbi();
     if(!this.mplanas) await this.ikeltiPlana();
     if(this.nust&&this.reikProg!==this.programa()) await this.ikeltiReikalavimus();
+    if(!this.pokalbiai) await this.ikeltiNaujausius();
     if(rodinys!=="korepetitorius") return;
-    $("#vidus").innerHTML=`<div class="kor">
+    $("#vidus").innerHTML=`<div class="kor kor-su-sonu" id="korRemas">
+      <div class="kor-kairys" id="korKairys" role="region" aria-label="Pokalbiai">
+        <div class="kor-k-galva"><button class="btn pagr kor-naujas-btn" onclick="Kor.naujasPokalbis()">${PLIUS_IKONA}<span>Naujas pokalbis</span></button>
+          <button class="kor-k-uzd" onclick="Kor.sonas(false)" aria-label="Uždaryti pokalbių sąrašą">✕</button></div>
+        <h2 class="kor-k-ant">Naujausi</h2>
+        <nav class="kor-naujausi" id="korNaujausi" aria-label="Naujausi pokalbiai"></nav>
+        <div class="kor-paskyra" id="korPaskyra"></div>
+      </div>
+      <div class="kor-uzdanga" onclick="Kor.sonas(false)" aria-hidden="true"></div>
+      <div class="kor-pagr">
       <div class="kor-galva">
         <div><div class="kor-antr"><h1 class="ant1" id="korAntr">${esc(this.antraste())}</h1>
           <kbd class="kor-klav" title="Spartusis klavišas bet kurioje programoje: nufotografuoja langą ir klausia apie jį">Ctrl+Alt+K</kbd></div>
           <p class="po1" id="korPo">${esc(this.poantraste())}</p></div>
-        <div class="kor-galvos-mygt"><button class="kor-plano-zyme" id="korPlanoZyme" onclick="Kor.planuLangas()" hidden></button>
-          <button class="btn" id="korNaujas" onclick="Kor.isvalyti()" hidden>Naujas pokalbis</button>
+        <div class="kor-galvos-mygt"><button class="btn kor-sar-btn" onclick="Kor.sonas(true)" aria-controls="korKairys">${SARASO_IKONA}<span>Pokalbiai</span></button>
+          <button class="btn" id="korNaujas" onclick="Kor.naujasPokalbis()" hidden>Naujas pokalbis</button>
           <button class="btn kor-nust-btn" onclick="Kor.nustatymuLangas()" title="AI nustatymai">AI nustatymai</button></div>
       </div>
       <div class="kor-valdikliai">
@@ -54,8 +69,8 @@ const Kor={
       <div class="kor-tinklas">
         <section class="kor-pokalbis" aria-label="Pokalbis"><div id="korTurinys"></div></section>
         <section class="kor-sonas" aria-label="Tavo darbas"><div id="korSonas"></div></section>
-      </div></div>`;
-    this.piestiProgramas(); this.piestiSona(); this.piestiTurini(); this.piestiPlanoZyme();
+      </div></div></div>`;
+    this.piestiProgramas(); this.piestiSona(); this.piestiTurini(); this.piestiNaujausius(); this.piestiPaskyra();
     if(typeof piestiApacia==="function") piestiApacia();
     this.atnaujintiProgramas();
   },
@@ -85,12 +100,13 @@ const Kor={
     else this.piestiProgramas();
     if(this.programa()!=="autocad") this.busenosJuosta();
   },
-  async keistiPrograma(id,tyliai){
-    if(id===this.programa()&&this.nust?.programa_pasirinkta) return;
+  async keistiPrograma(id,tyliai,pokId){
+    if(id===this.programa()&&this.nust?.programa_pasirinkta&&!pokId) return;
     let n; try{ n=await api("/api/kor_nustatymai",{programa:id}); }catch(e){ return; }
     if(!n||!n.ok) return;
     this.nust=n; this.kont=null; this.akis=null;
-    if(!this.laukia) await this.ikeltiPokalbi();
+    if(!this.laukia) await this.ikeltiPokalbi(pokId);
+    this.piestiNaujausius();
     await this.ikeltiReikalavimus();
     const po=$("#korPo"); if(po) po.textContent=this.poantraste(); const an=$("#korAntr"); if(an) an.textContent=this.antraste();
     this.piestiProgramas(); this.piestiSona();
@@ -198,12 +214,18 @@ const Kor={
     const t=String(m.tekstas).replace(/\*\*|`/g,"").replace(/\s+/g," ").trim();
     return n&&t.length>n?t.slice(0,n-1)+"…":t;
   },
-  async tema(id){
+  /* 2.4: kiekviena tema - savo pokalbis („Naujausi“ šone). Yra - atsidaro, nėra - naujas. testi - iškart tęsti. */
+  async tema(id,testi){
     if(!this.turiRakta()){ if(rodinys!=="korepetitorius") await this.rodyti(); pranesti("Pirma prijunk nemokamą AI."); return; }
+    if(this.laukia) return;
     this.keistiRezima("mokytis");
-    const t=this.temos().find(x=>x.id===id), P=this.progVardas();
-    this.siusti(id==="nulis"||!t?I18N.vertimas(`Noriu išmokti ${P} nuo nulio.`):I18N.vertimas(`Išmokyk mane: ${t.pavadinimas}.`),
-                {tema:id==="nulis"?(this.temos()[0]||{}).id:id});
+    const temaId=id==="nulis"?(this.temos()[0]||{}).id:id, t=this.temos().find(x=>x.id===temaId), P=this.progVardas();
+    if(temaId&&this.pokTema!==temaId){
+      await this.ikeltiPokalbi(null,temaId); this.piestiTurini(); this.piestiSona(); this.piestiNaujausius();
+      if(this.zinutes.length&&!testi){ pranesti(`Grįžai prie temos „${t.pavadinimas}“`); return; }
+    }
+    if(this.zinutes.length&&t){ this.siusti(I18N.vertimas(`Tęskime temą: ${t.pavadinimas}.`),{tema:temaId}); return; }
+    this.siusti(id==="nulis"||!t?I18N.vertimas(`Noriu išmokti ${P} nuo nulio.`):I18N.vertimas(`Išmokyk mane: ${t.pavadinimas}.`),{tema:temaId});
   },
   /* „Nubraižiau / Padariau – patikrink“: mygtukas, mini kortelė ir Ctrl+Alt+T programoje.
      Ne AutoCAD - pridedama ir programos lango nuotrauka. */
@@ -308,12 +330,13 @@ piestiPrieda(){
     let r;
     const patikra=!!(papild&&papild.patikra);
     try{ r=await api("/api/kor_klausti",{tekstas,rezimas:this.rezimas,kontekstas,priedas,kalba:INFO.kalba,programa:pr,ekranas_id:ekr?ekr.id:0,
-                                          tema:(papild&&papild.tema)||"",patikra}); }
+                                          tema:(papild&&papild.tema)||"",patikra,pokalbis:this.pokId||""}); }
     catch(e){ r={ok:false,kodas:"tinklas",klaida:"Ryšio su Monge klaida. Pabandyk dar kartą.",pasiulymai:["kartoti"]}; }
     this.laukia=false;
     this.paskutinis.patikra=patikra;
     if(r.monge_planas){ this.mplanas=r.monge_planas; this.piestiPlanoZyme(); }
     if(r.ok) this.priimtiPazanga(r);
+    if(r.ok&&r.pokalbis){ this.pokId=r.pokalbis; if(papild&&papild.tema&&!this.pokTema) this.pokTema=papild.tema; this.ikeltiNaujausius(true); }
     if(r.ok&&r.atsarginis) pranesti(`${r.atsarginis.tiekejas} atsakė vietoj neveikiančio AI`);
     this.zinutes.push(r.ok?{role:"assistant",tekstas:r.atsakymas,zymes:r.zymes||[],ekranas:ekr&&ekr.src,ekranasId:ekr&&ekr.id,ekrPav:ekr&&ekr.pav,
                             atsarginis:r.atsarginis&&r.atsarginis.tiekejas,testas:(r.ivykiai&&r.ivykiai.testas)||[]}
@@ -327,20 +350,26 @@ piestiPrieda(){
     this.zinutes=this.zinutes.slice(0,-2); this.priedas=p.priedas||null; this.ekr=p.ekr||null; this.siusti(p.tekstas,{patikra:p.patikra});
   },
   mygtukas(){ const b=$("#korSiusti"); if(b){ b.disabled=this.laukia; b.textContent=this.laukia?"Galvoju...":"Siųsti"; } },
-  async isvalyti(){
-    this.zinutes=[]; this.priedas=null; this.ekr=null; this.planas=null;
-    await api("/api/kor_isvalyti",{programa:this.programa()}).catch(()=>{});
-    this.piestiZinutes(); this.piestiPrieda(); this.piestiSona();
+  isvalyti(){ return this.naujasPokalbis(); },
+  async naujasPokalbis(){
+    if(this.laukia) return;
+    if(rodinys!=="korepetitorius") await this.rodyti();
+    let r; try{ r=await api("/api/kor_isvalyti",{programa:this.programa()}); }catch(e){ r=null; }
+    this.zinutes=[]; this.priedas=null; this.ekr=null; this.planas=null; this.pokTema=null;
+    if(r&&r.ok){ this.pokId=r.id||null; if(r.pokalbiai) this.pokalbiai=r.pokalbiai; }
+    this.sonas(false); this.piestiTurini(); this.piestiSona(); this.piestiNaujausius();
+    $("#korIvestis")?.focus();
   },
 
   /* ---------- mokymosi kelias: pažanga, pokalbis tarp paleidimų, užduoties planas ---------- */
   temos(){ return (this.pazanga&&this.pazanga.temos)||(this.nust&&this.nust.temos)||[]; },
   dabartine(){ const id=this.pazanga&&this.pazanga.dabartine; return id?this.temos().find(t=>t.id===id):null; },
-  async ikeltiPokalbi(){
+  async ikeltiPokalbi(id,tema){
     const pr=this.programa();
-    let r; try{ r=await api("/api/kor_pokalbis",{programa:pr}); }catch(e){ return; }
+    let r; try{ r=await api("/api/kor_pokalbis",{programa:pr,id:id||"",tema:tema||""}); }catch(e){ return; }
     if(!r||!r.ok||pr!==this.programa()) return;
     this.zinutes=(r.zinutes||[]).map(z=>({...z})); this.planas=r.planas||null; this.pazanga=r.pazanga||null; this.pokProg=pr;
+    this.pokId=r.id||null; this.pokTema=r.tema||null; this.priedas=null; this.ekr=null;
   },
   priimtiPazanga(r){
     if(r.pazanga) this.pazanga=r.pazanga;
@@ -383,7 +412,7 @@ piestiPrieda(){
     return `<div class="kor-blokas kor-kelias">
       <div class="kor-blok-galva"><h2 class="kor-s-ant">Mokymosi kelias</h2><span class="kor-skaic">${v.ismokta}/${v.is_viso}</span></div>
       <div class="kor-juosta" role="progressbar" aria-label="Išmoktos temos" aria-valuemin="0" aria-valuemax="${v.is_viso}" aria-valuenow="${v.ismokta}"><i style="width:${proc}%"></i></div>
-      ${dab&&this.turiRakta()&&this.zinutes.length?`<button class="btn pagr kor-testi" onclick="Kor.tema('${esc(dab.id)}')">Tęsti: ${esc(dab.pavadinimas)}</button>`:""}
+      ${dab&&this.turiRakta()&&this.zinutes.length?`<button class="btn pagr kor-testi" onclick="Kor.tema('${esc(dab.id)}',true)">Tęsti: ${esc(dab.pavadinimas)}</button>`:""}
       ${v.temos.filter(t=>t.testas).map(t=>`<div class="kor-laukia"><span>Laukia testo: <b>${esc(t.pavadinimas)}</b></span>
         <button class="btn kor-mazas" onclick="Kor.pradetiTesta('${esc(t.id)}')">Atsakyti</button></div>`).join("")}
       <details class="kor-temu-sar"><summary>Visos temos</summary>
@@ -396,7 +425,7 @@ piestiPrieda(){
     if(!this.trinti){ this.trinti=true; if(btn) btn.textContent="Tikrai ištrinti?"; setTimeout(()=>{ this.trinti=false; if(btn&&btn.isConnected) btn.textContent="Ištrinti viską"; },4000); return; }
     this.trinti=false;
     try{ await api("/api/kor_isvalyti",{viskas:true}); }catch(e){ pranesti("Nepavyko ištrinti."); return; }
-    this.zinutes=[]; this.planas=null; this.pazanga=null; this.pokProg=null;
+    this.zinutes=[]; this.planas=null; this.pazanga=null; this.pokProg=null; this.pokId=null; this.pokTema=null; this.pokalbiai=[];
     pranesti("Pokalbiai ir pažanga ištrinti");
     if(rodinys==="nustatymai") rodytiNustatymus();
   },
@@ -539,6 +568,96 @@ piestiPrieda(){
     </div>`;
   },
 
+  /* ---------- „Naujausi“ pokalbiai ir paskyra kairėje (2.4) ---------- */
+  async ikeltiNaujausius(piesti){
+    let r; try{ r=await api("/api/kor_pokalbiai",{}); }catch(e){ return; }
+    if(r&&r.ok){ this.pokalbiai=r.pokalbiai||[]; if(piesti) this.piestiNaujausius(); }
+  },
+  grupe(sek){
+    const d=new Date(sek*1000), sv=new Date(); sv.setHours(0,0,0,0);
+    const dienos=Math.floor((sv-new Date(d.getFullYear(),d.getMonth(),d.getDate()))/864e5);
+    return dienos<=0?"Šiandien":dienos===1?"Vakar":dienos<7?"Šią savaitę":dienos<30?"Šį mėnesį":"Anksčiau";
+  },
+  piestiNaujausius(){
+    const el=$("#korNaujausi"); if(!el) return;
+    const L=this.pokalbiai||[];
+    if(!L.length){ el.innerHTML=`<p class="kor-k-tuscia">Čia bus tavo pokalbiai. Pasirink temą arba užduok klausimą.</p>`; return; }
+    let html="", gr="";
+    L.forEach(p=>{
+      const g=this.grupe(p.atnaujinta);
+      if(g!==gr){ html+=`${gr?"</ul>":""}<h3 class="kor-k-grupe">${esc(g)}</h3><ul class="kor-k-sar">`; gr=g; }
+      const akt=p.id===this.pokId, trin=this.trinamas===p.id;
+      const meta=p.tema_pavadinimas&&p.tema_pavadinimas!==p.pavadinimas?`${p.programos_pavadinimas} · ${p.tema_pavadinimas}`:p.programos_pavadinimas;
+      html+=`<li class="kor-k-el${akt?" akt":""}"><button class="kor-k-pok" onclick="Kor.atidaryti('${esc(p.id)}')" ${akt?'aria-current="true"':""}>
+          <span class="kor-k-pav" translate="no">${esc(p.pavadinimas||"Pokalbis")}</span><span class="kor-k-meta" translate="no">${esc(meta)}</span></button>
+        <button class="kor-k-x${trin?" klausia":""}" onclick="Kor.trintiPokalbi('${esc(p.id)}')" aria-label="${trin?"Patvirtink: ištrinti pokalbį":"Ištrinti pokalbį"}">${trin?"Ištrinti?":"✕"}</button></li>`;
+    });
+    el.innerHTML=html+"</ul>";
+  },
+  async atidaryti(id){
+    if(this.laukia) return;
+    const p=(this.pokalbiai||[]).find(x=>x.id===id); if(!p) return;
+    this.sonas(false);
+    if(id===this.pokId&&p.programa===this.programa()) return;
+    if(p.programa!==this.programa()){ await this.keistiPrograma(p.programa,true,id); }
+    else { await this.ikeltiPokalbi(id); this.piestiTurini(); this.piestiSona(); }
+    this.piestiNaujausius();
+  },
+  async trintiPokalbi(id){
+    if(this.trinamas!==id){ this.trinamas=id; this.piestiNaujausius();
+      setTimeout(()=>{ if(this.trinamas===id){ this.trinamas=null; this.piestiNaujausius(); } },4000); return; }
+    this.trinamas=null;
+    let r; try{ r=await api("/api/kor_isvalyti",{istrinti:id}); }catch(e){ r=null; }
+    if(!r||!r.ok){ pranesti((r&&r.klaida)||"Nepavyko ištrinti."); return; }
+    this.pokalbiai=r.pokalbiai||[];
+    if(id===this.pokId){ await this.ikeltiPokalbi(); this.piestiTurini(); this.piestiSona(); }
+    this.piestiNaujausius(); pranesti("Pokalbis ištrintas");
+  },
+  sonas(atidaryti){
+    const r=$("#korRemas"); if(!r) return;
+    r.classList.toggle("sonas-atv",!!atidaryti); document.body.classList.toggle("kor-sonas-atv",!!atidaryti);
+    if(atidaryti){ setTimeout(()=>$("#korKairys .kor-naujas-btn")?.focus(),50);
+      const esc=e=>{ if(e.key==="Escape"&&!$("#langelis")){ this.sonas(false); $(".kor-sar-btn")?.focus(); } if(e.key==="Escape"||!$("#korRemas")?.classList.contains("sonas-atv")) document.removeEventListener("keydown",esc); };
+      document.addEventListener("keydown",esc); }
+  },
+  inicialai(v){ const z=String(v||"").trim().split(/\s+/).filter(Boolean); return z.length?(z[0][0]+(z[1]?z[1][0]:"")).toUpperCase():""; },
+  piestiPaskyra(){
+    const el=$("#korPaskyra"); if(!el) return;
+    const p=this.mplanas, vardas=(typeof S!=="undefined"&&S.vardas)||"", ini=this.inicialai(vardas);
+    const planas=p?(p.mokamas?`<span class="kor-psk-planas mok">${esc(p.pavadinimas)}</span><span>iki ${esc(p.galioja_iki)}</span>`
+      :`<span class="kor-psk-planas">${esc(p.pavadinimas)}</span><span>${p.liko.klausimai_dienai}/${p.ribos.klausimai_dienai} šiandien</span>`):"";
+    el.innerHTML=`<button class="kor-psk" id="korPskBtn" onclick="Kor.paskyrosMeniu()" aria-haspopup="menu" aria-expanded="false" aria-controls="korPskMeniu">
+        <span class="kor-avat" aria-hidden="true">${ini?esc(ini):ZMOGAUS_IKONA}</span>
+        <span class="kor-psk-txt"><b translate="no">${esc(vardas)}</b>${vardas?"":"<b>Tavo paskyra</b>"}<small>${planas}</small></span>
+        <span class="kor-psk-rod" aria-hidden="true">${RODYKLE_IKONA}</span></button>
+      <div class="kor-psk-meniu" id="korPskMeniu" role="menu" hidden>
+        <button role="menuitem" onclick="Kor.paskyrosMeniu(false);Kor.planuLangas()">Planas ir ribos</button>
+        <button role="menuitem" onclick="Kor.paskyrosMeniu(false);Kor.keistiVarda()">${vardas?"Pakeisti vardą":"Įrašyti vardą"}</button>
+        <button role="menuitem" onclick="Kor.paskyrosMeniu(false);rodytiNustatymus()">Nustatymai</button>
+        ${INFO.bandymas?`<p class="kor-psk-pst">Bandomoji versija: paskyra saugoma tik šiame kompiuteryje.</p>`:""}
+      </div>`;
+  },
+  paskyrosMeniu(rodyti){
+    const m=$("#korPskMeniu"), b=$("#korPskBtn"); if(!m||!b) return;
+    const atv=rodyti===undefined?m.hidden:!!rodyti;
+    m.hidden=!atv; b.setAttribute("aria-expanded",atv);
+    if(atv){ m.querySelector("button")?.focus();
+      const uzd=e=>{ if(e.type==="keydown"&&e.key!=="Escape") return; if(e.type==="pointerdown"&&(m.contains(e.target)||b.contains(e.target))) return;
+        m.hidden=true; b.setAttribute("aria-expanded","false"); if(e.type==="keydown") b.focus();
+        document.removeEventListener("pointerdown",uzd,true); document.removeEventListener("keydown",uzd,true); };
+      setTimeout(()=>{ document.addEventListener("pointerdown",uzd,true); document.addEventListener("keydown",uzd,true); },0); }
+  },
+  keistiVarda(){
+    rodytiLangeli(`<h2>Tavo vardas</h2><p>Rodomas paskyroje kairėje apačioje.</p>
+      <label for="korVardas">Vardas</label><input id="korVardas" type="text" maxlength="24" autocomplete="given-name" value="${esc((typeof S!=="undefined"&&S.vardas)||"")}"
+        onkeydown="if(event.key==='Enter'){event.preventDefault();Kor.issaugotiVarda();}">
+      <div class="lang-mygt"><button class="btn" onclick="uzdarytiLangeli()">Atšaukti</button><button class="btn pagr" onclick="Kor.issaugotiVarda()">Išsaugoti</button></div>`);
+  },
+  issaugotiVarda(){
+    const v=(($("#korVardas")||{}).value||"").trim().slice(0,24);
+    if(typeof S!=="undefined"){ S.vardas=v; saugoti(); }
+    uzdarytiLangeli(); this.piestiPaskyra(); pranesti(v?"Vardas išsaugotas":"Vardas ištrintas");
+  },
   /* ---------- planai (2.4 bandomoji): nemokamas su ribomis ir mokami ---------- */
   PLANU_YPATYBES:{nemokamas:["10 klausimų per dieną","3 darbo patikros per savaitę","Mokymosi kelias ir mini testai"],
     savaite:["Klausimai ir patikros be ribų","7 dienos, savaime nepratęsiama"],
@@ -550,6 +669,7 @@ piestiPrieda(){
     this.piestiPlanoZyme();
   },
   piestiPlanoZyme(){
+    this.piestiPaskyra();
     const b=$("#korPlanoZyme"), p=this.mplanas; if(!b||!p) return;
     b.hidden=false;
     b.innerHTML=p.mokamas?`<b>${esc(p.pavadinimas)}</b><span>iki ${esc(p.galioja_iki)}</span>`

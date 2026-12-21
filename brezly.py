@@ -1337,7 +1337,7 @@ def kor_klausti(duom):
     try:
         rez = korepetitorius.klausti(DUOM, duom.get("tekstas", ""), rezimas=duom.get("rezimas"), kontekstas=kont,
                                      priedas=duom.get("priedas"), kalba=kalba, programa=duom.get("programa"), ekranas=ekr,
-                                     tema=duom.get("tema"))
+                                     tema=duom.get("tema"), pokalbio_id=duom.get("pokalbis"))
     except ai_tiekejai.AIKlaida as e:
         if e.techninis:
             rasyti_zurnala(f"AI ({e.kodas}): {e.techninis[:300]}")
@@ -1352,19 +1352,42 @@ def _kor_programa(duom):
 
 
 def kor_isvalyti(duom):
-    """„Naujas pokalbis“ (programai) arba {viskas: true} - visi pokalbiai ir pažanga (Nustatymai)."""
+    """„Naujas pokalbis“ (programai, senas lieka „Naujausiuose“); {istrinti: id} - vienas pokalbis;
+    {viskas: true} - visi pokalbiai ir pažanga (Nustatymai)."""
     duom = duom or {}
     if duom.get("viskas"):
         pazanga.istrinti_viska(DUOM)
-    else:
-        korepetitorius.isvalyti(DUOM, _kor_programa(duom))
-    return {"ok": True}
+        return {"ok": True, "pokalbiai": []}
+    if duom.get("istrinti"):
+        if not pazanga.istrinti(DUOM, str(duom["istrinti"])):
+            return {"ok": False, "klaida": tr("Tokio pokalbio nėra.", "No such chat.")}
+        return {"ok": True, "pokalbiai": pazanga.sarasas(DUOM)}
+    pid = korepetitorius.isvalyti(DUOM, _kor_programa(duom), duom.get("tema"))
+    return {"ok": True, "id": pid, "pokalbiai": pazanga.sarasas(DUOM)}
 
 
 def kor_pokalbis(duom):
-    """Išsaugotas programos pokalbis, užduoties planas ir temų pažanga - sąsajai atkurti po paleidimo."""
+    """Pokalbis sąsajai atkurti: {programa} - aktyvus programos pokalbis; {id} - pokalbis iš „Naujausių“ (tampa aktyviu);
+    {programa, tema} - naujausias pokalbis apie temą (nėra - naujas)."""
+    duom = duom or {}
     prog = _kor_programa(duom)
-    return {"ok": True, "programa": prog, **pazanga.sasajai(DUOM, prog), "pazanga": pazanga.viesa(DUOM, prog)}
+    if duom.get("id"):
+        prog = pazanga.atidaryti(DUOM, str(duom["id"])) or prog
+        if prog != korepetitorius.nustatymai(DUOM)["programa"]:
+            korepetitorius.issaugoti(DUOM, programa=prog)
+    elif duom.get("tema"):
+        pid = pazanga.su_tema(DUOM, prog, duom["tema"])
+        if pid:
+            pazanga.nustatyti_aktyvu(DUOM, prog, pid)
+        else:
+            pazanga.naujas(DUOM, prog, duom["tema"])
+    pid = pazanga.aktyvus(DUOM, prog)
+    return {"ok": True, "programa": prog, **pazanga.sasajai(DUOM, pid), "pazanga": pazanga.viesa(DUOM, prog)}
+
+
+def kor_pokalbiai(duom):
+    """„Naujausi“: visų programų pokalbiai, naujausi pirmi."""
+    return {"ok": True, "pokalbiai": pazanga.sarasas(DUOM)}
 
 
 def kor_pazanga(duom):
@@ -1374,7 +1397,7 @@ def kor_pazanga(duom):
     prog = _kor_programa(duom)
     if duom.get("tema") and duom.get("ismokta") and korepetitorius.TESTAS_PRIES_ISMOKTA:
         return {"ok": False, "kodas": "testas", "klaida": tr("Pirma atsakyk į 3 klausimus.", "Answer 3 questions first."),
-                "programa": prog, "pazanga": pazanga.viesa(DUOM, prog), "planas": pazanga.sasajai(DUOM, prog)["planas"]}
+                "programa": prog, "pazanga": pazanga.viesa(DUOM, prog), "planas": pazanga.sasajai(DUOM, pazanga.aktyvus(DUOM, prog))["planas"]}
     if duom.get("tema"):
         if not pazanga.pazymeti(DUOM, prog, duom["tema"], bool(duom.get("ismokta")), "studentas"):
             return {"ok": False, "klaida": tr("Nežinoma tema.", "Unknown topic.")}
@@ -1383,11 +1406,11 @@ def kor_pazanga(duom):
             nr = int(duom["punktas"])
         except (TypeError, ValueError):
             nr = 0
-        if not pazanga.atlikta(DUOM, prog, nr, bool(duom.get("atlikta")), "studentas"):
+        if not pazanga.atlikta(DUOM, pazanga.aktyvus(DUOM, prog), nr, bool(duom.get("atlikta")), "studentas"):
             return {"ok": False, "klaida": tr("Tokio plano žingsnio nėra.", "There is no such plan step.")}
     elif duom.get("planas_istrinti"):
-        pazanga.istrinti_plana(DUOM, prog)
-    return {"ok": True, "programa": prog, "pazanga": pazanga.viesa(DUOM, prog), "planas": pazanga.sasajai(DUOM, prog)["planas"]}
+        pazanga.istrinti_plana(DUOM, pazanga.aktyvus(DUOM, prog))
+    return {"ok": True, "programa": prog, "pazanga": pazanga.viesa(DUOM, prog), "planas": pazanga.sasajai(DUOM, pazanga.aktyvus(DUOM, prog))["planas"]}
 
 
 # ================================================================== planai, kurso reikalavimai, mini testas (2.4 bandomoji)
@@ -1635,7 +1658,7 @@ class BrezlyTvarkykle(P.Tvarkykle):
         "/api/progresas_importuoti", "/api/destytojo_ataskaita", "/api/atnaujinimai", "/api/aplinka",
         "/api/langas", "/api/praktika_aplankas", "/api/paleisti_autocad", "/api/mirkteleti", "/api/issukis_baigti",
         "/api/kor_nustatymai", "/api/kor_isvalyti", "/api/programos", "/api/ekranas_gauti", "/api/ekranas_rodyti",
-        "/api/kor_pokalbis", "/api/kor_pazanga", "/api/kor_planas", "/api/kor_testas_atsakyti"})
+        "/api/kor_pokalbis", "/api/kor_pazanga", "/api/kor_planas", "/api/kor_testas_atsakyti", "/api/kor_pokalbiai"})
     # AI užklausos ilgos (iki ~1 min.) ir be AutoCAD - savo gijose, kad nieko neužlaikytų
     LYGIAGRETUS = frozenset({"/api/ping", "/api/ivykiai", "/api/atnaujinimai", "/api/js_klaida",
                              "/api/kor_klausti", "/api/kor_tikrinti_rakta", "/api/ekranas", "/api/jungtis",
@@ -1680,6 +1703,7 @@ class BrezlyTvarkykle(P.Tvarkykle):
         "/api/kor_nustatymai": kor_nustatymai, "/api/kor_tikrinti_rakta": kor_tikrinti_rakta,
         "/api/kor_kontekstas": kor_kontekstas, "/api/akis": akis, "/api/kor_klausti": kor_klausti,
         "/api/kor_isvalyti": kor_isvalyti, "/api/kor_pokalbis": kor_pokalbis, "/api/kor_pazanga": kor_pazanga,
+        "/api/kor_pokalbiai": kor_pokalbiai,
         "/api/kor_planas": kor_planas, "/api/kor_reikalavimai": kor_reikalavimai, "/api/kor_testas": kor_testas,
         "/api/kor_testas_atsakyti": kor_testas_atsakyti,
         "/api/programos": programos_sarasas, "/api/ekranas": ekranas,

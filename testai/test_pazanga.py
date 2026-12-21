@@ -146,7 +146,7 @@ class Pokalbis(unittest.TestCase):
         self.assertEqual(len(r2["zymes"]), 1)
         # naujas paleidimas: atmintis tuščia, pokalbis atkuriamas iš disko
         K.isvalyti()
-        s = PZ.sasajai(self.ap, "autocad")
+        s = PZ.sasajai(self.ap, PZ.aktyvus(self.ap, "autocad"))
         self.assertEqual([z["role"] for z in s["zinutes"]], ["user", "assistant"] * 2)
         self.assertEqual(s["zinutes"][0]["tekstas"], "Išmokyk mane: Sluoksniai ir linijų tipai.")
         self.assertTrue(s["zinutes"][2]["ekranas"].startswith("data:image/jpeg;base64,/9j/"))
@@ -173,7 +173,7 @@ class Pokalbis(unittest.TestCase):
         self.assertTrue(r["ivykiai"]["planas"])
         self.assertEqual(r["planas"]["pavadinimas"], "PD5 korpusas")
         self.assertEqual(len(r["planas"]["punktai"]), 4)
-        self.assertTrue(PZ.atlikta(self.ap, "autocad", 1, True))          # studentas pažymėjo pats
+        self.assertTrue(PZ.atlikta(self.ap, PZ.aktyvus(self.ap, "autocad"), 1, True))          # studentas pažymėjo pats
         K.isvalyti()                                                      # paleidimas iš naujo
         r2 = K.klausti(self.ap, "Nubraižiau – patikrink.")
         self.assertEqual(t.uzklausos[1]["kunas"]["contents"][-1]["parts"][0]["inlineData"]["data"], "QUJD")   # užduotis iš disko
@@ -183,21 +183,30 @@ class Pokalbis(unittest.TestCase):
         self.assertIn("2. [ ] Priekinis vaizdas", s)
         self.assertEqual([(p["atlikta"], p["kas"]) for p in r2["planas"]["punktai"]],
                          [(True, "studentas"), (True, "ai"), (False, ""), (False, "")])
-        self.assertEqual(PZ.sasajai(self.ap, "autocad")["uzduotis"], "PD5.pdf")
-        # „Naujas pokalbis“ - žinutės, planas ir užduoties failas dingsta, pažanga lieka
+        self.assertEqual(PZ.sasajai(self.ap, PZ.aktyvus(self.ap, "autocad"))["uzduotis"], "PD5.pdf")
+        # 2.4 „Naujas pokalbis“ - tuščias naujas pokalbis, senas lieka „Naujausiuose“, pažanga lieka
+        senas = PZ.aktyvus(self.ap, "autocad")
         PZ.pazymeti(self.ap, "autocad", "pradzia", True)
-        K.isvalyti(self.ap, "autocad")
-        s = PZ.sasajai(self.ap, "autocad")
+        naujas = K.isvalyti(self.ap, "autocad")
+        self.assertNotEqual(naujas, senas)
+        s = PZ.sasajai(self.ap, PZ.aktyvus(self.ap, "autocad"))
         self.assertEqual((s["zinutes"], s["planas"], s["uzduotis"]), ([], None, ""))
+        self.assertEqual([p["id"] for p in PZ.sarasas(self.ap)], [senas])
+        self.assertEqual(PZ.sarasas(self.ap)[0]["pavadinimas"], "PD5 korpusas")
+        self.assertEqual(K.isvalyti(self.ap, "autocad"), naujas)          # tuščias pernaudojamas
+        # ištrynus iš sąrašo - dingsta ir užduoties failas
+        self.assertTrue(PZ.istrinti(self.ap, senas))
+        self.assertEqual(PZ.sarasas(self.ap), [])
         self.assertEqual(os.listdir(os.path.join(self.ap, "pokalbiai", "uzduotys")), [])
+        self.assertTrue(PZ.viesa(self.ap, "autocad")["temos"][0]["ismokta"])
         self.assertEqual(PZ.viesa(self.ap, "autocad")["ismokta"], 1)
 
     def test_programos_atskirai(self):
         AI.SIUSTI = Tinklas(gemini("AutoCAD atsakymas"), gemini("SW atsakymas"))
         K.klausti(self.ap, "Apie AutoCAD")
         K.klausti(self.ap, "Apie SOLIDWORKS", programa="solidworks")
-        self.assertEqual(PZ.sasajai(self.ap, "autocad")["zinutes"][1]["tekstas"], "AutoCAD atsakymas")
-        self.assertEqual(PZ.sasajai(self.ap, "solidworks")["zinutes"][1]["tekstas"], "SW atsakymas")
+        self.assertEqual(PZ.sasajai(self.ap, PZ.aktyvus(self.ap, "autocad"))["zinutes"][1]["tekstas"], "AutoCAD atsakymas")
+        self.assertEqual(PZ.sasajai(self.ap, PZ.aktyvus(self.ap, "solidworks"))["zinutes"][1]["tekstas"], "SW atsakymas")
 
     def test_senos_nuotraukos_trinamos(self):
         AI.SIUSTI = Tinklas(*[gemini(f"Ats {i}") for i in range(PZ.MAKS_SAUGOMA // 2 + 2)])
@@ -206,7 +215,7 @@ class Pokalbis(unittest.TestCase):
         self.assertEqual(len(os.listdir(aplankas)), 1)
         for i in range(PZ.MAKS_SAUGOMA // 2 + 1):
             K.klausti(self.ap, f"Klausimas {i}")
-        self.assertEqual(len(PZ.sasajai(self.ap, "autocad")["zinutes"]), PZ.MAKS_SAUGOMA)
+        self.assertEqual(len(PZ.sasajai(self.ap, PZ.aktyvus(self.ap, "autocad"))["zinutes"]), PZ.MAKS_SAUGOMA)
         self.assertEqual(os.listdir(aplankas), [])
 
     def test_istrinti_viska(self):
@@ -215,7 +224,7 @@ class Pokalbis(unittest.TestCase):
         PZ.istrinti_viska(self.ap)
         self.assertFalse(os.path.exists(os.path.join(self.ap, "pokalbiai")))
         self.assertEqual(PZ.viesa(self.ap, "autocad")["ismokta"], 0)
-        self.assertEqual(PZ.sasajai(self.ap, "autocad")["zinutes"], [])
+        self.assertEqual(PZ.sasajai(self.ap, PZ.aktyvus(self.ap, "autocad"))["zinutes"], [])
 
     def test_telefonui_be_zymiu(self):
         s = K.sistema("mokytis", telefonas=True, pazangos="STUDENTO PAŽANGA: x")

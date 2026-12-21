@@ -6,6 +6,7 @@
    "pavadinimas": "Bandomoji: planai, kurso reikalavimai ir mini testai",
    "aprasas": "Bandomoji Monge versija atskirai nuo tikrosios: išbandyk planus, kurso reikalavimų įkėlimą, mini testus ir atsarginį AI. Tikrų mokėjimų nėra.",
    "punktai": [
+    "Naujausi pokalbiai kairėje: kiekviena tema ir programa - savo pokalbis, tarp jų pereini vienu paspaudimu. Apačioje - paskyra su tavo vardu ir planu.",
     "Planai: nemokamas (10 klausimų per dieną ir 3 darbo patikros per savaitę) ir mokami - Savaitė, Studentas, Semestras. Bandomojoje versijoje juos įjungsi mygtuku „Išbandyti“ (Nustatymai → Planas).",
     "Kurso reikalavimai: įkelk dėstytojo reikalavimų lapą (nuotrauką ar PDF) arba įklijuok tekstą - Monge tikrins darbą pagal juos (šone - „Kurso reikalavimai“).",
     "Mini testai: tema pažymima išmokta tik tada, kai teisingai atsakai bent į 2 iš 3 klausimų.",
@@ -16,6 +17,7 @@
     "pavadinimas": "Test version: plans, course requirements and mini quizzes",
     "aprasas": "A test version of Monge, separate from the real one: try plans, course requirements, mini quizzes and the backup AI. There are no real payments.",
     "punktai": [
+     "Recent chats on the left: each topic and program has its own chat, and you switch between them in one click. At the bottom - your account with your name and plan.",
      "Plans: free (10 questions a day and 3 work checks a week) and paid - Week, Student, Semester. In the test version turn them on with „Try it“ (Settings → Plan).",
      "Course requirements: upload your tutor's requirements sheet (photo or PDF) or paste the text - Monge checks your work against it (on the side - „Course requirements“).",
      "Mini quizzes: a topic is marked as learned only when you get at least 2 of 3 questions right.",

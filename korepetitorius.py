@@ -263,12 +263,13 @@ def konteksto_tekstas(kontekstas):
 
 
 # ------------------------------------------------------------------ pokalbis
-def isvalyti(aplankas=None, programa=None):
-    """„Naujas pokalbis“ programai (žinutės, užduotis, planas; pažanga lieka). Be argumentų - tik atmintis (testams)."""
+def isvalyti(aplankas=None, programa=None, tema=None):
+    """„Naujas pokalbis“ programai: senas lieka „Naujausiuose“ (2.4). Grąžina naujo pokalbio id.
+    Be argumentų - tik atmintis (testams)."""
     if aplankas is None:
         pazanga.pamirsti_atminti()
-        return
-    pazanga.isvalyti(aplankas, programa if programa in programos.PROGRAMOS else nustatymai(aplankas)["programa"])
+        return None
+    return pazanga.naujas(aplankas, programa if programa in programos.PROGRAMOS else nustatymai(aplankas)["programa"], tema)
 
 
 def _priedas(p):
@@ -333,7 +334,8 @@ def pasiulymai(kodas, n):
     return []
 
 
-def klausti(aplankas, tekstas, rezimas=None, kontekstas=None, priedas=None, kalba="lt", programa=None, ekranas=None, tema=None):
+def klausti(aplankas, tekstas, rezimas=None, kontekstas=None, priedas=None, kalba="lt", programa=None, ekranas=None, tema=None,
+            pokalbio_id=None):
     """Vienas klausimas korepetitoriui. Grąžina atsakymą (be žymių), žymes, pažangą ir planą arba kelia AI.AIKlaida.
     ekranas - programos lango nuotrauka {tipas, duomenys, pavadinimas, lango_pavadinimas, plotis, aukstis}:
     AI siunčiama tik su šiuo klausimu (į AI istoriją nepatenka), bet lieka išsaugotame pokalbyje.
@@ -357,6 +359,9 @@ def klausti(aplankas, tekstas, rezimas=None, kontekstas=None, priedas=None, kalb
     if p and not tekstas:
         tekstas = tr("Čia mano užduotis. Išskaidyk ją į žingsnius: kokio formato lapas, kokie vaizdai ir masteliai, nuo ko pradėti.",
                      "Here is my task. Break it into steps: sheet size, which views and scales, where to start.")
+    if pokalbio_id and pazanga.tinkamas_id(pokalbio_id) and pazanga.id_programa(pokalbio_id) == programa:
+        pazanga.nustatyti_aktyvu(aplankas, programa, pokalbio_id)
+    pid = pazanga.aktyvus(aplankas, programa)
     if tema:
         pazanga.dabartine(aplankas, programa, tema)
     kont = konteksto_tekstas(kontekstas)
@@ -366,14 +371,16 @@ def klausti(aplankas, tekstas, rezimas=None, kontekstas=None, priedas=None, kalb
         klausimas = (f"(Pridėta {ekranas.get('pavadinimas') or programos.pavadinimas(programa)} lango ekrano nuotrauka"
                      + (f" „{langas}“" if langas else "") + f", {ekranas.get('plotis', '?')}×{ekranas.get('aukstis', '?')} px.)\n" + klausimas)
     with pazanga.uzraktas():
-        b = pazanga.pokalbis(aplankas, programa)
+        b = pazanga.pokalbis(aplankas, pid)
+        if tema and not b["tema"] and not b["zinutes"]:
+            b["tema"] = pazanga._tema_id(programa, tema)
         if p:
-            b["uzduotis"] = {**pazanga.issaugoti_uzduoti(aplankas, programa, p), "duomenys": p["duomenys"]}
+            b["uzduotis"] = {**pazanga.issaugoti_uzduoti(aplankas, pid, p), "duomenys": p["duomenys"]}
         uzd = pazanga.uzduoties_failas(aplankas, b["uzduotis"])
         if uzd and b["uzduotis"] and not b["uzduotis"].get("duomenys"):
             b["uzduotis"]["duomenys"] = uzd["duomenys"]          # perskaitytas iš disko - toliau iš atminties
         planas = b["planas"]
-    zinutes = pazanga.ai_istorija(aplankas, programa, MAKS_ISTORIJA)
+    zinutes = pazanga.ai_istorija(aplankas, pid, MAKS_ISTORIJA)
     nauja = {"role": "user", "tekstas": klausimas, "priedai": []}
     if uzd:     # paskutinė įkelta užduotis siunčiama kartu su kiekvienu klausimu, kol pokalbis neišvalytas
         nauja["priedai"] = [{"tipas": uzd["tipas"], "duomenys": uzd["duomenys"]}]
@@ -400,7 +407,9 @@ def klausti(aplankas, tekstas, rezimas=None, kontekstas=None, priedas=None, kalb
         iv["ismokta"] = []
     laikas = time.strftime("%Y-%m-%d %H:%M")
     with pazanga.uzraktas():
-        b = pazanga.pokalbis(aplankas, programa)
+        b = pazanga.pokalbis(aplankas, pid)
+        if iv["tema"] and not b["tema"]:
+            b["tema"] = iv["tema"]
         if iv["planas"]:
             b["planas"] = iv["planas"]
         if b["planas"]:
@@ -422,14 +431,14 @@ def klausti(aplankas, tekstas, rezimas=None, kontekstas=None, priedas=None, kalb
             if zymes:
                 atsako["zymes"] = zymes
         b["zinutes"] += [vartotojo, atsako]
-        pazanga.rasyti(aplankas, programa)
+        pazanga.rasyti(aplankas, pid)
         planas = b["planas"]
     v = pazanga.viesa(aplankas, programa)
     vardai = {t["id"]: t["pavadinimas"] for t in v["temos"]}
     return {"atsakymas": atsakymas, "zymes": zymes if ekr else [], "rezimas": rezimas, "tiekejas": n["tiekejas"],
             "programa": programa, "sekundes": round(time.time() - pradzia, 1),
             "uzduotis": (uzd or {}).get("vardas", "") if uzd else "",
-            "pazanga": v, "planas": planas, "atsarginis": atsarginis,
+            "pazanga": v, "planas": planas, "atsarginis": atsarginis, "pokalbis": pid,
             "ivykiai": {"ismokta": [vardai[t] for t in iv["ismokta"]], "planas": bool(iv["planas"]), "atlikta": iv["atlikta"],
                         "testas": [{"id": t, "pavadinimas": vardai[t]} for t in testui]}}
 

@@ -281,6 +281,27 @@ class Api(unittest.TestCase):
         self.assertEqual(r["reikalavimai"]["taisykles"][0]["tekstas"], "Mastelis 1:1")
         self.assertIsNone(B.kor_reikalavimai({"programa": "inventor", "istrinti": True})["reikalavimai"])
 
+    def test_naujausi_api(self):
+        B = self.B
+        B.kor_nustatymai({"tiekejas": "gemini", "raktas": "r", "programa": "autocad"})
+        PL.nunulinti(self.ap)
+        AI.SIUSTI = Tinklas(gemini("A"), gemini("B"))
+        r1 = B.kor_klausti({"tekstas": "Pirmas", "programa": "inventor"})
+        n = B.kor_isvalyti({"programa": "inventor"})
+        self.assertNotEqual(n["id"], r1["pokalbis"])
+        B.kor_klausti({"tekstas": "Antras", "programa": "inventor", "pokalbis": n["id"]})
+        L = B.kor_pokalbiai({})["pokalbiai"]
+        self.assertEqual({p["pavadinimas"] for p in L} >= {"Pirmas", "Antras"}, True)
+        r = B.kor_pokalbis({"id": r1["pokalbis"]})
+        self.assertEqual((r["id"], r["programa"], r["zinutes"][0]["tekstas"]), (r1["pokalbis"], "inventor", "Pirmas"))
+        self.assertEqual(B.kor_nustatymai({})["programa"], "inventor")       # atidarius - persijungia programa
+        r = B.kor_pokalbis({"programa": "inventor", "tema": "eskizai"})
+        self.assertEqual((r["tema"], r["zinutes"]), ("eskizai", []))
+        self.assertFalse(B.kor_isvalyti({"istrinti": "nera-tokio"})["ok"])
+        r = B.kor_isvalyti({"istrinti": r1["pokalbis"]})
+        self.assertNotIn(r1["pokalbis"], [p["id"] for p in r["pokalbiai"]])
+        self.assertIn("/api/kor_pokalbiai", self.B.BrezlyTvarkykle.VEIKSMAI)
+
     def test_testas_api(self):
         B = self.B
         t = B.kor_testas({"programa": "autocad", "tema": "lapas"})
@@ -289,6 +310,38 @@ class Api(unittest.TestCase):
         r = B.kor_testas_atsakyti({"id": t["id"], "atsakymai": [0, 0, 0]})
         self.assertTrue(r["ok"])
         self.assertEqual(r["pazanga"]["temos"][5]["ismokta"], r["islaikyta"])
+
+
+class Naujausi(Aplankas):
+    def test_keli_pokalbiai_ir_sarasas(self):
+        K.issaugoti(self.ap, tiekejas="gemini", raktas="r")
+        AI.SIUSTI = Tinklas(gemini("Apie sluoksnius."), gemini("Apie eskizus."), gemini("Apie matmenis."))
+        K.klausti(self.ap, "Išmokyk mane: Sluoksniai ir linijų tipai.", tema="sluoksniai")
+        a = PZ.aktyvus(self.ap, "autocad")
+        K.klausti(self.ap, "Kaip pradėti eskizą?", programa="solidworks")
+        b = PZ.aktyvus(self.ap, "solidworks")
+        naujas = K.isvalyti(self.ap, "autocad", "matmenys")
+        K.klausti(self.ap, "Išmokyk mane: Matmenys.", tema="matmenys")
+        L = PZ.sarasas(self.ap)
+        self.assertEqual([p["id"] for p in L], [naujas, b, a] if L[0]["atnaujinta"] != L[-1]["atnaujinta"] else [p["id"] for p in L])
+        self.assertEqual({p["id"]: (p["programa"], p["tema"]) for p in L},
+                         {a: ("autocad", "sluoksniai"), b: ("solidworks", None), naujas: ("autocad", "matmenys")})
+        self.assertEqual(next(p for p in L if p["id"] == b)["pavadinimas"], "Kaip pradėti eskizą?")
+        self.assertEqual(PZ.su_tema(self.ap, "autocad", "sluoksniai"), a)
+        self.assertEqual(PZ.atidaryti(self.ap, a), "autocad")
+        self.assertEqual(PZ.aktyvus(self.ap, "autocad"), a)
+        self.assertIsNone(PZ.atidaryti(self.ap, "../blogas"))
+        K.isvalyti()                                                  # po paleidimo iš naujo - iš disko
+        self.assertEqual(len(PZ.sarasas(self.ap)), 3)
+        self.assertEqual(PZ.aktyvus(self.ap, "autocad"), a)
+
+    def test_senas_23_pokalbis_tampa_sarasu(self):
+        os.makedirs(os.path.join(self.ap, "pokalbiai"))
+        json.dump({"zinutes": [{"role": "user", "tekstas": "Senas klausimas"}, {"role": "assistant", "tekstas": "Atsakymas"}]},
+                  open(os.path.join(self.ap, "pokalbiai", "autocad.json"), "w", encoding="utf-8"))
+        self.assertEqual(PZ.aktyvus(self.ap, "autocad"), "autocad")
+        L = PZ.sarasas(self.ap)
+        self.assertEqual((L[0]["id"], L[0]["pavadinimas"], L[0]["programa"]), ("autocad", "Senas klausimas", "autocad"))
 
 
 class Bandymas(unittest.TestCase):

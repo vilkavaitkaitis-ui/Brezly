@@ -1885,13 +1885,75 @@ code.kelias{font:500 12.5px var(--mono);color:var(--plienas)}
 .kor-testo-rez.blogai{background:var(--blogai-fonas)}
 @media (max-width:600px){.kor-plano-zyme{min-height:36px;padding:0 10px}.kor-planai{grid-template-columns:1fr}}
 
+/* 2.4: „Naujausi“ pokalbiai ir paskyra kairėje */
+.vidus:has(> .kor-su-sonu){max-width:1480px}
+.kor-su-sonu{display:grid;grid-template-columns:272px minmax(0,1fr);gap:20px;align-items:start}
+.kor-pagr{min-width:0}
+.kor-kairys{position:sticky;top:0;min-width:0;display:flex;flex-direction:column;height:calc(100vh - 150px);min-height:420px;padding:14px 12px 12px;
+  background:var(--card);border:1px solid var(--line);border-radius:var(--spind)!important;color:var(--text);
+  box-shadow:inset 0 1px 0 var(--blyksnis),var(--seselis-minkstas);backdrop-filter:var(--stiklas-blur);-webkit-backdrop-filter:var(--stiklas-blur)}
+.kor-k-galva{display:flex;gap:8px;align-items:center}
+.kor-naujas-btn{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px}
+.kor-naujas-btn svg{width:17px;height:17px}
+.kor-k-uzd{display:none;flex:none;width:44px;height:44px;border:1px solid var(--line);border-radius:999px!important;background:transparent;color:var(--text);cursor:pointer}
+.kor-k-ant{margin:18px 8px 4px;font:650 13px var(--font)!important;letter-spacing:0!important;color:var(--muted)}
+.kor-naujausi{flex:1;min-height:0;overflow:auto;margin:0 -6px;padding:0 6px;scrollbar-width:thin}
+.kor-k-tuscia{margin:8px;color:var(--muted);font-size:13px;line-height:1.45}
+.kor-k-grupe{margin:12px 8px 4px;font:500 11.5px var(--font)!important;letter-spacing:0!important;color:var(--muted)}
+.kor-k-sar{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px}
+.kor-k-el{display:flex;align-items:center;border-radius:12px!important}
+.kor-k-el:hover{background:var(--blyski)}
+.kor-k-el.akt{background:var(--accent-soft);box-shadow:inset 0 0 0 1px var(--line-stipri)}
+.kor-k-pok{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;min-height:46px;padding:7px 4px 7px 10px;border:0;background:transparent;color:var(--text);text-align:left;cursor:pointer;border-radius:12px!important}
+.kor-k-pok:focus-visible,.kor-k-x:focus-visible,.kor-psk:focus-visible,.kor-psk-meniu button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.kor-k-pav{font:500 13.5px/1.3 var(--font);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kor-k-el.akt .kor-k-pav{font-weight:650}
+.kor-k-meta{font-size:11.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kor-k-x{flex:none;min-width:32px;height:32px;margin-right:6px;padding:0 6px;border:0;border-radius:999px!important;background:transparent;color:var(--muted);font-size:12px;cursor:pointer;opacity:0}
+.kor-k-el:hover .kor-k-x,.kor-k-el:focus-within .kor-k-x,.kor-k-x.klausia{opacity:1}
+.kor-k-x:hover{color:var(--text);background:var(--blyski)}
+.kor-k-x.klausia{color:var(--err);font-weight:600}
+.kor-paskyra{position:relative;margin-top:8px;padding-top:10px;border-top:1px solid var(--line)}
+.kor-psk{width:100%;display:flex;align-items:center;gap:10px;min-height:52px;padding:6px 8px;border:0;border-radius:12px!important;background:transparent;color:var(--text);text-align:left;cursor:pointer}
+.kor-psk:hover{background:var(--blyski)}
+.kor-avat{flex:none;display:grid;place-items:center;width:36px;height:36px;border-radius:999px!important;background:var(--cta);color:var(--cta-tekstas);font:650 13px var(--font)}
+.kor-avat svg{width:18px;height:18px}
+.kor-psk-txt{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.kor-psk-txt b{font:650 13.5px var(--font);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kor-psk-txt small{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;font-size:11.5px;color:var(--muted)}
+.kor-psk-planas{padding:1px 8px;border:1px solid var(--line-stipri);border-radius:999px!important;color:var(--text);font-weight:600}
+.kor-psk-planas.mok{border-color:var(--accent);color:var(--accent)}
+.kor-psk-rod{flex:none;color:var(--muted)}
+.kor-psk-rod svg{width:16px;height:16px;display:block}
+.kor-psk-meniu{position:absolute;left:0;right:0;bottom:calc(100% + 6px);z-index:30;display:flex;flex-direction:column;gap:2px;padding:6px;
+  background:var(--lango-fonas);border:1px solid var(--line-stipri);border-radius:14px!important;box-shadow:var(--lango-seselis)}
+.kor-psk-meniu[hidden]{display:none}
+.kor-psk-meniu button{min-height:40px;padding:0 12px;border:0;border-radius:10px!important;background:transparent;color:var(--text);font:500 13.5px var(--font);text-align:left;cursor:pointer}
+.kor-psk-meniu button:hover{background:var(--blyski)}
+.kor-psk-pst{margin:4px 12px 6px;color:var(--muted);font-size:11.5px;line-height:1.4}
+.kor-sar-btn{display:none;align-items:center;gap:8px;margin-top:6px;border-radius:999px!important}
+.kor-sar-btn svg{width:16px;height:16px}
+.kor-uzdanga{display:none}
+@media (min-width:1101px){.kor-su-sonu #korNaujas{display:none!important}}
+@media (max-width:1100px){
+  .kor-su-sonu{display:block}
+  .kor-kairys{position:fixed;z-index:60;top:0;bottom:0;left:0;width:min(300px,calc(100vw - 48px));height:auto;min-height:0;
+    border-radius:0 var(--spind) var(--spind) 0!important;transform:translateX(-105%);transition:transform .2s ease;background:var(--bg)}
+  body.kor-sonas-atv main{z-index:10}
+  .kor-su-sonu.sonas-atv .kor-kairys{transform:none}
+  .kor-su-sonu.sonas-atv .kor-uzdanga{display:block;position:fixed;inset:0;z-index:59;background:var(--juoda-a50)}
+  .kor-k-uzd{display:grid;place-items:center}
+  .kor-sar-btn{display:inline-flex}
+}
+@media (prefers-reduced-motion:reduce){.kor-kairys{transition:none}}
+
 /* ===================== MONGE 2.3: „Stiklas“ - sąsaja (spalvos tik per žetonus, žr. „Stiklas“ žetonų bloke) ===================== */
 html.stiklas,html.stiklas body{background-color:var(--bg)!important}
 html.stiklas body{background-image:var(--stiklas-fonas)!important;background-size:auto,auto,48px 48px,48px 48px!important;background-position:0 0!important;background-attachment:fixed!important}
 html.stiklas body::before{content:none!important}
 html.stiklas main{background:transparent}
 html.stiklas :is(h1,h2,h3){font-family:var(--kond);font-style:normal;letter-spacing:-.02em;font-weight:700}
-html.stiklas :is(.kor-pokalbis,.kor-sonas,.nust-gr){background:var(--stiklas-korta)!important;border:1px solid var(--line)!important;
+html.stiklas :is(.kor-pokalbis,.kor-sonas,.nust-gr,.kor-kairys){background:var(--stiklas-korta)!important;border:1px solid var(--line)!important;
   -webkit-backdrop-filter:var(--stiklas-blur);backdrop-filter:var(--stiklas-blur);box-shadow:var(--seselis-korteles),var(--stiklas-korta-blyksnis)!important}
 html.stiklas .nust-gr{border-radius:24px!important}
 html.stiklas #galva{background:var(--stiklas-juosta)!important;-webkit-backdrop-filter:var(--stiklas-blur);backdrop-filter:var(--stiklas-blur);border-bottom:1px solid var(--line)!important;position:sticky;top:0;z-index:5}
@@ -1918,5 +1980,6 @@ html.stiklas a:hover{color:var(--stiklas-nuoroda-h)}
 html.stiklas .pasir button[aria-pressed="true"],html.stiklas .kor-rez button.akt,html.stiklas .kor-prog button[aria-pressed="true"]{background:var(--pasirinkta)!important;color:var(--pasirinkta-t)!important}
 html.stiklas .kor-tema.ismokta::before{color:var(--ok)!important}
 @media (max-width:560px){html.stiklas :is(.ant1,#vidus h1){font-size:30px!important}}
-@media (prefers-reduced-transparency:reduce){html.stiklas :is(.kor-pokalbis,.kor-sonas,.nust-gr,#galva,#apacia){-webkit-backdrop-filter:none!important;backdrop-filter:none!important}}
+@media (max-width:1100px){html.stiklas .kor-kairys{background:var(--bg)!important}}
+@media (prefers-reduced-transparency:reduce){html.stiklas :is(.kor-pokalbis,.kor-sonas,.nust-gr,.kor-kairys,#galva,#apacia){-webkit-backdrop-filter:none!important;backdrop-filter:none!important}}
 @media (max-width:600px){.nust-eil .pasir{flex-wrap:wrap;max-width:100%;border-radius:18px!important}}
